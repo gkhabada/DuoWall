@@ -1,0 +1,118 @@
+# DuoWall — personal photos are local by default.
+# Only put reviewed images in these documentation, asset and fixture folders.
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.gif
+*.webp
+*.avif
+!/docs/screenshots/**
+!/docs/assets/**
+!/src/DuoWall/Assets/**
+!/Tests/DuoWall.Tests/Fixtures/**
+
+# Local wallpaper collections, previews and test captures
+/Horizontal/
+/Vertical/
+/Wallpapers/
+/Previews/
+/Screens/
+/QA/
+/Backup-v*/
+/Проверка.md
+/Проверка-*.md
+/bench-*/
+/live-*/
+/links-*/
+/motion-*/
+/regression-*/
+/timing-*/
+/tones-*/
+/Tests/**/Screens/
+
+# Local settings, wallpaper history and recovery data
+settings.txt
+preferences.txt
+preferences-v*.txt
+queue-v*.txt
+desktop-v*.txt
+monitors-v*.txt
+colors-v*.txt
+screens-*.txt
+evening.txt
+DuoWall — настройки.txt
+*.lnk
+*.log
+*.tmp
+*.bak
+*.dmp
+
+# .NET builds and test output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Tt]est[Rr]esults/
+[Pp]ublish/
+/packages/
+*.exe
+*.dll
+*.pdb
+*.nupkg
+*.snupkg
+*.trx
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+
+# Release archives and installer output. Keep installer sources.
+/dist/
+/release/
+/installer/Output/
+*.zip
+*.7z
+*.msi
+*.msix
+*.msixbundle
+*.cab
+*.wixobj
+*.wixpdb
+
+# Local secrets and signing material
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+*.snk
+*.usersecrets
+secrets.json
+*.pubxml
+*.pubxml.user
+
+# Visual Studio, Rider, VS Code and OS metadata
+.vs/
+.idea/
+.vscode/settings.json
+*.user
+*.suo
+*.rsuser
+*.DotSettings.user
+*.sln.docstates
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
+
+# Installed 5.0.x files sharing the repository root. Sources live in src/.
+/*.cs
+/Main.xaml
+/Duo.ico
+/DuoDark.ico
+/DuoWall.manifest
+/build.ps1
+/Tests/*.cs
+/Tests/*.ps1
+language.txt
+DuoWall settings.txt

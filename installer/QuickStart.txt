@@ -1,0 +1,18 @@
+DuoWall 5.1.0  |  Windows x64  |  .NET Framework 4.8
+
+Open DuoWall.exe, choose a local folder and check the preview. Click Start to
+apply the wallpapers. In Settings you can assign separate folders for landscape
+and portrait displays or pick a custom folder for any one display.
+
+Closing the window keeps the slideshow running. Use Exit in the tray menu
+before updating, uninstalling or moving DuoWall. Exit restores the previous
+Windows background when available. Disable startup before moving or removing
+the portable folder. MSI setup checks for .NET Framework 4.8 or later offline.
+Full MSI removal attempts to clear only the installed copy's startup entry.
+
+DuoWall works offline. Your settings and history stay in %LOCALAPPDATA%\DuoWall
+or the existing DvaVida profile. Uninstalling keeps the profile and your photos.
+
+Source, documentation and license
+https://github.com/gkhabada/DuoWall
+MIT License, see LICENSE.txt.

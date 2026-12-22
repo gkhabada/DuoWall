@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProjectGuid>{69918FCB-8BB3-4E0C-8E58-9E57136E3F8C}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Duo</RootNamespace>
+    <AssemblyName>DuoWall.Tests</AssemblyName>
+    <StartupObject>Duo.Check</StartupObject>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <FileAlignment>512</FileAlignment>
+    <CodePage>65001</CodePage>
+    <ApplicationIcon>..\..\src\DuoWall\Assets\Duo.ico</ApplicationIcon>
+    <ApplicationManifest>..\..\src\DuoWall\DuoWall.manifest</ApplicationManifest>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <Optimize Condition="'$(Configuration)'=='Release'">true</Optimize>
+    <DebugSymbols Condition="'$(Configuration)'=='Debug'">true</DebugSymbols>
+    <DebugType Condition="'$(Configuration)'=='Debug'">full</DebugType>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\DuoWall\Actions.cs"><Link>App\Actions.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Core\Board.cs"><Link>App\Core\Board.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Brand.cs"><Link>App\Brand.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Services\Desktop.cs"><Link>App\Services\Desktop.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Folders.cs"><Link>App\Folders.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Keys.cs"><Link>App\Keys.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Core\Library.cs"><Link>App\Core\Library.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Monitors.cs"><Link>App\Monitors.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Services\Motion.cs"><Link>App\Services\Motion.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Core\Palette.cs"><Link>App\Core\Palette.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Pause.cs"><Link>App\Pause.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Playback.cs"><Link>App\Playback.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Program.cs"><Link>App\Program.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Services\Recovery.cs"><Link>App\Services\Recovery.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Window.cs"><Link>App\Window.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Language.cs"><Link>App\Language.cs</Link></Compile>
+    <Compile Include="..\..\installer\StartupCleanup.cs"><Link>Installer\StartupCleanup.cs</Link></Compile>
+    <Compile Include="Harness.cs" />
+    <Compile Include="Scenes.cs" />
+    <None Include="..\..\src\DuoWall\DuoWall.manifest" />
+    <EmbeddedResource Include="..\..\src\DuoWall\Views\Main.xaml"><LogicalName>Main.xaml</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\..\src\DuoWall\Assets\Duo.ico"><LogicalName>Duo.ico</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\..\src\DuoWall\Assets\DuoDark.ico"><LogicalName>DuoDark.ico</LogicalName></EmbeddedResource>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="CopyIcons" AfterTargets="Build">
+    <Copy SourceFiles="..\..\src\DuoWall\Assets\Duo.ico;..\..\src\DuoWall\Assets\DuoDark.ico" DestinationFolder="$(OutputPath)" />
+  </Target>
+</Project>

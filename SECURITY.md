@@ -1,0 +1,18 @@
+# Security and privacy
+
+DuoWall uses local files and Windows desktop APIs. The application has no account, analytics service, online wallpaper feed or automatic update client. Check for releases manually.
+
+## Local data
+
+- The app stores preferences, display assignments, queues, image analysis and recovery information in `%LOCALAPPDATA%\DuoWall`. A compatible legacy profile under `%LOCALAPPDATA%\DvaVida` may be reused. The portable build also uses this profile.
+- These files, exported settings and diagnostic output can reveal paths, names and display identifiers. Keep them out of public reports. Settings exports do not contain the photos.
+- Choose ordinary local folders with trusted images. Network paths and reparse points are excluded. The image reader checks formats, dimensions and file size (up to 64 MiB and 80 million pixels). Windows decodes the images.
+- The MSI installs in `%LOCALAPPDATA%\Programs\DuoWall` and adds a Start menu shortcut. Startup is optional. For the portable version, disable startup before moving or removing the folder. During a full MSI uninstall, a small embedded helper runs as the current user. It removes only the plain string value named DuoWall in the user's Run key if the quoted installation path and /auto argument match. It never executes the stored command. Upgrades skip this step. If registry access is blocked or .NET is missing, check Windows startup apps after uninstalling. Uninstalling leaves the profile and photo folders in place.
+
+## Distributions
+
+The 5.1.0 builds are unsigned. Compare a downloaded package with its SHA-256 entry before running it. A checksum distributed alongside a file can detect a mismatch, but cannot independently establish publisher identity.
+
+## Reporting a problem
+
+Use **Security → Report a vulnerability** on GitHub if private reporting is enabled. Otherwise ask the maintainer for a private channel without disclosing the issue publicly. Include the affected version, Windows version, impact and a minimal reproduction with synthetic files. Never send account data, private images or a full profile.

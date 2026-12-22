@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a reproducible problem with DuoWall
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security issues, follow SECURITY.md. Remove personal photos, paths
+        and display IDs from examples. Please do not attach exported settings.
+  - type: input
+    id: version
+    attributes:
+      label: DuoWall version and package
+      placeholder: 5.1.0 portable
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows version, monitor layout and scaling
+      placeholder: Windows 11, two landscape displays at 125%
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce this?
+      description: Include the steps, what you expected and what actually happened.
+    validations:
+      required: true

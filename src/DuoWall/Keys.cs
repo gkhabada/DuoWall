@@ -1,0 +1,82 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+
+namespace Duo {
+ partial class Program {
+  int captureKey=-1;
+  readonly bool[] activeKeys=new bool[5];
+  static string Describe(int code){
+   if(code==0)return L.T("Не назначено","Unassigned");
+   var key=KeyInterop.KeyFromVirtualKey(code&255);
+   return ((code&512)!=0?"Ctrl + ":"")+((code&256)!=0?"Alt + ":"")+((code&1024)!=0?"Shift + ":"")+
+    (key==Key.Right?"→":key==Key.Left?"←":key==Key.Up?"↑":key==Key.Down?"↓":key==Key.Space?L.T("Пробел","Space"):key>=Key.D0&&key<=Key.D9?(key-Key.D0).ToString():key.ToString());
+  }
+  void KeyLabels(){
+   for(int i=0;i<5;i++){
+    var button=Btn("Key"+i);
+    button.Content=captureKey==i?L.T("Введите сочетание…","Press a shortcut…"):Describe(opt.Keys[i])+(opt.Keys[i]!=0&&!activeKeys[i]&&!testing?L.T(" • занято"," • in use"):"");
+   }
+  }
+  void SetupKeys(){
+   Click("Hot",()=>{
+    Get<ScrollViewer>("Prefs").Visibility=Visibility.Collapsed;
+    Get<ScrollViewer>("KeysPane").Visibility=Visibility.Visible;KeyLabels();
+    Status(L.T("Сочетания работают во всех приложениях, пока работает DuoWall.","These shortcuts work in any app while DuoWall is running."));
+   });
+   Click("KeysBack",()=>ShowSettings(true));
+   for(int i=0;i<5;i++){
+    int index=i;
+    Click("Key"+index,()=>{captureKey=index;KeyLabels();});
+   }
+   window.Deactivated+=(s,e)=>{if(captureKey>=0){captureKey=-1;KeyLabels();}};
+   window.PreviewKeyDown+=(s,e)=>{
+    if(captureKey<0){
+     if(e.Key==Key.Escape&&SettingsOpen&&!e.IsRepeat){
+      e.Handled=true;
+      Guard(()=>{
+       bool fromKeys=Get<ScrollViewer>("KeysPane").Visibility==Visibility.Visible;
+       ShowSettings(fromKeys);
+       Btn(fromKeys?"Hot":"SettingsButton").Focus();
+      });
+     }
+     return;
+    }
+    e.Handled=true;
+    Key key=e.Key==Key.System?e.SystemKey:e.Key;
+    if(key==Key.LeftCtrl||key==Key.RightCtrl||key==Key.LeftAlt||key==Key.RightAlt||key==Key.LeftShift||key==Key.RightShift)return;
+    if(key==Key.Escape){captureKey=-1;KeyLabels();return;}
+    int code=key==Key.Delete?0:((int)Keyboard.Modifiers<<8)|KeyInterop.VirtualKeyFromKey(key);
+    Guard(()=>Assign(captureKey,code));
+   };
+  }
+  void Assign(int i,int code){
+   if(code!=0&&!Options.Valid(code)){Status(L.T("Используйте Ctrl или Alt с буквой, цифрой, стрелкой, пробелом или F1–F11.","Use Ctrl or Alt with a letter, digit, arrow, Space or F1–F11."),true);return;}
+   int old=opt.Keys[i];
+   if(code!=0&&old!=code&&Array.IndexOf(opt.Keys,code)>=0){Status(L.T("Это сочетание уже назначено другой команде.","Another action already uses this shortcut."),true);return;}
+   if(activeKeys[i])UnregisterHotKey(handle,Hotkey+i);
+   activeKeys[i]=false;
+   if(code!=0&&!testing&&!RegisterHotKey(handle,Hotkey+i,(uint)(0x4000|(code>>8)),(uint)(code&255))){
+    if(old!=0)activeKeys[i]=RegisterHotKey(handle,Hotkey+i,(uint)(0x4000|(old>>8)),(uint)(old&255));
+    Status(L.T("Это сочетание занято. Выберите другое.","Shortcut in use. Choose another."),true);return;
+   }
+   activeKeys[i]=code!=0&&!testing;opt.Keys[i]=code;captureKey=-1;KeyLabels();opt.Save(config);
+   Status(L.T("Сочетание сохранено.","Shortcut saved."));
+  }
+  void RegisterKeys(){
+   for(int i=0;i<5;i++){
+    int code=opt.Keys[i];
+    activeKeys[i]=code!=0&&RegisterHotKey(handle,Hotkey+i,(uint)(0x4000|(code>>8)),(uint)(code&255));
+   }
+   KeyLabels();
+  }
+  void ReleaseKeys(){
+   for(int i=0;i<5;i++)if(activeKeys[i])UnregisterHotKey(handle,Hotkey+i);
+  }
+  void HandleKey(int index){
+   if(captureKey>=0||!activeKeys[index])return;
+   if(index==4)Play();else if(index<2)Step(index==1);else Single(index==3);
+  }
+ }
+}

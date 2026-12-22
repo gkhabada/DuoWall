@@ -1,0 +1,38 @@
+name: Package Windows builds
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Compile x64
+        run: .\scripts\build.ps1
+      - name: Run isolated tests
+        run: .\scripts\test.ps1
+      - name: Build installer and portable archive
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne 'v5.1.0') {
+            throw 'The tag does not match the installer version.'
+          }
+          .\scripts\release.ps1
+      - name: Save build output for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: DuoWall-5.1.0-win-x64
+          path: artifacts/release/5.1.0/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
