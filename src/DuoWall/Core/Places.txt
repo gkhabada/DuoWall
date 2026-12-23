@@ -1,0 +1,1128 @@
+27|Абаза|Abaza|Хакасия|Khakasiya|7|52.6517|90.0886|-
+28|Абакан|Abakan|Хакасия|Khakasiya|7|53.7223|91.4437|-
+29|Абдулино|Abdulino|Оренбургская обл.|Orenburgskaya Region|5|53.6779|53.6472|-
+30|Абинск|Abinsk|Краснодарский край|Krasnodar Region|3|44.8680|38.1618|-
+31|Агидель|Agidel|Башкортостан|Bashkortostan|5|55.8999|53.9220|rb
+32|Агрыз|Agryz|Татарстан|Tatarstan|3|56.5233|52.9944|rt
+33|Адыгейск|Adygeysk|Адыгея|Adygeya|3|44.8784|39.1903|-
+34|Азнакаево|Aznakaevo|Татарстан|Tatarstan|3|54.8599|53.0746|rt
+35|Азов|Azov|Ростовская обл.|Rostovskaya Region|3|47.1122|39.4233|-
+36|Ак-Довурак|Ak-Dovurak|Тыва|Tyva|7|51.1785|90.5985|-
+37|Аксай|Aksay|Ростовская обл.|Rostovskaya Region|3|47.2676|39.8757|-
+38|Аксубаево|Aksubaevo|Татарстан|Tatarstan|3|54.8330|50.7830|rt
+39|Актаныш|Aktanysh|Татарстан|Tatarstan|3|55.7000|54.0830|rt
+40|Алагир|Alagir|Северная Осетия|North Ossetia|3|43.0418|44.2200|-
+41|Алапаевск|Alapaevsk|Свердловская обл.|Sverdlovskaya Region|5|57.8476|61.6694|-
+42|Алатырь|Alatyr|Чувашия|Chuvashiya|3|54.8398|46.5722|-
+43|Алдан|Aldan|Якутия|Yakutia|9|58.6094|125.3817|-
+44|Алейск|Aleysk|Алтайский край|Altayskiy Region|7|52.4923|82.7794|-
+45|Александров|Aleksandrov|Владимирская обл.|Vladimirskaya Region|3|56.3918|38.7111|-
+46|Александровск|Aleksandrovsk|Пермский край|Permskiy Region|5|59.1613|57.5763|-
+47|Александровск-Сахалинский|Aleksandrovsk-Sakhalinskiy|Сахалинская обл.|Sakhalinskaya Region|11|50.8974|142.1579|-
+48|Алексеевка|Alekseevka|Белгородская обл.|Belgorodskaya Region|3|50.6300|38.6880|-
+49|Алексеевское|Alekseevskoe|Татарстан|Tatarstan|3|55.3000|50.0830|rt
+50|Алексин|Aleksin|Тульская обл.|Tulskaya Region|3|54.5083|37.0478|-
+51|Алзамай|Alzamay|Иркутская обл.|Irkutskaya Region|8|55.5551|98.6644|-
+52|Алупка|Alupka|Крым|Crimea|3|44.4165|34.0445|-
+53|Алушта|Alushta|Крым|Crimea|3|44.6764|34.4101|-
+54|Альметьевск|Almetevsk|Татарстан|Tatarstan|3|54.9015|52.2970|rt
+55|Амурск|Amursk|Хабаровский край|Khabarovskiy Region|10|50.2344|136.8792|-
+56|Анадырь|Anadyr|Чукотский АО|Chukotskiy AO|12|64.7314|177.5015|-
+57|Анапа|Anapa|Краснодарский край|Krasnodar Region|3|44.8950|37.3163|-
+58|Ангарск|Angarsk|Иркутская обл.|Irkutskaya Region|8|52.5449|103.8885|-
+59|Андреаполь|Andreapol|Тверская обл.|Tverskaya Region|3|56.6507|32.2620|-
+60|Анжеро-Судженск|Anzhero-Sudzhensk|Кузбасс|Kuzbass|7|56.0786|86.0201|-
+61|Анива|Aniva|Сахалинская обл.|Sakhalinskaya Region|11|46.7132|142.5266|-
+62|Апастово|Apastovo|Татарстан|Tatarstan|3|55.2040|48.5040|rt
+63|Апатиты|Apatity|Мурманская обл.|Murmanskaya Region|3|67.5678|33.4068|-
+64|Апрелевка|Aprelevka|Московская обл.|Moscow Region|3|55.5277|37.0651|-
+65|Апшеронск|Apsheronsk|Краснодарский край|Krasnodar Region|3|44.4584|39.7300|-
+66|Арамиль|Aramil|Свердловская обл.|Sverdlovskaya Region|5|56.6946|60.8343|-
+67|Аргун|Argun|Чечня|Chechnya|3|43.2917|45.8723|-
+68|Ардатов|Ardatov|Мордовия|Mordoviya|3|54.8466|46.2411|-
+69|Ардон|Ardon|Северная Осетия|North Ossetia|3|43.1755|44.2956|-
+70|Арзамас|Arzamas|Нижегородская обл.|Nizhny Novgorod Region|3|55.3946|43.8408|-
+71|Аркадак|Arkadak|Саратовская обл.|Saratovskaya Region|4|51.9388|43.4999|-
+72|Армавир|Armavir|Краснодарский край|Krasnodar Region|3|45.0012|41.1324|-
+73|Армянск|Armyansk|Крым|Crimea|3|46.1059|33.6910|-
+74|Арсеньев|Arsenev|Приморский край|Primorskiy Region|10|44.1622|133.2696|-
+75|Арск|Arsk|Татарстан|Tatarstan|3|56.0913|49.8771|rt
+76|Артем|Artem|Приморский край|Primorskiy Region|10|43.3502|132.1596|-
+77|Артемовск|Artemovsk|Красноярский край|Krasnoyarsk Region|7|54.3473|93.4358|-
+78|Артемовский|Artemovskiy|Свердловская обл.|Sverdlovskaya Region|5|57.3384|61.8947|-
+79|Архангельск|Arkhangelsk|Архангельская обл.|Arkhangelskaya Region|3|64.5394|40.5170|-
+80|Асбест|Asbest|Свердловская обл.|Sverdlovskaya Region|5|57.0052|61.4581|-
+81|Асино|Asino|Томская обл.|Tomskaya Region|7|56.9907|86.1765|-
+82|Астрахань|Astrakhan|Астраханская обл.|Astrakhanskaya Region|4|46.3656|48.0559|cd
+83|Аткарск|Atkarsk|Саратовская обл.|Saratovskaya Region|4|51.8736|45.0003|-
+84|Ахтубинск|Akhtubinsk|Астраханская обл.|Astrakhanskaya Region|4|48.2752|46.1906|-
+85|Ачинск|Achinsk|Красноярский край|Krasnoyarsk Region|7|56.2539|90.4794|-
+86|Аша|Asha|Челябинская обл.|Chelyabinskaya Region|5|54.9907|57.2784|-
+87|Бабаево|Babaevo|Вологодская обл.|Vologodskaya Region|3|59.3893|35.9377|-
+88|Бабушкин|Babushkin|Бурятия|Buryatiya|8|51.7113|105.8673|-
+89|Бавлы|Bavly|Татарстан|Tatarstan|3|54.4063|53.2458|rt
+90|Багратионовск|Bagrationovsk|Калининградская обл.|Kaliningrad Region|2|54.3867|20.6418|-
+91|Базарные Матаки|Bazarnye Mataki|Татарстан|Tatarstan|3|54.9050|49.9260|rt
+92|Байкальск|Baykalsk|Иркутская обл.|Irkutskaya Region|8|51.5230|104.1488|-
+93|Баймак|Baymak|Башкортостан|Bashkortostan|5|52.5913|58.3111|rb
+94|Бакал|Bakal|Челябинская обл.|Chelyabinskaya Region|5|54.9406|58.8052|-
+95|Баксан|Baksan|Кабардино-Балкария|Kabardino-Balkaria|3|43.6819|43.5345|-
+96|Балабаново|Balabanovo|Калужская обл.|Kaluzhskaya Region|3|55.1774|36.6567|-
+97|Балаково|Balakovo|Саратовская обл.|Saratovskaya Region|4|52.0224|47.7828|-
+98|Балахна|Balakhna|Нижегородская обл.|Nizhny Novgorod Region|3|56.4950|43.5758|-
+99|Балашиха|Balashikha|Московская обл.|Moscow Region|3|55.7964|37.9383|-
+100|Балашов|Balashov|Саратовская обл.|Saratovskaya Region|4|51.5389|43.1840|-
+101|Балей|Baley|Забайкальский край|Zabaykalskiy Region|9|51.5824|116.6380|-
+102|Балтаси|Baltasi|Татарстан|Tatarstan|3|56.3450|50.2100|rt
+103|Балтийск|Baltiysk|Калининградская обл.|Kaliningrad Region|2|54.6513|19.9141|-
+104|Барабинск|Barabinsk|Новосибирская обл.|Novosibirskaya Region|7|55.3515|78.3465|-
+105|Барнаул|Barnaul|Алтайский край|Altayskiy Region|7|53.3480|83.7798|-
+106|Барыш|Barysh|Ульяновская обл.|Ulyanovskaya Region|4|53.6534|47.1181|-
+107|Батайск|Bataysk|Ростовская обл.|Rostovskaya Region|3|47.1383|39.7507|-
+108|Бахчисарай|Bakhchisaray|Крым|Crimea|3|44.7515|33.8752|-
+109|Бежецк|Bezhetsk|Тверская обл.|Tverskaya Region|3|57.7860|36.6905|-
+110|Белая Калитва|Belaya Kalitva|Ростовская обл.|Rostovskaya Region|3|48.1770|40.8034|-
+111|Белая Холуница|Belaya Kholunitsa|Кировская обл.|Kirovskaya Region|3|58.8415|50.8461|-
+112|Белгород|Belgorod|Белгородская обл.|Belgorodskaya Region|3|50.5976|36.5857|-
+113|Белебей|Belebey|Башкортостан|Bashkortostan|5|54.1035|54.1113|rb
+114|Белев|Belev|Тульская обл.|Tulskaya Region|3|53.8114|36.1382|-
+115|Белинский|Belinskiy|Пензенская обл.|Penzenskaya Region|3|52.9641|43.4183|-
+116|Белово|Belovo|Кузбасс|Kuzbass|7|54.4221|86.3037|-
+117|Белогорск|Belogorsk|Амурская обл.|Amurskaya Region|9|50.9213|128.4739|-
+118|Белогорск|Belogorsk|Крым|Crimea|3|45.0572|34.5999|-
+119|Белозерск|Belozersk|Вологодская обл.|Vologodskaya Region|3|60.0308|37.7891|-
+120|Белокуриха|Belokurikha|Алтайский край|Altayskiy Region|7|51.9962|84.9840|-
+121|Беломорск|Belomorsk|Карелия|Kareliya|3|64.5378|34.7799|-
+122|Белоозёрский|Beloozyorskiy|Московская обл.|Moscow Region|3|55.4596|38.4390|-
+123|Белорецк|Beloretsk|Башкортостан|Bashkortostan|5|53.9676|58.4100|rb
+124|Белореченск|Belorechensk|Краснодарский край|Krasnodar Region|3|44.7652|39.8781|-
+125|Белоусово|Belousovo|Калужская обл.|Kaluzhskaya Region|3|55.0957|36.6776|-
+126|Белоярский|Beloyarskiy|ХМАО — Югра|Khanty-Mansi — Yugra|5|63.7121|66.6772|-
+127|Белый|Belyy|Тверская обл.|Tverskaya Region|3|55.8339|32.9390|-
+128|Бердск|Berdsk|Новосибирская обл.|Novosibirskaya Region|7|54.7582|83.1071|-
+129|Березники|Berezniki|Пермский край|Permskiy Region|5|59.4080|56.8039|-
+130|Березовский|Berezovskiy|Кузбасс|Kuzbass|7|55.6694|86.2744|-
+131|Березовский|Berezovskiy|Свердловская обл.|Sverdlovskaya Region|5|56.9096|60.8181|-
+132|Беслан|Beslan|Северная Осетия|North Ossetia|3|43.1938|44.5339|-
+133|Бийск|Biysk|Алтайский край|Altayskiy Region|7|52.5394|85.2138|-
+134|Бикин|Bikin|Хабаровский край|Khabarovskiy Region|10|46.8186|134.2551|-
+135|Билибино|Bilibino|Чукотский АО|Chukotskiy AO|12|68.0584|166.4388|-
+136|Биробиджан|Birobidzhan|Еврейская АО|Evreyskaya AO|10|48.7946|132.9217|-
+137|Бирск|Birsk|Башкортостан|Bashkortostan|5|55.4156|55.5582|rb
+138|Бирюсинск|Biryusinsk|Иркутская обл.|Irkutskaya Region|8|55.9609|97.8205|-
+139|Бирюч|Biryuch|Белгородская обл.|Belgorodskaya Region|3|50.6485|38.4005|-
+140|Благовещенск|Blagoveshchensk|Амурская обл.|Amurskaya Region|9|50.2907|127.5272|-
+141|Благовещенск|Blagoveshchensk|Башкортостан|Bashkortostan|5|55.0500|55.9553|rb
+142|Благодарный|Blagodarnyy|Ставропольский край|Stavropol Region|3|45.0990|43.4306|-
+143|Бобров|Bobrov|Воронежская обл.|Voronezhskaya Region|3|51.0902|40.0318|-
+144|Богатые Сабы|Bogatye Saby|Татарстан|Tatarstan|3|56.0090|50.4490|rt
+145|Богданович|Bogdanovich|Свердловская обл.|Sverdlovskaya Region|5|56.7765|62.0464|-
+146|Богородицк|Bogoroditsk|Тульская обл.|Tulskaya Region|3|53.7701|38.1225|-
+147|Богородск|Bogorodsk|Нижегородская обл.|Nizhny Novgorod Region|3|56.1021|43.5135|-
+148|Боготол|Bogotol|Красноярский край|Krasnoyarsk Region|7|56.2098|89.5299|-
+149|Богучар|Boguchar|Воронежская обл.|Voronezhskaya Region|3|49.9352|40.5591|-
+150|Бодайбо|Bodaybo|Иркутская обл.|Irkutskaya Region|8|57.8469|114.1866|-
+151|Бокситогорск|Boksitogorsk|Ленинградская обл.|Leningrad Region|3|59.4735|33.8457|-
+152|Болгар|Bolgar|Татарстан|Tatarstan|3|54.9749|49.0304|rt
+153|Бологое|Bologoe|Тверская обл.|Tverskaya Region|3|57.8856|34.0538|-
+154|Болотное|Bolotnoe|Новосибирская обл.|Novosibirskaya Region|7|55.6692|84.3907|-
+155|Болохово|Bolokhovo|Тульская обл.|Tulskaya Region|3|54.0820|37.8267|-
+156|Болхов|Bolkhov|Орловская обл.|Orlovskaya Region|3|53.4438|36.0077|-
+157|Большая Атня|Bolshaya Atnya|Татарстан|Tatarstan|3|56.2500|49.4500|rt
+158|Большие Кайбицы|Bolshie Kaybitsy|Татарстан|Tatarstan|3|55.4010|48.1830|rt
+159|Большой Камень|Bolshoy Kamen|Приморский край|Primorskiy Region|10|43.1112|132.3480|-
+160|Бор|Bor|Нижегородская обл.|Nizhny Novgorod Region|3|56.3565|44.0646|-
+161|Борзя|Borzya|Забайкальский край|Zabaykalskiy Region|9|50.3876|116.5235|-
+162|Борисоглебск|Borisoglebsk|Воронежская обл.|Voronezhskaya Region|3|51.3656|42.1008|-
+163|Боровичи|Borovichi|Новгородская обл.|Novgorodskaya Region|3|58.3840|33.9176|-
+164|Боровск|Borovsk|Калужская обл.|Kaluzhskaya Region|3|55.2130|36.4926|-
+165|Бородино|Borodino|Красноярский край|Krasnoyarsk Region|7|55.9054|94.9021|-
+166|Братск|Bratsk|Иркутская обл.|Irkutskaya Region|8|56.1513|101.6340|-
+167|Бронницы|Bronnitsy|Московская обл.|Moscow Region|3|55.4255|38.2641|-
+168|Брянск|Bryansk|Брянская обл.|Bryanskaya Region|3|53.2420|34.3652|-
+169|Бугульма|Bugulma|Татарстан|Tatarstan|3|54.5363|52.7896|rt
+170|Бугуруслан|Buguruslan|Оренбургская обл.|Orenburgskaya Region|5|53.6524|52.4327|-
+171|Буденновск|Budennovsk|Ставропольский край|Stavropol Region|3|44.7816|44.1650|-
+172|Бузулук|Buzuluk|Оренбургская обл.|Orenburgskaya Region|5|52.7881|52.2625|-
+173|Буинск|Buinsk|Татарстан|Tatarstan|3|54.9642|48.2901|rt
+174|Буй|Buy|Костромская обл.|Kostromskaya Region|3|58.4733|41.5307|-
+175|Бутурлиновка|Buturlinovka|Воронежская обл.|Voronezhskaya Region|3|50.8312|40.5977|-
+176|Валдай|Valday|Новгородская обл.|Novgorodskaya Region|3|57.9824|33.2369|-
+177|Валуйки|Valuyki|Белгородская обл.|Belgorodskaya Region|3|50.2111|38.0999|-
+178|Велиж|Velizh|Смоленская обл.|Smolenskaya Region|3|55.6058|31.1856|-
+179|Великие Луки|Velikie Luki|Псковская обл.|Pskovskaya Region|3|56.3322|30.5509|-
+180|Великий Новгород|Velikiy Novgorod|Новгородская обл.|Novgorodskaya Region|3|58.5214|31.2755|-
+181|Великий Устюг|Velikiy Ustyug|Вологодская обл.|Vologodskaya Region|3|60.7604|46.3054|-
+182|Вельск|Velsk|Архангельская обл.|Arkhangelskaya Region|3|61.0660|42.1033|-
+183|Венев|Venev|Тульская обл.|Tulskaya Region|3|54.3542|38.2642|-
+184|Верещагино|Vereshchagino|Пермский край|Permskiy Region|5|58.0798|54.6581|-
+185|Верея|Vereya|Московская обл.|Moscow Region|3|55.3434|36.1857|-
+186|Верхнеуральск|Verkhneuralsk|Челябинская обл.|Chelyabinskaya Region|5|53.8761|59.2170|-
+187|Верхний Тагил|Verkhniy Tagil|Свердловская обл.|Sverdlovskaya Region|5|57.3764|59.9518|-
+188|Верхний Услон|Verkhniy Uslon|Татарстан|Tatarstan|3|55.7670|48.9830|rt
+189|Верхний Уфалей|Verkhniy Ufaley|Челябинская обл.|Chelyabinskaya Region|5|56.0487|60.2319|-
+190|Верхняя Пышма|Verkhnyaya Pyshma|Свердловская обл.|Sverdlovskaya Region|5|56.9759|60.5650|-
+191|Верхняя Салда|Verkhnyaya Salda|Свердловская обл.|Sverdlovskaya Region|5|58.0466|60.5560|-
+192|Верхняя Тура|Verkhnyaya Tura|Свердловская обл.|Sverdlovskaya Region|5|58.3644|59.8265|-
+193|Верхотурье|Verkhoture|Свердловская обл.|Sverdlovskaya Region|5|58.8622|60.8104|-
+194|Верхоянск|Verkhoyansk|Якутия|Yakutia|10|67.5502|133.3907|-
+195|Весьегонск|Vesegonsk|Тверская обл.|Tverskaya Region|3|58.6583|37.2568|-
+196|Ветлуга|Vetluga|Нижегородская обл.|Nizhny Novgorod Region|3|57.8559|45.7762|-
+197|Видное|Vidnoe|Московская обл.|Moscow Region|3|55.5517|37.7062|-
+198|Вилюйск|Vilyuysk|Якутия|Yakutia|9|63.7518|121.6273|-
+199|Вилючинск|Vilyuchinsk|Камчатский край|Kamchatka|12|52.9302|158.4058|-
+200|Вихоревка|Vikhorevka|Иркутская обл.|Irkutskaya Region|8|56.1208|101.1703|-
+201|Вичуга|Vichuga|Ивановская обл.|Ivanovskaya Region|3|57.2045|41.9132|-
+202|Владивосток|Vladivostok|Приморский край|Primorskiy Region|10|43.1165|131.8824|-
+203|Владикавказ|Vladikavkaz|Северная Осетия|North Ossetia|3|43.0206|44.6819|-
+204|Владимир|Vladimir|Владимирская обл.|Vladimirskaya Region|3|56.1281|40.4084|-
+205|Волгоград|Volgograd|Волгоградская обл.|Volgogradskaya Region|3|48.7070|44.5170|-
+206|Волгодонск|Volgodonsk|Ростовская обл.|Rostovskaya Region|3|47.5165|42.1985|-
+207|Волгореченск|Volgorechensk|Костромская обл.|Kostromskaya Region|3|57.4425|41.1594|-
+208|Волжск|Volzhsk|Марий Эл|Mariy El|3|55.8623|48.3715|-
+209|Волжский|Volzhskiy|Волгоградская обл.|Volgogradskaya Region|3|48.7978|44.7463|-
+210|Вологда|Vologda|Вологодская обл.|Vologodskaya Region|3|59.2484|39.8356|-
+211|Володарск|Volodarsk|Нижегородская обл.|Nizhny Novgorod Region|3|56.2170|43.1596|-
+212|Волоколамск|Volokolamsk|Московская обл.|Moscow Region|3|56.0356|35.9585|-
+213|Волосово|Volosovo|Ленинградская обл.|Leningrad Region|3|59.4445|29.4923|-
+214|Волхов|Volkhov|Ленинградская обл.|Leningrad Region|3|59.9006|32.3521|-
+215|Волчанск|Volchansk|Свердловская обл.|Sverdlovskaya Region|5|59.9352|60.0799|-
+216|Вольск|Volsk|Саратовская обл.|Saratovskaya Region|4|52.0460|47.3874|-
+217|Воркута|Vorkuta|Коми|Komi|3|67.4974|64.0610|-
+218|Воронеж|Voronezh|Воронежская обл.|Voronezhskaya Region|3|51.6593|39.1969|-
+219|Ворсма|Vorsma|Нижегородская обл.|Nizhny Novgorod Region|3|55.9899|43.2719|-
+220|Воскресенск|Voskresensk|Московская обл.|Moscow Region|3|55.3072|38.7028|-
+221|Воткинск|Votkinsk|Удмуртия|Udmurtia|4|57.0518|53.9873|-
+222|Всеволожск|Vsevolozhsk|Ленинградская обл.|Leningrad Region|3|60.0191|30.6457|-
+223|Вуктыл|Vuktyl|Коми|Komi|3|63.8615|57.3165|-
+224|Выборг|Vyborg|Ленинградская обл.|Leningrad Region|3|60.7131|28.7328|-
+225|Выкса|Vyksa|Нижегородская обл.|Nizhny Novgorod Region|3|55.3208|42.1679|-
+226|Высокая Гора|Vysokaya Gora|Татарстан|Tatarstan|3|55.9130|49.3020|rt
+227|Высоковск|Vysokovsk|Московская обл.|Moscow Region|3|56.3360|36.5252|-
+228|Высоцк|Vysotsk|Ленинградская обл.|Leningrad Region|3|60.6296|28.5709|-
+229|Вытегра|Vytegra|Вологодская обл.|Vologodskaya Region|3|61.0063|36.4495|-
+230|Вышний Волочек|Vyshniy Volochek|Тверская обл.|Tverskaya Region|3|57.5683|34.5404|-
+231|Вяземский|Vyazemskiy|Хабаровский край|Khabarovskiy Region|10|47.5353|134.7554|-
+232|Вязники|Vyazniki|Владимирская обл.|Vladimirskaya Region|3|56.2977|42.2687|-
+233|Вязьма|Vyazma|Смоленская обл.|Smolenskaya Region|3|55.2117|34.2952|-
+234|Вятские Поляны|Vyatskie Polyany|Кировская обл.|Kirovskaya Region|3|56.2285|51.0615|-
+235|Гаврилов Посад|Gavrilov Posad|Ивановская обл.|Ivanovskaya Region|3|56.5587|40.1229|-
+236|Гаврилов-Ям|Gavrilov-Yam|Ярославская обл.|Yaroslavskaya Region|3|57.3091|39.8546|-
+237|Гагарин|Gagarin|Смоленская обл.|Smolenskaya Region|3|55.5525|34.9951|-
+238|Гаджиево|Gadzhievo|Мурманская обл.|Murmanskaya Region|3|69.2491|33.3153|-
+239|Гай|Gay|Оренбургская обл.|Orenburgskaya Region|5|51.4649|58.4437|-
+240|Галич|Galich|Костромская обл.|Kostromskaya Region|3|58.3828|42.3654|-
+241|Гатчина|Gatchina|Ленинградская обл.|Leningrad Region|3|59.5652|30.1282|-
+242|Гвардейск|Gvardeysk|Калининградская обл.|Kaliningrad Region|2|54.6588|21.0501|-
+243|Гдов|Gdov|Псковская обл.|Pskovskaya Region|3|58.7432|27.8265|-
+244|Геленджик|Gelendzhik|Краснодарский край|Krasnodar Region|3|44.5630|38.0791|-
+245|Георгиевск|Georgievsk|Ставропольский край|Stavropol Region|3|44.1486|43.4740|-
+246|Глазов|Glazov|Удмуртия|Udmurtia|4|58.1359|52.6635|-
+247|Голицыно|Golitsyno|Московская обл.|Moscow Region|3|55.6191|36.9857|-
+248|Горбатов|Gorbatov|Нижегородская обл.|Nizhny Novgorod Region|3|56.1308|43.0626|-
+249|Горно-Алтайск|Gorno-Altaysk|Алтай|Altay|7|51.9581|85.9603|-
+250|Горнозаводск|Gornozavodsk|Пермский край|Permskiy Region|5|58.3743|58.3232|-
+251|Горняк|Gornyak|Алтайский край|Altayskiy Region|7|50.9980|81.4643|-
+252|Городец|Gorodets|Нижегородская обл.|Nizhny Novgorod Region|3|56.6449|43.4723|-
+253|Городище|Gorodishche|Пензенская обл.|Penzenskaya Region|3|53.2727|45.7026|-
+254|Городовиковск|Gorodovikovsk|Калмыкия|Kalmykiya|3|46.0875|41.9355|-
+255|Гороховец|Gorokhovets|Владимирская обл.|Vladimirskaya Region|3|56.2021|42.6926|-
+256|Горячий Ключ|Goryachiy Klyuch|Краснодарский край|Krasnodar Region|3|44.6345|39.1355|-
+257|Грайворон|Grayvoron|Белгородская обл.|Belgorodskaya Region|3|50.4863|35.6664|-
+258|Гремячинск|Gremyachinsk|Пермский край|Permskiy Region|5|58.5626|57.8521|-
+259|Грозный|Grozny|Чечня|Chechnya|3|43.3180|45.6983|-
+260|Грязи|Gryazi|Липецкая обл.|Lipetskaya Region|3|52.4874|39.9331|-
+261|Грязовец|Gryazovets|Вологодская обл.|Vologodskaya Region|3|58.8758|40.2485|-
+262|Губаха|Gubakha|Пермский край|Permskiy Region|5|58.8372|57.5545|-
+263|Губкин|Gubkin|Белгородская обл.|Belgorodskaya Region|3|51.2837|37.5348|-
+264|Губкинский|Gubkinskiy|Ямало-Ненецкий АО|Yamalo-Nenets|5|64.4458|76.4713|-
+265|Гудермес|Gudermes|Чечня|Chechnya|3|43.3519|46.1036|-
+266|Гуково|Gukovo|Ростовская обл.|Rostovskaya Region|3|48.0449|39.9485|-
+267|Гулькевичи|Gulkevichi|Краснодарский край|Krasnodar Region|3|45.3605|40.6918|-
+268|Гурьевск|Gurevsk|Калининградская обл.|Kaliningrad Region|2|54.7706|20.6040|-
+269|Гурьевск|Gurevsk|Кузбасс|Kuzbass|7|54.2859|85.9476|-
+270|Гусев|Gusev|Калининградская обл.|Kaliningrad Region|2|54.5915|22.1942|-
+271|Гусиноозерск|Gusinoozersk|Бурятия|Buryatiya|8|51.2865|106.5230|-
+272|Гусь-Хрустальный|Gus-Khrustalnyy|Владимирская обл.|Vladimirskaya Region|3|55.6199|40.6580|-
+273|Давлеканово|Davlekanovo|Башкортостан|Bashkortostan|5|54.2227|55.0312|rb
+274|Далматово|Dalmatovo|Курганская обл.|Kurganskaya Region|5|56.2621|62.9387|-
+275|Дальнегорск|Dalnegorsk|Приморский край|Primorskiy Region|10|44.5539|135.5663|-
+276|Дальнереченск|Dalnerechensk|Приморский край|Primorskiy Region|10|45.9308|133.7317|-
+277|Данилов|Danilov|Ярославская обл.|Yaroslavskaya Region|3|58.1860|40.1795|-
+278|Данков|Dankov|Липецкая обл.|Lipetskaya Region|3|53.2577|39.1456|-
+279|Дегтярск|Degtyarsk|Свердловская обл.|Sverdlovskaya Region|5|56.7048|60.0791|-
+280|Дедовск|Dedovsk|Московская обл.|Moscow Region|3|55.8703|37.1245|-
+281|Демидов|Demidov|Смоленская обл.|Smolenskaya Region|3|55.2682|31.5063|-
+282|Десногорск|Desnogorsk|Смоленская обл.|Smolenskaya Region|3|54.1465|33.2833|-
+283|Джанкой|Dzhankoy|Крым|Crimea|3|45.7092|34.3883|-
+284|Дзержинск|Dzerzhinsk|Нижегородская обл.|Nizhny Novgorod Region|3|56.2376|43.4599|-
+285|Дзержинский|Dzerzhinskiy|Московская обл.|Moscow Region|3|55.6241|37.8440|-
+286|Дивногорск|Divnogorsk|Красноярский край|Krasnoyarsk Region|7|55.9577|92.3801|-
+287|Дигора|Digora|Северная Осетия|North Ossetia|3|43.1568|44.1549|-
+288|Димитровград|Dimitrovgrad|Ульяновская обл.|Ulyanovskaya Region|4|54.2168|49.6263|-
+289|Дмитриев|Dmitriev|Курская обл.|Kurskaya Region|3|52.1268|35.0739|-
+290|Дмитров|Dmitrov|Московская обл.|Moscow Region|3|56.3477|37.5267|-
+291|Дмитровск|Dmitrovsk|Орловская обл.|Orlovskaya Region|3|52.5055|35.1415|-
+292|Дно|Dno|Псковская обл.|Pskovskaya Region|3|57.8270|29.9629|-
+293|Добрянка|Dobryanka|Пермский край|Permskiy Region|5|58.4697|56.4131|-
+294|Долгопрудный|Dolgoprudnyy|Московская обл.|Moscow Region|3|55.9386|37.5101|-
+295|Долинск|Dolinsk|Сахалинская обл.|Sakhalinskaya Region|11|47.3256|142.7945|-
+296|Домодедово|Domodedovo|Московская обл.|Moscow Region|3|55.4363|37.7665|-
+297|Донецк|Donetsk|Ростовская обл.|Rostovskaya Region|3|48.3351|39.9459|-
+298|Донской|Donskoy|Тульская обл.|Tulskaya Region|3|53.9679|38.3372|-
+299|Дорогобуж|Dorogobuzh|Смоленская обл.|Smolenskaya Region|3|54.9137|33.3023|-
+300|Дрезна|Drezna|Московская обл.|Moscow Region|3|55.7443|38.8498|-
+301|Дубна|Dubna|Московская обл.|Moscow Region|3|56.7418|37.1757|-
+302|Дубовка|Dubovka|Волгоградская обл.|Volgogradskaya Region|3|49.0555|44.8270|-
+303|Дудинка|Dudinka|Красноярский край|Krasnoyarsk Region|7|69.4031|86.1907|-
+304|Духовщина|Dukhovshchina|Смоленская обл.|Smolenskaya Region|3|55.1950|32.4013|-
+305|Дюртюли|Dyurtyuli|Башкортостан|Bashkortostan|5|55.4848|54.8525|rb
+306|Дятьково|Dyatkovo|Брянская обл.|Bryanskaya Region|3|53.5958|34.3552|-
+307|Евпатория|Evpatoriya|Крым|Crimea|3|45.1906|33.3676|-
+308|Егорьевск|Egorevsk|Московская обл.|Moscow Region|3|55.3830|39.0358|-
+309|Ейск|Eysk|Краснодарский край|Krasnodar Region|3|46.7116|38.2764|-
+310|Екатеринбург|Yekaterinburg|Свердловская обл.|Sverdlovskaya Region|5|56.8385|60.6055|cd
+311|Елабуга|Yelabuga|Татарстан|Tatarstan|3|55.7567|52.0544|rt
+312|Елец|Elets|Липецкая обл.|Lipetskaya Region|3|52.6152|38.5289|-
+313|Елизово|Elizovo|Камчатский край|Kamchatka|12|53.1830|158.3884|-
+314|Ельня|Elnya|Смоленская обл.|Smolenskaya Region|3|54.5838|33.1750|-
+315|Еманжелинск|Emanzhelinsk|Челябинская обл.|Chelyabinskaya Region|5|54.7555|61.3243|-
+316|Емва|Emva|Коми|Komi|3|62.5965|50.8732|-
+317|Енисейск|Eniseysk|Красноярский край|Krasnoyarsk Region|7|58.4485|92.1651|-
+318|Ермолино|Ermolino|Калужская обл.|Kaluzhskaya Region|3|55.1972|36.5953|-
+319|Ершов|Ershov|Саратовская обл.|Saratovskaya Region|4|51.3509|48.2762|-
+320|Ессентуки|Essentuki|Ставропольский край|Stavropol Region|3|44.0446|42.8589|-
+321|Ефремов|Efremov|Тульская обл.|Tulskaya Region|3|53.1465|38.0922|-
+322|Железноводск|Zheleznovodsk|Ставропольский край|Stavropol Region|3|44.1321|43.0306|-
+323|Железногорск|Zheleznogorsk|Красноярский край|Krasnoyarsk Region|7|56.2529|93.5323|-
+324|Железногорск|Zheleznogorsk|Курская обл.|Kurskaya Region|3|52.3380|35.3517|-
+325|Железногорск-Илимский|Zheleznogorsk-Ilimskiy|Иркутская обл.|Irkutskaya Region|8|56.5848|104.1143|-
+326|Жердевка|Zherdevka|Тамбовская обл.|Tambovskaya Region|3|51.8422|41.4618|-
+327|Жигулевск|Zhigulevsk|Самарская обл.|Samarskaya Region|4|53.4012|49.4945|-
+328|Жиздра|Zhizdra|Калужская обл.|Kaluzhskaya Region|3|53.7522|34.7387|-
+329|Жирновск|Zhirnovsk|Волгоградская обл.|Volgogradskaya Region|3|50.9769|44.7858|-
+330|Жуков|Zhukov|Калужская обл.|Kaluzhskaya Region|3|55.0302|36.7395|-
+331|Жуковка|Zhukovka|Брянская обл.|Bryanskaya Region|3|53.5340|33.7303|-
+332|Жуковский|Zhukovskiy|Московская обл.|Moscow Region|3|55.5998|38.1224|-
+333|Завитинск|Zavitinsk|Амурская обл.|Amurskaya Region|9|50.1064|129.4392|-
+334|Заводоуковск|Zavodoukovsk|Тюменская обл.|Tyumenskaya Region|5|56.5027|66.5514|-
+335|Заволжск|Zavolzhsk|Ивановская обл.|Ivanovskaya Region|3|57.4918|42.1376|-
+336|Заволжье|Zavolzhe|Нижегородская обл.|Nizhny Novgorod Region|3|56.6404|43.3872|-
+337|Задонск|Zadonsk|Липецкая обл.|Lipetskaya Region|3|52.4004|38.9205|-
+338|Заинск|Zainsk|Татарстан|Tatarstan|3|55.2991|52.0063|rt
+339|Закаменск|Zakamensk|Бурятия|Buryatiya|8|50.3727|103.2867|-
+340|Заозерный|Zaozernyy|Красноярский край|Krasnoyarsk Region|7|55.9618|94.7091|-
+341|Заозерск|Zaozersk|Мурманская обл.|Murmanskaya Region|3|69.4004|32.4501|-
+342|Западная Двина|Zapadnaya Dvina|Тверская обл.|Tverskaya Region|3|56.2566|32.0805|-
+343|Заполярный|Zapolyarnyy|Мурманская обл.|Murmanskaya Region|3|69.4133|30.7984|-
+344|Зарайск|Zaraysk|Московская обл.|Moscow Region|3|54.7625|38.8851|-
+345|Заречный|Zarechnyy|Пензенская обл.|Penzenskaya Region|3|53.1961|45.1690|-
+346|Заречный|Zarechnyy|Свердловская обл.|Sverdlovskaya Region|5|56.8103|61.3380|-
+347|Заринск|Zarinsk|Алтайский край|Altayskiy Region|7|53.7063|84.9315|-
+348|Звенигово|Zvenigovo|Марий Эл|Mariy El|3|55.9739|48.0170|-
+349|Звенигород|Zvenigorod|Московская обл.|Moscow Region|3|55.7297|36.8554|-
+350|Зверево|Zverevo|Ростовская обл.|Rostovskaya Region|3|48.0435|40.1266|-
+351|Зеленогорск|Zelenogorsk|Красноярский край|Krasnoyarsk Region|7|56.1132|94.5888|-
+352|Зеленоградск|Zelenogradsk|Калининградская обл.|Kaliningrad Region|2|54.9600|20.4754|-
+353|Зеленодольск|Zelenodolsk|Татарстан|Tatarstan|3|55.8467|48.5011|rt
+354|Зеленокумск|Zelenokumsk|Ставропольский край|Stavropol Region|3|44.4033|43.8842|-
+355|Зерноград|Zernograd|Ростовская обл.|Rostovskaya Region|3|46.8496|40.3128|-
+356|Зея|Zeya|Амурская обл.|Amurskaya Region|9|53.7340|127.2658|-
+357|Зима|Zima|Иркутская обл.|Irkutskaya Region|8|53.9207|102.0492|-
+358|Златоуст|Zlatoust|Челябинская обл.|Chelyabinskaya Region|5|55.1715|59.6726|-
+359|Злынка|Zlynka|Брянская обл.|Bryanskaya Region|3|52.4267|31.7360|-
+360|Змеиногорск|Zmeinogorsk|Алтайский край|Altayskiy Region|7|51.1581|82.1873|-
+361|Знаменск|Znamensk|Астраханская обл.|Astrakhanskaya Region|4|48.5866|45.7368|-
+362|Зубцов|Zubtsov|Тверская обл.|Tverskaya Region|3|56.1761|34.5826|-
+363|Зуевка|Zuevka|Кировская обл.|Kirovskaya Region|3|58.4032|51.1332|-
+364|Ивангород|Ivangorod|Ленинградская обл.|Leningrad Region|3|59.3766|28.2232|-
+365|Иваново|Ivanovo|Ивановская обл.|Ivanovskaya Region|3|56.9994|40.9728|-
+366|Ивантеевка|Ivanteevka|Московская обл.|Moscow Region|3|55.9742|37.9208|-
+367|Ивдель|Ivdel|Свердловская обл.|Sverdlovskaya Region|5|60.6944|60.4245|-
+368|Игарка|Igarka|Красноярский край|Krasnoyarsk Region|7|67.4667|86.5813|-
+369|Ижевск|Izhevsk|Удмуртия|Udmurtia|4|56.8527|53.2115|cd
+370|Изобильный|Izobilnyy|Ставропольский край|Stavropol Region|3|45.3684|41.7087|-
+371|Иланский|Ilanskiy|Красноярский край|Krasnoyarsk Region|7|56.2374|96.0673|-
+372|Инза|Inza|Ульяновская обл.|Ulyanovskaya Region|4|53.8550|46.3533|-
+373|Иннополис|Innopolis|Татарстан|Tatarstan|3|55.7522|48.7447|-
+374|Инсар|Insar|Мордовия|Mordoviya|3|53.8770|44.3697|-
+375|Инта|Inta|Коми|Komi|3|66.0367|60.1153|-
+376|Ипатово|Ipatovo|Ставропольский край|Stavropol Region|3|45.7182|42.8970|-
+377|Ирбит|Irbit|Свердловская обл.|Sverdlovskaya Region|5|57.6838|63.0577|-
+378|Иркутск|Irkutsk|Иркутская обл.|Irkutskaya Region|8|52.2864|104.2807|-
+379|Исилькуль|Isilkul|Омская обл.|Omskaya Region|6|54.9096|71.2816|-
+380|Искитим|Iskitim|Новосибирская обл.|Novosibirskaya Region|7|54.6268|83.2951|-
+381|Истра|Istra|Московская обл.|Moscow Region|3|55.9062|36.8601|-
+382|Ишим|Ishim|Тюменская обл.|Tyumenskaya Region|5|56.1105|69.4796|-
+383|Ишимбай|Ishimbay|Башкортостан|Bashkortostan|5|53.4546|56.0439|rb
+384|Йошкар-Ола|Yoshkar-Ola|Марий Эл|Mariy El|3|56.6344|47.9000|-
+385|Кадников|Kadnikov|Вологодская обл.|Vologodskaya Region|3|59.5038|40.3441|-
+386|Казань|Kazan|Татарстан|Tatarstan|3|55.7944|49.1115|rt
+387|Калач|Kalach|Воронежская обл.|Voronezhskaya Region|3|50.4242|41.0162|-
+388|Калач-на-Дону|Kalach-na-Donu|Волгоградская обл.|Volgogradskaya Region|3|48.6889|43.5306|-
+389|Калачинск|Kalachinsk|Омская обл.|Omskaya Region|6|55.0598|74.5654|-
+390|Калининград|Kaliningrad|Калининградская обл.|Kaliningrad Region|2|54.7075|20.5073|-
+391|Калининск|Kalininsk|Саратовская обл.|Saratovskaya Region|4|51.4994|44.4710|-
+392|Калтан|Kaltan|Кузбасс|Kuzbass|7|53.5211|87.2772|-
+393|Калуга|Kaluga|Калужская обл.|Kaluzhskaya Region|3|54.5060|36.2516|-
+394|Калязин|Kalyazin|Тверская обл.|Tverskaya Region|3|57.2579|37.7820|-
+395|Камбарка|Kambarka|Удмуртия|Udmurtia|4|56.2660|54.1934|-
+396|Каменка|Kamenka|Пензенская обл.|Penzenskaya Region|3|53.1855|44.0470|-
+397|Каменногорск|Kamennogorsk|Ленинградская обл.|Leningrad Region|3|60.9509|29.1308|-
+398|Каменск-Уральский|Kamensk-Uralskiy|Свердловская обл.|Sverdlovskaya Region|5|56.4150|61.9189|-
+399|Каменск-Шахтинский|Kamensk-Shakhtinskiy|Ростовская обл.|Rostovskaya Region|3|48.3205|40.2690|-
+400|Камень-на-Оби|Kamen-na-Obi|Алтайский край|Altayskiy Region|7|53.7914|81.3545|-
+401|Камешково|Kameshkovo|Владимирская обл.|Vladimirskaya Region|3|56.3490|40.9955|-
+402|Камское Устье|Kamskoe Uste|Татарстан|Tatarstan|3|55.2010|49.2670|rt
+403|Камызяк|Kamyzyak|Астраханская обл.|Astrakhanskaya Region|4|46.1106|48.0733|-
+404|Камышин|Kamyshin|Волгоградская обл.|Volgogradskaya Region|3|50.0652|45.3844|-
+405|Камышлов|Kamyshlov|Свердловская обл.|Sverdlovskaya Region|5|56.8465|62.7120|-
+406|Канаш|Kanash|Чувашия|Chuvashiya|3|55.5070|47.4918|-
+407|Кандалакша|Kandalaksha|Мурманская обл.|Murmanskaya Region|3|67.1568|32.4143|-
+408|Канск|Kansk|Красноярский край|Krasnoyarsk Region|7|56.2051|95.7051|-
+409|Карабаново|Karabanovo|Владимирская обл.|Vladimirskaya Region|3|56.3132|38.7034|-
+410|Карабаш|Karabash|Челябинская обл.|Chelyabinskaya Region|5|55.4852|60.2359|-
+411|Карабулак|Karabulak|Ингушетия|Ingushetia|3|43.3055|44.9095|-
+412|Карасук|Karasuk|Новосибирская обл.|Novosibirskaya Region|7|53.7343|78.0423|-
+413|Карачаевск|Karachaevsk|Карачаево-Черкесия|Karachaevo-Cherkesiya|3|43.7733|41.9143|-
+414|Карачев|Karachev|Брянская обл.|Bryanskaya Region|3|53.1297|34.9889|-
+415|Каргат|Kargat|Новосибирская обл.|Novosibirskaya Region|7|55.1946|80.2829|-
+416|Каргополь|Kargopol|Архангельская обл.|Arkhangelskaya Region|3|61.5010|38.9637|-
+417|Карпинск|Karpinsk|Свердловская обл.|Sverdlovskaya Region|5|59.7666|60.0012|-
+418|Карталы|Kartaly|Челябинская обл.|Chelyabinskaya Region|5|53.0536|60.6478|-
+419|Касимов|Kasimov|Рязанская обл.|Ryazanskaya Region|3|54.9373|41.3913|-
+420|Касли|Kasli|Челябинская обл.|Chelyabinskaya Region|5|55.8869|60.7422|-
+421|Катав-Ивановск|Katav-Ivanovsk|Челябинская обл.|Chelyabinskaya Region|5|54.7521|58.1984|-
+422|Катайск|Kataysk|Курганская обл.|Kurganskaya Region|5|56.2908|62.5800|-
+423|Качканар|Kachkanar|Свердловская обл.|Sverdlovskaya Region|5|58.7052|59.4839|-
+424|Кашин|Kashin|Тверская обл.|Tverskaya Region|3|57.3602|37.6119|-
+425|Кашира|Kashira|Московская обл.|Moscow Region|3|54.8533|38.1904|-
+426|Кедровый|Kedrovyy|Томская обл.|Tomskaya Region|7|57.5619|79.5678|-
+427|Кемерово|Kemerovo|Кузбасс|Kuzbass|7|55.3911|86.0468|-
+428|Кемь|Kem|Карелия|Kareliya|3|64.9544|34.5949|-
+429|Керчь|Kerch|Крым|Crimea|3|45.3563|36.4675|-
+430|Кизел|Kizel|Пермский край|Permskiy Region|5|59.0513|57.6471|-
+431|Кимовск|Kimovsk|Тульская обл.|Tulskaya Region|3|53.9698|38.5381|-
+432|Кимры|Kimry|Тверская обл.|Tverskaya Region|3|56.8733|37.3557|-
+433|Кингисепп|Kingisepp|Ленинградская обл.|Leningrad Region|3|59.3740|28.6112|-
+434|Кинель|Kinel|Самарская обл.|Samarskaya Region|4|53.2210|50.6344|-
+435|Кинешма|Kineshma|Ивановская обл.|Ivanovskaya Region|3|57.4425|42.1689|-
+436|Киреевск|Kireevsk|Тульская обл.|Tulskaya Region|3|53.9320|37.9220|-
+437|Киренск|Kirensk|Иркутская обл.|Irkutskaya Region|8|57.7757|108.1109|-
+438|Киржач|Kirzhach|Владимирская обл.|Vladimirskaya Region|3|56.1487|38.8636|-
+439|Кириллов|Kirillov|Вологодская обл.|Vologodskaya Region|3|59.8592|38.3749|-
+440|Кириши|Kirishi|Ленинградская обл.|Leningrad Region|3|59.4743|32.0625|-
+441|Киров|Kirov|Калужская обл.|Kaluzhskaya Region|3|54.0790|34.3076|-
+442|Киров|Kirov|Кировская обл.|Kirovskaya Region|3|58.6035|49.6679|cd
+443|Кировград|Kirovgrad|Свердловская обл.|Sverdlovskaya Region|5|57.4299|60.0624|-
+444|Кирово-Чепецк|Kirovo-Chepetsk|Кировская обл.|Kirovskaya Region|3|58.5559|50.0317|-
+445|Кировск|Kirovsk|Ленинградская обл.|Leningrad Region|3|59.8754|30.9814|-
+446|Кировск|Kirovsk|Мурманская обл.|Murmanskaya Region|3|67.6150|33.6637|-
+447|Кирс|Kirs|Кировская обл.|Kirovskaya Region|3|59.3401|52.2414|-
+448|Кирсанов|Kirsanov|Тамбовская обл.|Tambovskaya Region|3|52.6506|42.7286|-
+449|Киселевск|Kiselevsk|Кузбасс|Kuzbass|7|54.0060|86.6366|-
+450|Кисловодск|Kislovodsk|Ставропольский край|Stavropol Region|3|43.9052|42.7169|-
+451|Клин|Klin|Московская обл.|Moscow Region|3|56.3426|36.7240|-
+452|Клинцы|Klintsy|Брянская обл.|Bryanskaya Region|3|52.7529|32.2339|-
+453|Княгинино|Knyaginino|Нижегородская обл.|Nizhny Novgorod Region|3|55.8206|45.0323|-
+454|Ковдор|Kovdor|Мурманская обл.|Murmanskaya Region|3|67.5661|30.4742|-
+455|Ковров|Kovrov|Владимирская обл.|Vladimirskaya Region|3|56.3554|41.3171|-
+456|Ковылкино|Kovylkino|Мордовия|Mordoviya|3|54.0391|43.9192|-
+457|Когалым|Kogalym|ХМАО — Югра|Khanty-Mansi — Yugra|5|62.2640|74.4830|-
+458|Кодинск|Kodinsk|Красноярский край|Krasnoyarsk Region|7|58.6033|99.1798|-
+459|Козельск|Kozelsk|Калужская обл.|Kaluzhskaya Region|3|54.0347|35.7808|-
+460|Козловка|Kozlovka|Чувашия|Chuvashiya|3|55.8406|48.2578|-
+461|Козьмодемьянск|Kozmodemyansk|Марий Эл|Mariy El|3|56.3334|46.5467|-
+462|Кола|Kola|Мурманская обл.|Murmanskaya Region|3|68.8786|33.0262|-
+463|Кологрив|Kologriv|Костромская обл.|Kostromskaya Region|3|58.8269|44.3185|-
+464|Коломна|Kolomna|Московская обл.|Moscow Region|3|55.1028|38.7531|-
+465|Колпашево|Kolpashevo|Томская обл.|Tomskaya Region|7|58.3114|82.9026|-
+466|Кольчугино|Kolchugino|Владимирская обл.|Vladimirskaya Region|3|56.3327|39.3913|-
+467|Коммунар|Kommunar|Ленинградская обл.|Leningrad Region|3|59.6215|30.3934|-
+468|Комсомольск|Komsomolsk|Ивановская обл.|Ivanovskaya Region|3|57.0273|40.3777|-
+469|Комсомольск-на-Амуре|Komsomolsk-na-Amure|Хабаровский край|Khabarovskiy Region|10|50.5499|137.0079|-
+470|Конаково|Konakovo|Тверская обл.|Tverskaya Region|3|56.7275|36.8013|-
+471|Кондопога|Kondopoga|Карелия|Kareliya|3|62.2060|34.2682|-
+472|Кондрово|Kondrovo|Калужская обл.|Kaluzhskaya Region|3|54.7959|35.9275|-
+473|Константиновск|Konstantinovsk|Ростовская обл.|Rostovskaya Region|3|47.5774|41.0967|-
+474|Копейск|Kopeysk|Челябинская обл.|Chelyabinskaya Region|5|55.1167|61.6179|-
+475|Кораблино|Korablino|Рязанская обл.|Ryazanskaya Region|3|53.9247|40.0228|-
+476|Кореновск|Korenovsk|Краснодарский край|Krasnodar Region|3|45.4642|39.4589|-
+477|Коркино|Korkino|Челябинская обл.|Chelyabinskaya Region|5|54.8903|61.4035|-
+478|Королёв|Korolyov|Московская обл.|Moscow Region|3|55.9162|37.8545|-
+479|Короча|Korocha|Белгородская обл.|Belgorodskaya Region|3|50.8129|37.1896|-
+480|Корсаков|Korsakov|Сахалинская обл.|Sakhalinskaya Region|11|46.6325|142.7994|-
+481|Коряжма|Koryazhma|Архангельская обл.|Arkhangelskaya Region|3|61.2886|47.1003|-
+482|Костерево|Kosterevo|Владимирская обл.|Vladimirskaya Region|3|55.9337|39.6247|-
+483|Костомукша|Kostomuksha|Карелия|Kareliya|3|64.5889|30.6017|-
+484|Кострома|Kostroma|Костромская обл.|Kostromskaya Region|3|57.7680|40.9270|-
+485|Котельники|Kotelniki|Московская обл.|Moscow Region|3|55.6598|37.8631|-
+486|Котельниково|Kotelnikovo|Волгоградская обл.|Volgogradskaya Region|3|47.6310|43.1331|-
+487|Котельнич|Kotelnich|Кировская обл.|Kirovskaya Region|3|58.3035|48.3476|-
+488|Котлас|Kotlas|Архангельская обл.|Arkhangelskaya Region|3|61.2529|46.6332|-
+489|Котово|Kotovo|Волгоградская обл.|Volgogradskaya Region|3|50.3206|44.8031|-
+490|Котовск|Kotovsk|Тамбовская обл.|Tambovskaya Region|3|52.5924|41.5101|-
+491|Кохма|Kokhma|Ивановская обл.|Ivanovskaya Region|3|56.9325|41.0932|-
+492|Красавино|Krasavino|Вологодская обл.|Vologodskaya Region|3|60.9613|46.4814|-
+493|Красноармейск|Krasnoarmeysk|Московская обл.|Moscow Region|3|56.1054|38.1408|-
+494|Красноармейск|Krasnoarmeysk|Саратовская обл.|Saratovskaya Region|4|51.0235|45.6950|-
+495|Красновишерск|Krasnovishersk|Пермский край|Permskiy Region|5|60.3901|57.0536|-
+496|Красногорск|Krasnogorsk|Московская обл.|Moscow Region|3|55.8317|37.3295|-
+497|Краснодар|Krasnodar|Краснодарский край|Krasnodar Region|3|45.0402|38.9760|-
+498|Краснозаводск|Krasnozavodsk|Московская обл.|Moscow Region|3|56.4410|38.2320|-
+499|Краснознаменск|Krasnoznamensk|Калининградская обл.|Kaliningrad Region|2|54.9453|22.4929|-
+500|Краснознаменск|Krasnoznamensk|Московская обл.|Moscow Region|3|55.5979|37.0394|-
+501|Краснокаменск|Krasnokamensk|Забайкальский край|Zabaykalskiy Region|9|50.0930|118.0324|-
+502|Краснокамск|Krasnokamsk|Пермский край|Permskiy Region|5|58.0822|55.7480|-
+503|Красноперекопск|Krasnoperekopsk|Крым|Crimea|3|45.9538|33.7922|-
+504|Краснослободск|Krasnoslobodsk|Волгоградская обл.|Volgogradskaya Region|3|48.7069|44.5631|-
+505|Краснослободск|Krasnoslobodsk|Мордовия|Mordoviya|3|54.4248|43.7845|-
+506|Краснотурьинск|Krasnoturinsk|Свердловская обл.|Sverdlovskaya Region|5|59.7637|60.1935|-
+507|Красноуральск|Krasnouralsk|Свердловская обл.|Sverdlovskaya Region|5|58.3487|60.0409|-
+508|Красноуфимск|Krasnoufimsk|Свердловская обл.|Sverdlovskaya Region|5|56.6124|57.7637|-
+509|Красноярск|Krasnoyarsk|Красноярский край|Krasnoyarsk Region|7|56.0094|92.8525|-
+510|Красный Кут|Krasnyy Kut|Саратовская обл.|Saratovskaya Region|4|50.9598|46.9712|-
+511|Красный Сулин|Krasnyy Sulin|Ростовская обл.|Rostovskaya Region|3|47.8831|40.0781|-
+512|Красный Холм|Krasnyy Kholm|Тверская обл.|Tverskaya Region|3|58.0571|37.1126|-
+513|Кременки|Kremenki|Калужская обл.|Kaluzhskaya Region|3|54.8862|37.1169|-
+514|Кропоткин|Kropotkin|Краснодарский край|Krasnodar Region|3|45.4333|40.5728|-
+515|Крымск|Krymsk|Краснодарский край|Krasnodar Region|3|44.9344|37.9856|-
+516|Кстово|Kstovo|Нижегородская обл.|Nizhny Novgorod Region|3|56.1432|44.1664|-
+517|Кубинка|Kubinka|Московская обл.|Moscow Region|3|55.5755|36.6952|-
+518|Кувандык|Kuvandyk|Оренбургская обл.|Orenburgskaya Region|5|51.4784|57.3613|-
+519|Кувшиново|Kuvshinovo|Тверская обл.|Tverskaya Region|3|57.0265|34.1676|-
+520|Кудрово|Kudrovo|Ленинградская обл.|Leningrad Region|3|59.9075|30.5121|-
+521|Кудымкар|Kudymkar|Пермский край|Permskiy Region|5|59.0168|54.6573|-
+522|Кузнецк|Kuznetsk|Пензенская обл.|Penzenskaya Region|3|53.1131|46.6051|-
+523|Куйбышев|Kuybyshev|Новосибирская обл.|Novosibirskaya Region|7|55.4685|78.3242|-
+524|Кукмор|Kukmor|Татарстан|Tatarstan|3|56.1861|50.8970|rt
+525|Кулебаки|Kulebaki|Нижегородская обл.|Nizhny Novgorod Region|3|55.4296|42.5126|-
+526|Кумертау|Kumertau|Башкортостан|Bashkortostan|5|52.7565|55.7970|rb
+527|Кунгур|Kungur|Пермский край|Permskiy Region|5|57.4283|56.9439|-
+528|Купино|Kupino|Новосибирская обл.|Novosibirskaya Region|7|54.3661|77.2973|-
+529|Курган|Kurgan|Курганская обл.|Kurganskaya Region|5|55.4444|65.3162|cd
+530|Курганинск|Kurganinsk|Краснодарский край|Krasnodar Region|3|44.8877|40.5913|-
+531|Курильск|Kurilsk|Сахалинская обл.|Sakhalinskaya Region|11|45.2271|147.8796|-
+532|Курлово|Kurlovo|Владимирская обл.|Vladimirskaya Region|3|55.4527|40.6124|-
+533|Куровское|Kurovskoe|Московская обл.|Moscow Region|3|55.5792|38.9208|-
+534|Курск|Kursk|Курская обл.|Kurskaya Region|3|51.7304|36.1926|-
+535|Куртамыш|Kurtamysh|Курганская обл.|Kurganskaya Region|5|54.9369|64.4204|-
+536|Курчалой|Kurchaloy|Чечня|Chechnya|3|43.2047|46.0889|-
+537|Курчатов|Kurchatov|Курская обл.|Kurskaya Region|3|51.6604|35.6572|-
+538|Куса|Kusa|Челябинская обл.|Chelyabinskaya Region|5|55.3386|59.4386|-
+539|Кушва|Kushva|Свердловская обл.|Sverdlovskaya Region|5|58.2826|59.7646|-
+540|Кызыл|Kyzyl|Тыва|Tyva|7|51.7191|94.4377|-
+541|Кыштым|Kyshtym|Челябинская обл.|Chelyabinskaya Region|5|55.7061|60.5564|-
+542|Кяхта|Kyakhta|Бурятия|Buryatiya|8|50.3465|106.4534|-
+543|Лабинск|Labinsk|Краснодарский край|Krasnodar Region|3|44.6354|40.7245|-
+544|Лабытнанги|Labytnangi|Ямало-Ненецкий АО|Yamalo-Nenets|5|66.6593|66.3883|-
+545|Лагань|Lagan|Калмыкия|Kalmykiya|3|45.3931|47.3433|-
+546|Ладушкин|Ladushkin|Калининградская обл.|Kaliningrad Region|2|54.5692|20.1690|-
+547|Лаишево|Laishevo|Татарстан|Tatarstan|3|55.4043|49.5500|rt
+548|Лакинск|Lakinsk|Владимирская обл.|Vladimirskaya Region|3|56.0181|39.9566|-
+549|Лангепас|Langepas|ХМАО — Югра|Khanty-Mansi — Yugra|5|61.2537|75.1808|-
+550|Лахденпохья|Lakhdenpokhya|Карелия|Kareliya|3|61.5189|30.1996|-
+551|Лебедянь|Lebedyan|Липецкая обл.|Lipetskaya Region|3|53.0156|39.1435|-
+552|Лениногорск|Leninogorsk|Татарстан|Tatarstan|3|54.5967|52.4432|rt
+553|Ленинск|Leninsk|Волгоградская обл.|Volgogradskaya Region|3|48.6936|45.1993|-
+554|Ленинск-Кузнецкий|Leninsk-Kuznetskiy|Кузбасс|Kuzbass|7|54.6674|86.1797|-
+555|Ленск|Lensk|Якутия|Yakutia|9|60.7276|114.9548|-
+556|Лермонтов|Lermontov|Ставропольский край|Stavropol Region|3|44.1054|42.9731|-
+557|Лесной|Lesnoy|Свердловская обл.|Sverdlovskaya Region|5|58.6349|59.7982|-
+558|Лесозаводск|Lesozavodsk|Приморский край|Primorskiy Region|10|45.4780|133.4186|-
+559|Лесосибирск|Lesosibirsk|Красноярский край|Krasnoyarsk Region|7|58.2217|92.5038|-
+560|Ливны|Livny|Орловская обл.|Orlovskaya Region|3|52.4285|37.6040|-
+561|Ликино-Дулёво|Likino-Dulyovo|Московская обл.|Moscow Region|3|55.7078|38.9578|-
+562|Липецк|Lipetsk|Липецкая обл.|Lipetskaya Region|3|52.6102|39.5948|-
+563|Липки|Lipki|Тульская обл.|Tulskaya Region|3|53.9418|37.7020|-
+564|Лиски|Liski|Воронежская обл.|Voronezhskaya Region|3|50.9946|39.5185|-
+565|Лихославль|Likhoslavl|Тверская обл.|Tverskaya Region|3|57.1221|35.4668|-
+566|Лобня|Lobnya|Московская обл.|Moscow Region|3|56.0329|37.4614|-
+567|Лодейное Поле|Lodeynoe Pole|Ленинградская обл.|Leningrad Region|3|60.7321|33.5521|-
+568|Лосино-Петровский|Losino-Petrovskiy|Московская обл.|Moscow Region|3|55.8713|38.2006|-
+569|Луга|Luga|Ленинградская обл.|Leningrad Region|3|58.7374|29.8466|-
+570|Луза|Luza|Кировская обл.|Kirovskaya Region|3|60.6291|47.2612|-
+571|Лукоянов|Lukoyanov|Нижегородская обл.|Nizhny Novgorod Region|3|55.0326|44.4934|-
+572|Луховицы|Lukhovitsy|Московская обл.|Moscow Region|3|54.9652|39.0260|-
+573|Лысково|Lyskovo|Нижегородская обл.|Nizhny Novgorod Region|3|56.0262|45.0358|-
+574|Лысьва|Lysva|Пермский край|Permskiy Region|5|58.0996|57.8087|-
+575|Лыткарино|Lytkarino|Московская обл.|Moscow Region|3|55.5778|37.9034|-
+576|Льгов|Lgov|Курская обл.|Kurskaya Region|3|51.6597|35.2612|-
+577|Любань|Lyuban|Ленинградская обл.|Leningrad Region|3|59.3494|31.2485|-
+578|Люберцы|Lyubertsy|Московская обл.|Moscow Region|3|55.6765|37.8981|-
+579|Любим|Lyubim|Ярославская обл.|Yaroslavskaya Region|3|58.3620|40.6868|-
+580|Людиново|Lyudinovo|Калужская обл.|Kaluzhskaya Region|3|53.8701|34.4386|-
+581|Лянтор|Lyantor|ХМАО — Югра|Khanty-Mansi — Yugra|5|61.6393|72.1794|-
+582|Магадан|Magadan|Магаданская обл.|Magadanskaya Region|11|59.5681|150.8085|-
+583|Магас|Magas|Ингушетия|Ingushetia|3|43.1689|44.8131|-
+584|Магнитогорск|Magnitogorsk|Челябинская обл.|Chelyabinskaya Region|5|53.4072|58.9791|-
+585|Майкоп|Maykop|Адыгея|Adygeya|3|44.6098|40.1007|-
+586|Майский|Mayskiy|Кабардино-Балкария|Kabardino-Balkaria|3|43.6282|44.0517|-
+587|Макаров|Makarov|Сахалинская обл.|Sakhalinskaya Region|11|48.6236|142.7803|-
+588|Макарьев|Makarev|Костромская обл.|Kostromskaya Region|3|57.8807|43.8014|-
+589|Макушино|Makushino|Курганская обл.|Kurganskaya Region|5|55.2154|67.2452|-
+590|Малая Вишера|Malaya Vishera|Новгородская обл.|Novgorodskaya Region|3|58.8458|32.2247|-
+591|Малгобек|Malgobek|Ингушетия|Ingushetia|3|43.5097|44.5902|-
+592|Малмыж|Malmyzh|Кировская обл.|Kirovskaya Region|3|56.5244|50.6783|-
+593|Малоархангельск|Maloarkhangelsk|Орловская обл.|Orlovskaya Region|3|52.4002|36.5039|-
+594|Малоярославец|Maloyaroslavets|Калужская обл.|Kaluzhskaya Region|3|55.0177|36.4634|-
+595|Мамадыш|Mamadysh|Татарстан|Tatarstan|3|55.7150|51.4129|rt
+596|Мамоново|Mamonovo|Калининградская обл.|Kaliningrad Region|2|54.4646|19.9453|-
+597|Мантурово|Manturovo|Костромская обл.|Kostromskaya Region|3|58.3265|44.7575|-
+598|Мариинск|Mariinsk|Кузбасс|Kuzbass|7|56.2127|87.7455|-
+599|Мариинский Посад|Mariinskiy Posad|Чувашия|Chuvashiya|3|56.1119|47.7143|-
+600|Маркс|Marks|Саратовская обл.|Saratovskaya Region|4|51.7133|46.7400|-
+601|Мглин|Mglin|Брянская обл.|Bryanskaya Region|3|53.0600|32.8468|-
+602|Мегион|Megion|ХМАО — Югра|Khanty-Mansi — Yugra|5|61.0319|76.1026|-
+603|Медвежьегорск|Medvezhegorsk|Карелия|Kareliya|3|62.9128|34.4568|-
+604|Медногорск|Mednogorsk|Оренбургская обл.|Orenburgskaya Region|5|51.4038|57.5832|-
+605|Медынь|Medyn|Калужская обл.|Kaluzhskaya Region|3|54.9690|35.8872|-
+606|Межгорье|Mezhgore|Башкортостан|Bashkortostan|5|54.2398|57.9615|rb
+607|Междуреченск|Mezhdurechensk|Кузбасс|Kuzbass|7|53.6865|88.0703|-
+608|Мезень|Mezen|Архангельская обл.|Arkhangelskaya Region|3|65.8398|44.2532|-
+609|Меленки|Melenki|Владимирская обл.|Vladimirskaya Region|3|55.3388|41.6340|-
+610|Мелеуз|Meleuz|Башкортостан|Bashkortostan|5|52.9590|55.9283|rb
+611|Менделеевск|Mendeleevsk|Татарстан|Tatarstan|3|55.8952|52.3143|rt
+612|Мензелинск|Menzelinsk|Татарстан|Tatarstan|3|55.7271|53.1004|rt
+613|Мещовск|Meshchovsk|Калужская обл.|Kaluzhskaya Region|3|54.3191|35.2817|-
+614|Миасс|Miass|Челябинская обл.|Chelyabinskaya Region|5|55.0456|60.1078|-
+615|Микунь|Mikun|Коми|Komi|3|62.3579|50.0720|-
+616|Миллерово|Millerovo|Ростовская обл.|Rostovskaya Region|3|48.9260|40.3984|-
+617|Минеральные Воды|Mineralnye Vody|Ставропольский край|Stavropol Region|3|44.2087|43.1384|-
+618|Минусинск|Minusinsk|Красноярский край|Krasnoyarsk Region|7|53.7105|91.6873|-
+619|Миньяр|Minyar|Челябинская обл.|Chelyabinskaya Region|5|55.0710|57.5485|-
+620|Мирный|Mirnyy|Архангельская обл.|Arkhangelskaya Region|3|62.7645|40.3360|-
+621|Мирный|Mirnyy|Якутия|Yakutia|9|62.5362|113.9668|-
+622|Михайлов|Mikhaylov|Рязанская обл.|Ryazanskaya Region|3|54.2297|39.0091|-
+623|Михайловка|Mikhaylovka|Волгоградская обл.|Volgogradskaya Region|3|50.0709|43.2402|-
+624|Михайловск|Mikhaylovsk|Свердловская обл.|Sverdlovskaya Region|5|56.4370|59.1137|-
+625|Михайловск|Mikhaylovsk|Ставропольский край|Stavropol Region|3|45.1297|42.0288|-
+626|Мичуринск|Michurinsk|Тамбовская обл.|Tambovskaya Region|3|52.8912|40.5104|-
+627|Могоча|Mogocha|Забайкальский край|Zabaykalskiy Region|9|53.7361|119.7661|-
+628|Можайск|Mozhaysk|Московская обл.|Moscow Region|3|55.5069|36.0240|-
+629|Можга|Mozhga|Удмуртия|Udmurtia|4|56.4428|52.2138|-
+630|Моздок|Mozdok|Северная Осетия|North Ossetia|3|43.7471|44.6570|-
+631|Мончегорск|Monchegorsk|Мурманская обл.|Murmanskaya Region|3|67.9386|32.9360|-
+632|Морозовск|Morozovsk|Ростовская обл.|Rostovskaya Region|3|48.3512|41.8309|-
+633|Моршанск|Morshansk|Тамбовская обл.|Tambovskaya Region|3|53.4436|41.8115|-
+634|Мосальск|Mosalsk|Калужская обл.|Kaluzhskaya Region|3|54.4825|34.9872|-
+635|Москва|Moscow|Москва|Moscow|3|55.7540|37.6204|cd
+636|Муравленко|Muravlenko|Ямало-Ненецкий АО|Yamalo-Nenets|5|63.7941|74.4949|-
+637|Мураши|Murashi|Кировская обл.|Kirovskaya Region|3|59.3955|48.9638|-
+638|Мурино|Murino|Ленинградская обл.|Leningrad Region|3|60.0449|30.4571|-
+639|Мурманск|Murmansk|Мурманская обл.|Murmanskaya Region|3|69.0077|33.0686|-
+640|Муром|Murom|Владимирская обл.|Vladimirskaya Region|3|55.5630|42.0231|-
+641|Муслюмово|Muslyumovo|Татарстан|Tatarstan|3|55.3010|53.1370|rt
+642|Мценск|Mtsensk|Орловская обл.|Orlovskaya Region|3|53.2788|36.5749|-
+643|Мыски|Myski|Кузбасс|Kuzbass|7|53.7126|87.8056|-
+644|Мытищи|Mytishchi|Московская обл.|Moscow Region|3|55.9106|37.7364|-
+645|Мышкин|Myshkin|Ярославская обл.|Yaroslavskaya Region|3|57.7882|38.4544|-
+646|Набережные Челны|Naberezhnye Chelny|Татарстан|Tatarstan|3|55.7435|52.3959|rt
+647|Навашино|Navashino|Нижегородская обл.|Nizhny Novgorod Region|3|55.5438|42.1887|-
+648|Наволоки|Navoloki|Ивановская обл.|Ivanovskaya Region|3|57.4679|41.9608|-
+649|Надым|Nadym|Ямало-Ненецкий АО|Yamalo-Nenets|5|65.5378|72.5183|-
+650|Назарово|Nazarovo|Красноярский край|Krasnoyarsk Region|7|56.0114|90.4169|-
+651|Назрань|Nazran|Ингушетия|Ingushetia|3|43.2258|44.7646|-
+652|Называевск|Nazyvaevsk|Омская обл.|Omskaya Region|6|55.5689|71.3503|-
+653|Нальчик|Nalchik|Кабардино-Балкария|Kabardino-Balkaria|3|43.4845|43.6071|-
+654|Нариманов|Narimanov|Астраханская обл.|Astrakhanskaya Region|4|46.6917|47.8502|-
+655|Наро-Фоминск|Naro-Fominsk|Московская обл.|Moscow Region|3|55.3862|36.7345|-
+656|Нарткала|Nartkala|Кабардино-Балкария|Kabardino-Balkaria|3|43.5578|43.8576|-
+657|Нарьян-Мар|Naryan-Mar|Ненецкий АО|Nenetskiy AO|3|67.6380|53.0070|-
+658|Находка|Nakhodka|Приморский край|Primorskiy Region|10|42.8239|132.8927|-
+659|Невель|Nevel|Псковская обл.|Pskovskaya Region|3|56.0202|29.9240|-
+660|Невельск|Nevelsk|Сахалинская обл.|Sakhalinskaya Region|11|46.6527|141.8631|-
+661|Невинномысск|Nevinnomyssk|Ставропольский край|Stavropol Region|3|44.6226|41.9477|-
+662|Невьянск|Nevyansk|Свердловская обл.|Sverdlovskaya Region|5|57.4913|60.2183|-
+663|Нелидово|Nelidovo|Тверская обл.|Tverskaya Region|3|56.2233|32.7767|-
+664|Неман|Neman|Калининградская обл.|Kaliningrad Region|2|55.0317|22.0324|-
+665|Нерехта|Nerekhta|Костромская обл.|Kostromskaya Region|3|57.4543|40.5724|-
+666|Нерчинск|Nerchinsk|Забайкальский край|Zabaykalskiy Region|9|51.9595|116.5852|-
+667|Нерюнгри|Neryungri|Якутия|Yakutia|9|56.6600|124.7202|-
+668|Нестеров|Nesterov|Калининградская обл.|Kaliningrad Region|2|54.6314|22.5714|-
+669|Нефтегорск|Neftegorsk|Самарская обл.|Samarskaya Region|4|52.7973|51.1637|-
+670|Нефтекамск|Neftekamsk|Башкортостан|Bashkortostan|5|56.0884|54.2483|rb
+671|Нефтекумск|Neftekumsk|Ставропольский край|Stavropol Region|3|44.7545|44.9865|-
+672|Нефтеюганск|Nefteyugansk|ХМАО — Югра|Khanty-Mansi — Yugra|5|61.0883|72.6164|-
+673|Нея|Neya|Костромская обл.|Kostromskaya Region|3|58.2943|43.8781|-
+674|Нижневартовск|Nizhnevartovsk|ХМАО — Югра|Khanty-Mansi — Yugra|5|60.9397|76.5696|-
+675|Нижнекамск|Nizhnekamsk|Татарстан|Tatarstan|3|55.6314|51.8145|rt
+676|Нижнеудинск|Nizhneudinsk|Иркутская обл.|Irkutskaya Region|8|54.8969|99.0314|-
+677|Нижние Серги|Nizhnie Sergi|Свердловская обл.|Sverdlovskaya Region|5|56.6545|59.2953|-
+678|Нижний Ломов|Nizhniy Lomov|Пензенская обл.|Penzenskaya Region|3|53.5301|43.6730|-
+679|Нижний Новгород|Nizhny Novgorod|Нижегородская обл.|Nizhny Novgorod Region|3|56.3241|44.0054|nn
+680|Нижний Тагил|Nizhny Tagil|Свердловская обл.|Sverdlovskaya Region|5|57.9101|59.9813|-
+681|Нижняя Салда|Nizhnyaya Salda|Свердловская обл.|Sverdlovskaya Region|5|58.0748|60.7025|-
+682|Нижняя Тура|Nizhnyaya Tura|Свердловская обл.|Sverdlovskaya Region|5|58.6309|59.8520|-
+683|Николаевск|Nikolaevsk|Волгоградская обл.|Volgogradskaya Region|3|50.0165|45.4732|-
+684|Николаевск-на-Амуре|Nikolaevsk-na-Amure|Хабаровский край|Khabarovskiy Region|10|53.1461|140.7111|-
+685|Никольск|Nikolsk|Вологодская обл.|Vologodskaya Region|3|59.5352|45.4576|-
+686|Никольск|Nikolsk|Пензенская обл.|Penzenskaya Region|3|53.7137|46.0800|-
+687|Никольское|Nikolskoe|Ленинградская обл.|Leningrad Region|3|59.7043|30.7875|-
+688|Новая Ладога|Novaya Ladoga|Ленинградская обл.|Leningrad Region|3|60.1100|32.3141|-
+689|Новая Ляля|Novaya Lyalya|Свердловская обл.|Sverdlovskaya Region|5|59.0539|60.5945|-
+690|Новоалександровск|Novoaleksandrovsk|Ставропольский край|Stavropol Region|3|45.4933|41.2154|-
+691|Новоалтайск|Novoaltaysk|Алтайский край|Altayskiy Region|7|53.4120|83.9311|-
+692|Новоаннинский|Novoanninskiy|Волгоградская обл.|Volgogradskaya Region|3|50.5296|42.6666|-
+693|Нововоронеж|Novovoronezh|Воронежская обл.|Voronezhskaya Region|3|51.3092|39.2163|-
+694|Новодвинск|Novodvinsk|Архангельская обл.|Arkhangelskaya Region|3|64.4137|40.8208|-
+695|Новозыбков|Novozybkov|Брянская обл.|Bryanskaya Region|3|52.5372|31.9358|-
+696|Новокубанск|Novokubansk|Краснодарский край|Krasnodar Region|3|45.1039|41.0475|-
+697|Новокузнецк|Novokuznetsk|Кузбасс|Kuzbass|7|53.7943|87.2143|-
+698|Новокуйбышевск|Novokuybyshevsk|Самарская обл.|Samarskaya Region|4|53.0995|49.9477|-
+699|Новомичуринск|Novomichurinsk|Рязанская обл.|Ryazanskaya Region|3|54.0377|39.7465|-
+700|Новомосковск|Novomoskovsk|Тульская обл.|Tulskaya Region|3|54.0109|38.2914|-
+701|Новопавловск|Novopavlovsk|Ставропольский край|Stavropol Region|3|43.9617|43.6343|-
+702|Новоржев|Novorzhev|Псковская обл.|Pskovskaya Region|3|57.0298|29.3433|-
+703|Новороссийск|Novorossiysk|Краснодарский край|Krasnodar Region|3|44.7235|37.7686|-
+704|Новосибирск|Novosibirsk|Новосибирская обл.|Novosibirskaya Region|7|55.0282|82.9211|-
+705|Новосиль|Novosil|Орловская обл.|Orlovskaya Region|3|52.9745|37.0437|-
+706|Новосокольники|Novosokolniki|Псковская обл.|Pskovskaya Region|3|56.3408|30.1528|-
+707|Новотроицк|Novotroitsk|Оренбургская обл.|Orenburgskaya Region|5|51.1964|58.3018|-
+708|Новоузенск|Novouzensk|Саратовская обл.|Saratovskaya Region|4|50.4552|48.1413|-
+709|Новоульяновск|Novoulyanovsk|Ульяновская обл.|Ulyanovskaya Region|4|54.1448|48.3911|-
+710|Новоуральск|Novouralsk|Свердловская обл.|Sverdlovskaya Region|5|57.2473|60.0957|-
+711|Новохоперск|Novokhopersk|Воронежская обл.|Voronezhskaya Region|3|51.0952|41.6173|-
+712|Новочебоксарск|Novocheboksarsk|Чувашия|Chuvashiya|3|56.1095|47.4791|-
+713|Новочеркасск|Novocherkassk|Ростовская обл.|Rostovskaya Region|3|47.4119|40.1042|-
+714|Новошахтинск|Novoshakhtinsk|Ростовская обл.|Rostovskaya Region|3|47.7578|39.9364|-
+715|Новошешминск|Novosheshminsk|Татарстан|Tatarstan|3|55.0660|51.2440|rt
+716|Новый Оскол|Novyy Oskol|Белгородская обл.|Belgorodskaya Region|3|50.7634|37.8775|-
+717|Новый Уренгой|Novy Urengoy|Ямало-Ненецкий АО|Yamalo-Nenets|5|66.0839|76.6810|-
+718|Ногинск|Noginsk|Московская обл.|Moscow Region|3|55.8686|38.4622|-
+719|Нолинск|Nolinsk|Кировская обл.|Kirovskaya Region|3|57.5597|49.9357|-
+720|Норильск|Norilsk|Красноярский край|Krasnoyarsk Region|7|69.3490|88.2010|-
+721|Ноябрьск|Noyabrsk|Ямало-Ненецкий АО|Yamalo-Nenets|5|63.2018|75.4511|-
+722|Нурлат|Nurlat|Татарстан|Tatarstan|3|54.4281|50.8049|rt
+723|Нытва|Nytva|Пермский край|Permskiy Region|5|57.9337|55.3356|-
+724|Нюрба|Nyurba|Якутия|Yakutia|9|63.2829|118.3242|-
+725|Нягань|Nyagan|ХМАО — Югра|Khanty-Mansi — Yugra|5|62.1455|65.3946|-
+726|Нязепетровск|Nyazepetrovsk|Челябинская обл.|Chelyabinskaya Region|5|56.0537|59.6097|-
+727|Няндома|Nyandoma|Архангельская обл.|Arkhangelskaya Region|3|61.6655|40.2063|-
+728|Облучье|Obluche|Еврейская АО|Evreyskaya AO|10|49.0189|131.0540|-
+729|Обнинск|Obninsk|Калужская обл.|Kaluzhskaya Region|3|55.0943|36.6122|-
+730|Обоянь|Oboyan|Курская обл.|Kurskaya Region|3|51.2119|36.2755|-
+731|Обь|Ob|Новосибирская обл.|Novosibirskaya Region|7|54.9946|82.6937|-
+732|Одинцово|Odintsovo|Московская обл.|Moscow Region|3|55.6789|37.2637|-
+733|Озерск|Ozersk|Калининградская обл.|Kaliningrad Region|2|54.4085|22.0134|-
+734|Озерск|Ozersk|Челябинская обл.|Chelyabinskaya Region|5|55.7632|60.7076|-
+735|Озёры|Ozyory|Московская обл.|Moscow Region|3|54.8541|38.5599|-
+736|Октябрьск|Oktyabrsk|Самарская обл.|Samarskaya Region|4|53.1640|48.6708|-
+737|Октябрьский|Oktyabrskiy|Башкортостан|Bashkortostan|5|54.4815|53.4656|rb
+738|Окуловка|Okulovka|Новгородская обл.|Novgorodskaya Region|3|58.3910|33.2902|-
+739|Олекминск|Olekminsk|Якутия|Yakutia|9|60.3758|120.4061|-
+740|Оленегорск|Olenegorsk|Мурманская обл.|Murmanskaya Region|3|68.1422|33.2669|-
+741|Олонец|Olonets|Карелия|Kareliya|3|60.9794|32.9726|-
+742|Омск|Omsk|Омская обл.|Omskaya Region|6|54.9849|73.3675|-
+743|Омутнинск|Omutninsk|Кировская обл.|Kirovskaya Region|3|58.6699|52.1895|-
+744|Онега|Onega|Архангельская обл.|Arkhangelskaya Region|3|63.9163|38.0805|-
+745|Опочка|Opochka|Псковская обл.|Pskovskaya Region|3|56.7107|28.6718|-
+746|Оренбург|Orenburg|Оренбургская обл.|Orenburgskaya Region|5|51.7875|55.1019|cd
+747|Орехово-Зуево|Orekhovo-Zuevo|Московская обл.|Moscow Region|3|55.8151|38.9870|-
+748|Орлов|Orlov|Кировская обл.|Kirovskaya Region|3|58.5390|48.8928|-
+749|Орск|Orsk|Оренбургская обл.|Orenburgskaya Region|5|51.2294|58.4753|-
+750|Орёл|Oryol|Орловская обл.|Orlovskaya Region|3|52.9671|36.0696|-
+751|Оса|Osa|Пермский край|Permskiy Region|5|57.2890|55.4689|-
+752|Осинники|Osinniki|Кузбасс|Kuzbass|7|53.5988|87.3371|-
+753|Осташков|Ostashkov|Тверская обл.|Tverskaya Region|3|57.1457|33.1115|-
+754|Остров|Ostrov|Псковская обл.|Pskovskaya Region|3|57.3452|28.3438|-
+755|Островной|Ostrovnoy|Мурманская обл.|Murmanskaya Region|3|68.0510|39.5078|-
+756|Острогожск|Ostrogozhsk|Воронежская обл.|Voronezhskaya Region|3|50.8678|39.0408|-
+757|Отрадное|Otradnoe|Ленинградская обл.|Leningrad Region|3|59.7727|30.7989|-
+758|Отрадный|Otradnyy|Самарская обл.|Samarskaya Region|4|53.3801|51.3439|-
+759|Оха|Okha|Сахалинская обл.|Sakhalinskaya Region|11|53.5868|142.9412|-
+760|Оханск|Okhansk|Пермский край|Permskiy Region|5|57.7180|55.3872|-
+761|Очер|Ocher|Пермский край|Permskiy Region|5|57.8853|54.7161|-
+762|Павлово|Pavlovo|Нижегородская обл.|Nizhny Novgorod Region|3|55.9798|43.0995|-
+763|Павловск|Pavlovsk|Воронежская обл.|Voronezhskaya Region|3|50.4535|40.1369|-
+764|Павловский Посад|Pavlovskiy Posad|Московская обл.|Moscow Region|3|55.7807|38.6597|-
+765|Палласовка|Pallasovka|Волгоградская обл.|Volgogradskaya Region|3|50.0501|46.8804|-
+766|Партизанск|Partizansk|Приморский край|Primorskiy Region|10|43.1281|133.1265|-
+767|Певек|Pevek|Чукотский АО|Chukotskiy AO|12|69.7017|170.2999|-
+768|Пенза|Penza|Пензенская обл.|Penzenskaya Region|3|53.1753|45.0349|cd
+769|Первомайск|Pervomaysk|Нижегородская обл.|Nizhny Novgorod Region|3|54.8676|43.8014|-
+770|Первоуральск|Pervouralsk|Свердловская обл.|Sverdlovskaya Region|5|56.9080|59.9429|-
+771|Перевоз|Perevoz|Нижегородская обл.|Nizhny Novgorod Region|3|55.5968|44.5448|-
+772|Пересвет|Peresvet|Московская обл.|Moscow Region|3|56.4158|38.1734|-
+773|Переславль-Залесский|Pereslavl-Zalesskiy|Ярославская обл.|Yaroslavskaya Region|3|56.7361|38.8544|-
+774|Пермь|Perm|Пермский край|Permskiy Region|5|58.0103|56.2342|cd
+775|Пестово|Pestovo|Новгородская обл.|Novgorodskaya Region|3|58.5974|35.8144|-
+776|Пестрецы|Pestretsy|Татарстан|Tatarstan|3|55.7500|49.6500|rt
+777|Петров Вал|Petrov Val|Волгоградская обл.|Volgogradskaya Region|3|50.1381|45.2091|-
+778|Петровск|Petrovsk|Саратовская обл.|Saratovskaya Region|4|52.3094|45.3852|-
+779|Петровск-Забайкальский|Petrovsk-Zabaykalskiy|Забайкальский край|Zabaykalskiy Region|9|51.2749|108.8467|-
+780|Петрозаводск|Petrozavodsk|Карелия|Kareliya|3|61.7891|34.3596|-
+781|Петропавловск-Камчатский|Petropavlovsk-Kamchatsky|Камчатский край|Kamchatka|12|53.0369|158.6559|-
+782|Петухово|Petukhovo|Курганская обл.|Kurganskaya Region|5|55.0650|67.8873|-
+783|Петушки|Petushki|Владимирская обл.|Vladimirskaya Region|3|55.9298|39.4508|-
+784|Печора|Pechora|Коми|Komi|3|65.1486|57.2240|-
+785|Печоры|Pechory|Псковская обл.|Pskovskaya Region|3|57.8146|27.6223|-
+786|Пикалево|Pikalevo|Ленинградская обл.|Leningrad Region|3|59.5132|34.1773|-
+787|Пионерский|Pionerskiy|Калининградская обл.|Kaliningrad Region|2|54.9517|20.2277|-
+788|Питкяранта|Pitkyaranta|Карелия|Kareliya|3|61.5757|31.4641|-
+789|Плавск|Plavsk|Тульская обл.|Tulskaya Region|3|53.7096|37.2862|-
+790|Пласт|Plast|Челябинская обл.|Chelyabinskaya Region|5|54.3693|60.8152|-
+791|Плес|Ples|Ивановская обл.|Ivanovskaya Region|3|57.4606|41.5123|-
+792|Поворино|Povorino|Воронежская обл.|Voronezhskaya Region|3|51.1954|42.2473|-
+793|Подольск|Podolsk|Московская обл.|Moscow Region|3|55.4389|37.5703|-
+794|Подпорожье|Podporozhe|Ленинградская обл.|Leningrad Region|3|60.9128|34.1568|-
+795|Покачи|Pokachi|ХМАО — Югра|Khanty-Mansi — Yugra|5|61.7422|75.5942|-
+796|Покров|Pokrov|Владимирская обл.|Vladimirskaya Region|3|55.9166|39.1735|-
+797|Покровск|Pokrovsk|Якутия|Yakutia|9|61.4844|129.1482|-
+798|Полевской|Polevskoy|Свердловская обл.|Sverdlovskaya Region|5|56.4957|60.2365|-
+799|Полесск|Polessk|Калининградская обл.|Kaliningrad Region|2|54.8625|21.0998|-
+800|Полысаево|Polysaevo|Кузбасс|Kuzbass|7|54.6055|86.2809|-
+801|Полярные Зори|Polyarnye Zori|Мурманская обл.|Murmanskaya Region|3|67.3731|32.4976|-
+802|Полярный|Polyarnyy|Мурманская обл.|Murmanskaya Region|3|69.1990|33.4509|-
+803|Поронайск|Poronaysk|Сахалинская обл.|Sakhalinskaya Region|11|49.2389|143.1008|-
+804|Порхов|Porkhov|Псковская обл.|Pskovskaya Region|3|57.7765|29.5437|-
+805|Похвистнево|Pokhvistnevo|Самарская обл.|Samarskaya Region|4|53.6498|52.1235|-
+806|Почеп|Pochep|Брянская обл.|Bryanskaya Region|3|52.9155|33.4744|-
+807|Починок|Pochinok|Смоленская обл.|Smolenskaya Region|3|54.4062|32.4398|-
+808|Пошехонье|Poshekhone|Ярославская обл.|Yaroslavskaya Region|3|58.5063|39.1208|-
+809|Правдинск|Pravdinsk|Калининградская обл.|Kaliningrad Region|2|54.4431|21.0085|-
+810|Приволжск|Privolzhsk|Ивановская обл.|Ivanovskaya Region|3|57.3806|41.2809|-
+811|Приморск|Primorsk|Калининградская обл.|Kaliningrad Region|2|54.7311|19.9982|-
+812|Приморск|Primorsk|Ленинградская обл.|Leningrad Region|3|60.3660|28.6136|-
+813|Приморско-Ахтарск|Primorsko-Akhtarsk|Краснодарский край|Krasnodar Region|3|46.0515|38.1705|-
+814|Приозерск|Priozersk|Ленинградская обл.|Leningrad Region|3|61.0331|30.1588|-
+815|Прокопьевск|Prokopevsk|Кузбасс|Kuzbass|7|53.8604|86.7184|-
+816|Пролетарск|Proletarsk|Ростовская обл.|Rostovskaya Region|3|46.7039|41.7276|-
+817|Протвино|Protvino|Московская обл.|Moscow Region|3|54.8706|37.2183|-
+818|Прохладный|Prokhladnyy|Кабардино-Балкария|Kabardino-Balkaria|3|43.7590|44.0102|-
+819|Псков|Pskov|Псковская обл.|Pskovskaya Region|3|57.8194|28.3317|-
+820|Пугачев|Pugachev|Саратовская обл.|Saratovskaya Region|4|52.0160|48.7972|-
+821|Пудож|Pudozh|Карелия|Kareliya|3|61.8059|36.5330|-
+822|Пустошка|Pustoshka|Псковская обл.|Pskovskaya Region|3|56.3375|29.3668|-
+823|Пучеж|Puchezh|Ивановская обл.|Ivanovskaya Region|3|56.9821|43.1683|-
+824|Пушкино|Pushkino|Московская обл.|Moscow Region|3|56.0104|37.8471|-
+825|Пущино|Pushchino|Московская обл.|Moscow Region|3|54.8324|37.6210|-
+826|Пыталово|Pytalovo|Псковская обл.|Pskovskaya Region|3|57.0638|27.9236|-
+827|Пыть-Ях|Pyt-Yakh|ХМАО — Югра|Khanty-Mansi — Yugra|5|60.7586|72.8366|-
+828|Пятигорск|Pyatigorsk|Ставропольский край|Stavropol Region|3|44.0411|43.0662|-
+829|Радужный|Raduzhnyy|Владимирская обл.|Vladimirskaya Region|3|55.9960|40.3322|-
+830|Радужный|Raduzhnyy|ХМАО — Югра|Khanty-Mansi — Yugra|5|62.1343|77.4584|-
+831|Райчихинск|Raychikhinsk|Амурская обл.|Amurskaya Region|9|49.7942|129.4112|-
+832|Раменское|Ramenskoe|Московская обл.|Moscow Region|3|55.5495|38.2729|-
+833|Рассказово|Rasskazovo|Тамбовская обл.|Tambovskaya Region|3|52.6539|41.8743|-
+834|Ревда|Revda|Свердловская обл.|Sverdlovskaya Region|5|56.7986|59.9072|-
+835|Реж|Rezh|Свердловская обл.|Sverdlovskaya Region|5|57.3717|61.3834|-
+836|Реутов|Reutov|Московская обл.|Moscow Region|3|55.7583|37.8619|-
+837|Ржев|Rzhev|Тверская обл.|Tverskaya Region|3|56.2629|34.3291|-
+838|Родники|Rodniki|Ивановская обл.|Ivanovskaya Region|3|57.1026|41.7299|-
+839|Рославль|Roslavl|Смоленская обл.|Smolenskaya Region|3|53.9450|32.8480|-
+840|Россошь|Rossosh|Воронежская обл.|Voronezhskaya Region|3|50.1702|39.6227|-
+841|Ростов|Rostov|Ярославская обл.|Yaroslavskaya Region|3|57.2051|39.4379|-
+842|Ростов-на-Дону|Rostov-na-Donu|Ростовская обл.|Rostovskaya Region|3|47.2225|39.7188|cd
+843|Рошаль|Roshal|Московская обл.|Moscow Region|3|55.6633|39.8656|-
+844|Ртищево|Rtishchevo|Саратовская обл.|Saratovskaya Region|4|52.2616|43.7842|-
+845|Рубцовск|Rubtsovsk|Алтайский край|Altayskiy Region|7|51.5012|81.2079|-
+846|Рудня|Rudnya|Смоленская обл.|Smolenskaya Region|3|54.9441|31.0795|-
+847|Руза|Ruza|Московская обл.|Moscow Region|3|55.7015|36.1959|-
+848|Рузаевка|Ruzaevka|Мордовия|Mordoviya|3|54.0582|44.9490|-
+849|Рыбинск|Rybinsk|Ярославская обл.|Yaroslavskaya Region|3|58.0485|38.8584|-
+850|Рыбная Слобода|Rybnaya Sloboda|Татарстан|Tatarstan|3|55.4640|50.1440|rt
+851|Рыбное|Rybnoe|Рязанская обл.|Ryazanskaya Region|3|54.7256|39.5134|-
+852|Рыльск|Rylsk|Курская обл.|Kurskaya Region|3|51.5681|34.6803|-
+853|Ряжск|Ryazhsk|Рязанская обл.|Ryazanskaya Region|3|53.7068|40.0522|-
+854|Рязань|Ryazan|Рязанская обл.|Ryazanskaya Region|3|54.6254|39.7359|-
+855|Саки|Saki|Крым|Crimea|3|45.1342|33.6033|-
+856|Салават|Salavat|Башкортостан|Bashkortostan|5|53.3617|55.9245|rb
+857|Салаир|Salair|Кузбасс|Kuzbass|7|54.2352|85.8031|-
+858|Салехард|Salekhard|Ямало-Ненецкий АО|Yamalo-Nenets|5|66.5492|66.6085|-
+859|Сальск|Salsk|Ростовская обл.|Rostovskaya Region|3|46.4752|41.5410|-
+860|Самара|Samara|Самарская обл.|Samarskaya Region|4|53.1950|50.1070|cd
+861|Санкт-Петербург|Saint Petersburg|Санкт-Петербург|Saint Petersburg|3|59.9391|30.3159|cd
+862|Саранск|Saransk|Мордовия|Mordoviya|3|54.1809|45.1863|-
+863|Сарапул|Sarapul|Удмуртия|Udmurtia|4|56.4616|53.8038|-
+864|Саратов|Saratov|Саратовская обл.|Saratovskaya Region|4|51.5336|46.0343|-
+865|Сарманово|Sarmanovo|Татарстан|Tatarstan|3|55.2540|52.5900|rt
+866|Саров|Sarov|Нижегородская обл.|Nizhny Novgorod Region|3|54.9228|43.3448|-
+867|Сасово|Sasovo|Рязанская обл.|Ryazanskaya Region|3|54.3509|41.9117|-
+868|Сатка|Satka|Челябинская обл.|Chelyabinskaya Region|5|55.0405|59.0289|-
+869|Сафоново|Safonovo|Смоленская обл.|Smolenskaya Region|3|55.1200|33.2337|-
+870|Саяногорск|Sayanogorsk|Хакасия|Khakasiya|7|53.1008|91.4122|-
+871|Саянск|Sayansk|Иркутская обл.|Irkutskaya Region|8|54.1107|102.1801|-
+872|Светлогорск|Svetlogorsk|Калининградская обл.|Kaliningrad Region|2|54.9439|20.1514|-
+873|Светлоград|Svetlograd|Ставропольский край|Stavropol Region|3|45.3287|42.8566|-
+874|Светлый|Svetlyy|Калининградская обл.|Kaliningrad Region|2|54.6773|20.1358|-
+875|Светогорск|Svetogorsk|Ленинградская обл.|Leningrad Region|3|61.1111|28.8726|-
+876|Свирск|Svirsk|Иркутская обл.|Irkutskaya Region|8|53.0843|103.3364|-
+877|Свободный|Svobodnyy|Амурская обл.|Amurskaya Region|9|51.3614|128.1220|-
+878|Себеж|Sebezh|Псковская обл.|Pskovskaya Region|3|56.2909|28.4724|-
+879|Севастополь|Sevastopol|Севастополь|Sevastopol|3|44.6167|33.5254|-
+880|Северо-Курильск|Severo-Kurilsk|Сахалинская обл.|Sakhalinskaya Region|11|50.6731|156.1282|-
+881|Северобайкальск|Severobaykalsk|Бурятия|Buryatiya|8|55.6356|109.3362|-
+882|Северодвинск|Severodvinsk|Архангельская обл.|Arkhangelskaya Region|3|64.5625|39.8181|-
+883|Североморск|Severomorsk|Мурманская обл.|Murmanskaya Region|3|69.0767|33.4178|-
+884|Североуральск|Severouralsk|Свердловская обл.|Sverdlovskaya Region|5|60.1533|59.9525|-
+885|Северск|Seversk|Томская обл.|Tomskaya Region|7|56.6031|84.8810|-
+886|Севск|Sevsk|Брянская обл.|Bryanskaya Region|3|52.1483|34.4918|-
+887|Сегежа|Segezha|Карелия|Kareliya|3|63.7438|34.3127|-
+888|Сельцо|Seltso|Брянская обл.|Bryanskaya Region|3|53.3740|34.1059|-
+889|Семенов|Semenov|Нижегородская обл.|Nizhny Novgorod Region|3|56.7890|44.4903|-
+890|Семикаракорск|Semikarakorsk|Ростовская обл.|Rostovskaya Region|3|47.5177|40.8114|-
+891|Семилуки|Semiluki|Воронежская обл.|Voronezhskaya Region|3|51.6952|39.0190|-
+892|Сенгилей|Sengiley|Ульяновская обл.|Ulyanovskaya Region|4|53.9590|48.7768|-
+893|Серафимович|Serafimovich|Волгоградская обл.|Volgogradskaya Region|3|49.5663|42.7360|-
+894|Сергач|Sergach|Нижегородская обл.|Nizhny Novgorod Region|3|55.5202|45.4813|nn
+895|Сергиев Посад|Sergiyev Posad|Московская обл.|Moscow Region|3|56.3063|38.1503|-
+896|Сердобск|Serdobsk|Пензенская обл.|Penzenskaya Region|3|52.4698|44.2122|-
+897|Серов|Serov|Свердловская обл.|Sverdlovskaya Region|5|59.6048|60.5754|-
+898|Серпухов|Serpukhov|Московская обл.|Moscow Region|3|54.9226|37.4034|-
+899|Сертолово|Sertolovo|Ленинградская обл.|Leningrad Region|3|60.1447|30.2096|-
+900|Сибай|Sibay|Башкортостан|Bashkortostan|5|52.7205|58.6664|rb
+901|Сим|Sim|Челябинская обл.|Chelyabinskaya Region|5|54.9908|57.6900|-
+902|Симферополь|Simferopol|Крым|Crimea|3|44.9483|34.1001|-
+903|Сковородино|Skovorodino|Амурская обл.|Amurskaya Region|9|53.9871|123.9437|-
+904|Скопин|Skopin|Рязанская обл.|Ryazanskaya Region|3|53.8235|39.5492|-
+905|Славгород|Slavgorod|Алтайский край|Altayskiy Region|7|52.9995|78.6459|-
+906|Славск|Slavsk|Калининградская обл.|Kaliningrad Region|2|55.0450|21.6742|-
+907|Славянск-на-Кубани|Slavyansk-na-Kubani|Краснодарский край|Krasnodar Region|3|45.2604|38.1260|-
+908|Сланцы|Slantsy|Ленинградская обл.|Leningrad Region|3|59.1178|28.0881|-
+909|Слободской|Slobodskoy|Кировская обл.|Kirovskaya Region|3|58.7312|50.1669|-
+910|Слюдянка|Slyudyanka|Иркутская обл.|Irkutskaya Region|8|51.6564|103.7188|-
+911|Смоленск|Smolensk|Смоленская обл.|Smolenskaya Region|3|54.7826|32.0453|-
+912|Снежинск|Snezhinsk|Челябинская обл.|Chelyabinskaya Region|5|56.0851|60.7325|-
+913|Снежногорск|Snezhnogorsk|Мурманская обл.|Murmanskaya Region|3|69.1921|33.2384|-
+914|Собинка|Sobinka|Владимирская обл.|Vladimirskaya Region|3|55.9939|40.0180|-
+915|Советск|Sovetsk|Калининградская обл.|Kaliningrad Region|2|55.0809|21.8886|-
+916|Советск|Sovetsk|Кировская обл.|Kirovskaya Region|3|57.5842|48.9590|-
+917|Советск|Sovetsk|Тульская обл.|Tulskaya Region|3|53.9339|37.6316|-
+918|Советская Гавань|Sovetskaya Gavan|Хабаровский край|Khabarovskiy Region|10|48.9665|140.2852|-
+919|Советский|Sovetskiy|ХМАО — Югра|Khanty-Mansi — Yugra|5|61.3707|63.5667|-
+920|Сокол|Sokol|Вологодская обл.|Vologodskaya Region|3|59.4759|40.1114|-
+921|Солигалич|Soligalich|Костромская обл.|Kostromskaya Region|3|59.0785|42.2878|-
+922|Соликамск|Solikamsk|Пермский край|Permskiy Region|5|59.6483|56.7710|-
+923|Солнечногорск|Solnechnogorsk|Московская обл.|Moscow Region|3|56.1851|36.9776|-
+924|Соль-Илецк|Sol-Iletsk|Оренбургская обл.|Orenburgskaya Region|5|51.1634|54.9897|-
+925|Сольвычегодск|Solvychegodsk|Архангельская обл.|Arkhangelskaya Region|3|61.3320|46.9204|-
+926|Сольцы|Soltsy|Новгородская обл.|Novgorodskaya Region|3|58.1201|30.3094|-
+927|Сорочинск|Sorochinsk|Оренбургская обл.|Orenburgskaya Region|5|52.4267|53.1543|-
+928|Сорск|Sorsk|Хакасия|Khakasiya|7|54.0003|90.2594|-
+929|Сортавала|Sortavala|Карелия|Kareliya|3|61.7034|30.6917|-
+930|Сосенский|Sosenskiy|Калужская обл.|Kaluzhskaya Region|3|54.0566|35.9622|-
+931|Сосновка|Sosnovka|Кировская обл.|Kirovskaya Region|3|56.2533|51.2834|-
+932|Сосновоборск|Sosnovoborsk|Красноярский край|Krasnoyarsk Region|7|56.1203|93.3354|-
+933|Сосновый Бор|Sosnovyy Bor|Ленинградская обл.|Leningrad Region|3|59.8773|29.1292|-
+934|Сосногорск|Sosnogorsk|Коми|Komi|3|63.5990|53.8763|-
+935|Сочи|Sochi|Краснодарский край|Krasnodar Region|3|43.5855|39.7232|-
+936|Спас-Деменск|Spas-Demensk|Калужская обл.|Kaluzhskaya Region|3|54.4099|34.0190|-
+937|Спас-Клепики|Spas-Klepiki|Рязанская обл.|Ryazanskaya Region|3|55.1292|40.1745|-
+938|Спасск|Spassk|Пензенская обл.|Penzenskaya Region|3|53.9272|43.1859|-
+939|Спасск-Дальний|Spassk-Dalniy|Приморский край|Primorskiy Region|10|44.5901|132.8157|-
+940|Спасск-Рязанский|Spassk-Ryazanskiy|Рязанская обл.|Ryazanskaya Region|3|54.4071|40.3763|-
+941|Среднеколымск|Srednekolymsk|Якутия|Yakutia|11|67.4582|153.7069|-
+942|Среднеуральск|Sredneuralsk|Свердловская обл.|Sverdlovskaya Region|5|56.9919|60.4771|-
+943|Сретенск|Sretensk|Забайкальский край|Zabaykalskiy Region|9|52.2461|117.7118|-
+944|Ставрополь|Stavropol|Ставропольский край|Stavropol Region|3|45.0445|41.9690|-
+945|Старая Купавна|Staraya Kupavna|Московская обл.|Moscow Region|3|55.8106|38.1756|-
+946|Старая Русса|Staraya Russa|Новгородская обл.|Novgorodskaya Region|3|57.9907|31.3555|-
+947|Старица|Staritsa|Тверская обл.|Tverskaya Region|3|56.5149|34.9336|-
+948|Стародуб|Starodub|Брянская обл.|Bryanskaya Region|3|52.5852|32.7604|-
+949|Старое Дрожжаное|Staroe Drozhzhanoe|Татарстан|Tatarstan|3|54.7240|47.5610|rt
+950|Старый Крым|Staryy Krym|Крым|Crimea|3|45.0291|35.0901|-
+951|Старый Оскол|Staryy Oskol|Белгородская обл.|Belgorodskaya Region|3|51.2967|37.8350|-
+952|Стерлитамак|Sterlitamak|Башкортостан|Bashkortostan|5|53.6301|55.9317|rb
+953|Стрежевой|Strezhevoy|Томская обл.|Tomskaya Region|7|60.7329|77.6041|-
+954|Строитель|Stroitel|Белгородская обл.|Belgorodskaya Region|3|50.7845|36.4888|-
+955|Струнино|Strunino|Владимирская обл.|Vladimirskaya Region|3|56.3750|38.5840|-
+956|Ступино|Stupino|Московская обл.|Moscow Region|3|54.8863|38.0782|-
+957|Суворов|Suvorov|Тульская обл.|Tulskaya Region|3|54.1344|36.4807|-
+958|Судак|Sudak|Крым|Crimea|3|44.8505|34.9762|-
+959|Суджа|Sudzha|Курская обл.|Kurskaya Region|3|51.1919|35.2721|-
+960|Судогда|Sudogda|Владимирская обл.|Vladimirskaya Region|3|55.9498|40.8563|-
+961|Суздаль|Suzdal|Владимирская обл.|Vladimirskaya Region|3|56.4274|40.4526|-
+962|Сунжа|Sunzha|Ингушетия|Ingushetia|3|43.3204|45.0476|-
+963|Суоярви|Suoyarvi|Карелия|Kareliya|3|62.0787|32.3499|-
+964|Сураж|Surazh|Брянская обл.|Bryanskaya Region|3|53.0171|32.3939|-
+965|Сургут|Surgut|ХМАО — Югра|Khanty-Mansi — Yugra|5|61.2541|73.3962|-
+966|Суровикино|Surovikino|Волгоградская обл.|Volgogradskaya Region|3|48.6189|42.8541|-
+967|Сурск|Sursk|Пензенская обл.|Penzenskaya Region|3|53.0761|45.6911|-
+968|Сусуман|Susuman|Магаданская обл.|Magadanskaya Region|11|62.7806|148.1540|-
+969|Сухиничи|Sukhinichi|Калужская обл.|Kaluzhskaya Region|3|54.0973|35.3444|-
+970|Сухой Лог|Sukhoy Log|Свердловская обл.|Sverdlovskaya Region|5|56.9076|62.0358|-
+971|Сызрань|Syzran|Самарская обл.|Samarskaya Region|4|53.1559|48.4745|-
+972|Сыктывкар|Syktyvkar|Коми|Komi|3|61.6687|50.8358|-
+973|Сысерть|Sysert|Свердловская обл.|Sverdlovskaya Region|5|56.5006|60.8190|-
+974|Сычевка|Sychevka|Смоленская обл.|Smolenskaya Region|3|55.8309|34.2779|-
+975|Сясьстрой|Syasstroy|Ленинградская обл.|Leningrad Region|3|60.1402|32.5602|-
+976|Тавда|Tavda|Свердловская обл.|Sverdlovskaya Region|5|58.0435|65.2742|-
+977|Таганрог|Taganrog|Ростовская обл.|Rostovskaya Region|3|47.2095|38.9351|-
+978|Тайга|Tayga|Кузбасс|Kuzbass|7|56.0622|85.6207|-
+979|Тайшет|Tayshet|Иркутская обл.|Irkutskaya Region|8|55.9405|98.0030|-
+980|Талдом|Taldom|Московская обл.|Moscow Region|3|56.7309|37.5276|-
+981|Талица|Talitsa|Свердловская обл.|Sverdlovskaya Region|5|57.0123|63.7321|-
+982|Тамбов|Tambov|Тамбовская обл.|Tambovskaya Region|3|52.7213|41.4523|-
+983|Тара|Tara|Омская обл.|Omskaya Region|6|56.9161|74.3649|-
+984|Тарко-Сале|Tarko-Sale|Ямало-Ненецкий АО|Yamalo-Nenets|5|64.9119|77.7610|-
+985|Таруса|Tarusa|Калужская обл.|Kaluzhskaya Region|3|54.7236|37.1671|-
+986|Татарск|Tatarsk|Новосибирская обл.|Novosibirskaya Region|7|55.2146|75.9740|-
+987|Таштагол|Tashtagol|Кузбасс|Kuzbass|7|52.7593|87.8477|-
+988|Тверь|Tver|Тверская обл.|Tverskaya Region|3|56.8586|35.9117|-
+989|Теберда|Teberda|Карачаево-Черкесия|Karachaevo-Cherkesiya|3|43.4438|41.7415|-
+990|Тейково|Teykovo|Ивановская обл.|Ivanovskaya Region|3|56.8543|40.5354|-
+991|Темников|Temnikov|Мордовия|Mordoviya|3|54.6311|43.2161|-
+992|Темрюк|Temryuk|Краснодарский край|Krasnodar Region|3|45.2611|37.4454|-
+993|Терек|Terek|Кабардино-Балкария|Kabardino-Balkaria|3|43.4839|44.1402|-
+994|Тетюши|Tetyushi|Татарстан|Tatarstan|3|54.9365|48.8315|rt
+995|Тимашевск|Timashevsk|Краснодарский край|Krasnodar Region|3|45.6159|38.9352|-
+996|Тихвин|Tikhvin|Ленинградская обл.|Leningrad Region|3|59.6273|33.5073|-
+997|Тихорецк|Tikhoretsk|Краснодарский край|Krasnodar Region|3|45.8546|40.1260|-
+998|Тобольск|Tobolsk|Тюменская обл.|Tyumenskaya Region|5|58.2017|68.2539|-
+999|Тогучин|Toguchin|Новосибирская обл.|Novosibirskaya Region|7|55.2252|84.4104|-
+1000|Тольятти|Tolyatti|Самарская обл.|Samarskaya Region|4|53.5205|49.3894|-
+1001|Томари|Tomari|Сахалинская обл.|Sakhalinskaya Region|11|47.7620|142.0616|-
+1002|Томмот|Tommot|Якутия|Yakutia|9|58.9587|126.2875|-
+1003|Томск|Tomsk|Томская обл.|Tomskaya Region|7|56.4846|84.9482|-
+1004|Топки|Topki|Кузбасс|Kuzbass|7|55.2765|85.6153|-
+1005|Торжок|Torzhok|Тверская обл.|Tverskaya Region|3|57.0413|34.9602|-
+1006|Торопец|Toropets|Тверская обл.|Tverskaya Region|3|56.5012|31.6355|-
+1007|Тосно|Tosno|Ленинградская обл.|Leningrad Region|3|59.5407|30.8778|-
+1008|Тотьма|Totma|Вологодская обл.|Vologodskaya Region|3|59.9735|42.7590|-
+1009|Трехгорный|Trekhgornyy|Челябинская обл.|Chelyabinskaya Region|5|54.8178|58.4464|-
+1010|Троицк|Troitsk|Челябинская обл.|Chelyabinskaya Region|5|54.0844|61.5587|-
+1011|Трубчевск|Trubchevsk|Брянская обл.|Bryanskaya Region|3|52.5792|33.7661|-
+1012|Туапсе|Tuapse|Краснодарский край|Krasnodar Region|3|44.1105|39.0825|-
+1013|Туймазы|Tuymazy|Башкортостан|Bashkortostan|5|54.5999|53.6951|rb
+1014|Тула|Tula|Тульская обл.|Tulskaya Region|3|54.1921|37.6154|-
+1015|Тулун|Tulun|Иркутская обл.|Irkutskaya Region|8|54.5572|100.5781|-
+1016|Туран|Turan|Тыва|Tyva|7|52.1450|93.9173|-
+1017|Туринск|Turinsk|Свердловская обл.|Sverdlovskaya Region|5|58.0394|63.6982|-
+1018|Тутаев|Tutaev|Ярославская обл.|Yaroslavskaya Region|3|57.8675|39.5370|-
+1019|Тында|Tynda|Амурская обл.|Amurskaya Region|9|55.1546|124.7469|-
+1020|Тырныауз|Tyrnyauz|Кабардино-Балкария|Kabardino-Balkaria|3|43.3982|42.9214|-
+1021|Тюкалинск|Tyukalinsk|Омская обл.|Omskaya Region|6|55.8703|72.1955|-
+1022|Тюлячи|Tyulyachi|Татарстан|Tatarstan|3|55.8830|50.2330|rt
+1023|Тюмень|Tyumen|Тюменская обл.|Tyumenskaya Region|5|57.1530|65.5344|-
+1024|Уварово|Uvarovo|Тамбовская обл.|Tambovskaya Region|3|51.9768|42.2530|-
+1025|Углегорск|Uglegorsk|Сахалинская обл.|Sakhalinskaya Region|11|49.0816|142.0693|-
+1026|Углич|Uglich|Ярославская обл.|Yaroslavskaya Region|3|57.5224|38.3020|-
+1027|Удачный|Udachnyy|Якутия|Yakutia|9|66.4072|112.3062|-
+1028|Удомля|Udomlya|Тверская обл.|Tverskaya Region|3|57.8787|35.0167|-
+1029|Ужур|Uzhur|Красноярский край|Krasnoyarsk Region|7|55.3142|89.8334|-
+1030|Узловая|Uzlovaya|Тульская обл.|Tulskaya Region|3|53.9730|38.1763|-
+1031|Улан-Удэ|Ulan-Ude|Бурятия|Buryatiya|8|51.8336|107.5842|-
+1032|Ульяновск|Ulyanovsk|Ульяновская обл.|Ulyanovskaya Region|4|54.3079|48.3748|cd
+1033|Унеча|Unecha|Брянская обл.|Bryanskaya Region|3|52.8461|32.6758|-
+1034|Урай|Uray|ХМАО — Югра|Khanty-Mansi — Yugra|5|60.1297|64.8039|-
+1035|Урень|Uren|Нижегородская обл.|Nizhny Novgorod Region|3|57.4613|45.7833|-
+1036|Уржум|Urzhum|Кировская обл.|Kirovskaya Region|3|57.1097|50.0058|-
+1037|Урус-Мартан|Urus-Martan|Чечня|Chechnya|3|43.1202|45.5393|-
+1038|Уруссу|Urussu|Татарстан|Tatarstan|3|54.5960|53.4630|rt
+1039|Урюпинск|Uryupinsk|Волгоградская обл.|Volgogradskaya Region|3|50.7904|42.0289|-
+1040|Усинск|Usinsk|Коми|Komi|3|65.9941|57.5569|-
+1041|Усмань|Usman|Липецкая обл.|Lipetskaya Region|3|52.0443|39.7264|-
+1042|Усолье|Usole|Пермский край|Permskiy Region|5|59.4278|56.6838|-
+1043|Усолье-Сибирское|Usole-Sibirskoe|Иркутская обл.|Irkutskaya Region|8|52.7566|103.6388|-
+1044|Уссурийск|Ussuriysk|Приморский край|Primorskiy Region|10|43.7972|131.9518|-
+1045|Усть-Джегута|Ust-Dzheguta|Карачаево-Черкесия|Karachaevo-Cherkesiya|3|44.0838|41.9711|-
+1046|Усть-Илимск|Ust-Ilimsk|Иркутская обл.|Irkutskaya Region|8|57.9431|102.7416|-
+1047|Усть-Катав|Ust-Katav|Челябинская обл.|Chelyabinskaya Region|5|54.9261|58.1528|-
+1048|Усть-Кут|Ust-Kut|Иркутская обл.|Irkutskaya Region|8|56.7928|105.7757|-
+1049|Усть-Лабинск|Ust-Labinsk|Краснодарский край|Krasnodar Region|3|45.2227|39.6930|-
+1050|Устюжна|Ustyuzhna|Вологодская обл.|Vologodskaya Region|3|58.8383|36.4425|-
+1051|Уфа|Ufa|Башкортостан|Bashkortostan|5|54.7349|55.9578|rb
+1052|Ухта|Ukhta|Коми|Komi|3|63.5566|53.7014|-
+1053|Учалы|Uchaly|Башкортостан|Bashkortostan|5|54.3067|59.4125|rb
+1054|Уяр|Uyar|Красноярский край|Krasnoyarsk Region|7|55.8131|94.3283|-
+1055|Фатеж|Fatezh|Курская обл.|Kurskaya Region|3|52.0918|35.8539|-
+1056|Феодосия|Feodosiya|Крым|Crimea|3|45.0318|35.3824|-
+1057|Фокино|Fokino|Брянская обл.|Bryanskaya Region|3|53.4554|34.4159|-
+1058|Фокино|Fokino|Приморский край|Primorskiy Region|10|42.9706|132.4110|-
+1059|Фролово|Frolovo|Волгоградская обл.|Volgogradskaya Region|3|49.7649|43.6649|-
+1060|Фрязино|Fryazino|Московская обл.|Moscow Region|3|55.9591|38.0410|-
+1061|Фурманов|Furmanov|Ивановская обл.|Ivanovskaya Region|3|57.2539|41.1054|-
+1062|Хабаровск|Khabarovsk|Хабаровский край|Khabarovskiy Region|10|48.4647|135.0599|cd
+1063|Хадыженск|Khadyzhensk|Краснодарский край|Krasnodar Region|3|44.4123|39.5320|-
+1064|Ханты-Мансийск|Khanty-Mansiysk|ХМАО — Югра|Khanty-Mansi — Yugra|5|61.0024|69.0185|-
+1065|Харабали|Kharabali|Астраханская обл.|Astrakhanskaya Region|4|47.4090|47.2525|-
+1066|Харовск|Kharovsk|Вологодская обл.|Vologodskaya Region|3|59.9479|40.2000|-
+1067|Хвалынск|Khvalynsk|Саратовская обл.|Saratovskaya Region|4|52.4952|48.1046|-
+1068|Хилок|Khilok|Забайкальский край|Zabaykalskiy Region|9|51.3635|110.4591|-
+1069|Химки|Khimki|Московская обл.|Moscow Region|3|55.8887|37.4304|-
+1070|Холм|Kholm|Новгородская обл.|Novgorodskaya Region|3|57.1451|31.1787|-
+1071|Холмск|Kholmsk|Сахалинская обл.|Sakhalinskaya Region|11|47.0408|142.0417|-
+1072|Хотьково|Khotkovo|Московская обл.|Moscow Region|3|56.2517|37.9396|-
+1073|Цивильск|Tsivilsk|Чувашия|Chuvashiya|3|55.8650|47.4729|-
+1074|Цимлянск|Tsimlyansk|Ростовская обл.|Rostovskaya Region|3|47.6477|42.0932|-
+1075|Циолковский|Tsiolkovskiy|Амурская обл.|Amurskaya Region|9|51.7625|128.1220|-
+1076|Чадан|Chadan|Тыва|Tyva|7|51.2845|91.5789|-
+1077|Чайковский|Chaykovskiy|Пермский край|Permskiy Region|5|56.7782|54.1478|-
+1078|Чапаевск|Chapaevsk|Самарская обл.|Samarskaya Region|4|52.9290|49.8673|-
+1079|Чаплыгин|Chaplygin|Липецкая обл.|Lipetskaya Region|3|53.2405|39.9671|-
+1080|Чебаркуль|Chebarkul|Челябинская обл.|Chelyabinskaya Region|5|54.9819|60.3773|-
+1081|Чебоксары|Cheboksary|Чувашия|Chuvashiya|3|56.1438|47.2490|cd
+1082|Чегем|Chegem|Кабардино-Балкария|Kabardino-Balkaria|3|43.5672|43.5866|-
+1083|Чекалин|Chekalin|Тульская обл.|Tulskaya Region|3|54.0984|36.2474|-
+1084|Челябинск|Chelyabinsk|Челябинская обл.|Chelyabinskaya Region|5|55.1603|61.4008|cd
+1085|Чердынь|Cherdyn|Пермский край|Permskiy Region|5|60.4012|56.4800|-
+1086|Черемхово|Cheremkhovo|Иркутская обл.|Irkutskaya Region|8|53.1369|103.0901|-
+1087|Черемшан|Cheremshan|Татарстан|Tatarstan|3|54.6550|51.5100|rt
+1088|Черепаново|Cherepanovo|Новосибирская обл.|Novosibirskaya Region|7|54.2206|83.3725|-
+1089|Череповец|Cherepovets|Вологодская обл.|Vologodskaya Region|3|59.1269|37.9090|-
+1090|Черкесск|Cherkessk|Карачаево-Черкесия|Karachaevo-Cherkesiya|3|44.2269|42.0467|-
+1091|Чермоз|Chermoz|Пермский край|Permskiy Region|5|58.7843|56.1507|-
+1092|Черноголовка|Chernogolovka|Московская обл.|Moscow Region|3|56.0100|38.3792|-
+1093|Черногорск|Chernogorsk|Хакасия|Khakasiya|7|53.8259|91.3260|-
+1094|Чернушка|Chernushka|Пермский край|Permskiy Region|5|56.5161|56.0763|-
+1095|Черняховск|Chernyakhovsk|Калининградская обл.|Kaliningrad Region|2|54.6245|21.7969|-
+1096|Чехов|Chekhov|Московская обл.|Moscow Region|3|55.1508|37.4533|-
+1097|Чистополь|Chistopol|Татарстан|Tatarstan|3|55.3699|50.6286|rt
+1098|Чита|Chita|Забайкальский край|Zabaykalskiy Region|9|52.0340|113.4994|-
+1099|Чкаловск|Chkalovsk|Нижегородская обл.|Nizhny Novgorod Region|3|56.7651|43.2421|-
+1100|Чудово|Chudovo|Новгородская обл.|Novgorodskaya Region|3|59.1248|31.6866|-
+1101|Чулым|Chulym|Новосибирская обл.|Novosibirskaya Region|7|55.0907|80.9593|-
+1102|Чусовой|Chusovoy|Пермский край|Permskiy Region|5|58.2975|57.8194|-
+1103|Чухлома|Chukhloma|Костромская обл.|Kostromskaya Region|3|58.7534|42.6885|-
+1104|Шагонар|Shagonar|Тыва|Tyva|7|51.5346|92.9200|-
+1105|Шадринск|Shadrinsk|Курганская обл.|Kurganskaya Region|5|56.0870|63.6297|-
+1106|Шали|Shali|Чечня|Chechnya|3|43.1489|45.9010|-
+1107|Шарыпово|Sharypovo|Красноярский край|Krasnoyarsk Region|7|55.5390|89.1801|-
+1108|Шарья|Sharya|Костромская обл.|Kostromskaya Region|3|58.3761|45.4062|-
+1109|Шатура|Shatura|Московская обл.|Moscow Region|3|55.5777|39.5446|-
+1110|Шахты|Shakhty|Ростовская обл.|Rostovskaya Region|3|47.7085|40.2160|-
+1111|Шахунья|Shakhunya|Нижегородская обл.|Nizhny Novgorod Region|3|57.6764|46.6129|-
+1112|Шацк|Shatsk|Рязанская обл.|Ryazanskaya Region|3|54.0287|41.7182|-
+1113|Шебекино|Shebekino|Белгородская обл.|Belgorodskaya Region|3|50.4005|36.8878|-
+1114|Шелехов|Shelekhov|Иркутская обл.|Irkutskaya Region|8|52.2103|104.0973|-
+1115|Шенкурск|Shenkursk|Архангельская обл.|Arkhangelskaya Region|3|62.1057|42.8997|-
+1116|Шилка|Shilka|Забайкальский край|Zabaykalskiy Region|9|51.8497|116.0334|-
+1117|Шимановск|Shimanovsk|Амурская обл.|Amurskaya Region|9|52.0052|127.7005|-
+1118|Шиханы|Shikhany|Саратовская обл.|Saratovskaya Region|4|52.1147|47.2023|-
+1119|Шлиссельбург|Shlisselburg|Ленинградская обл.|Leningrad Region|3|59.9444|31.0333|-
+1120|Шумерля|Shumerlya|Чувашия|Chuvashiya|3|55.4962|46.4183|-
+1121|Шумиха|Shumikha|Курганская обл.|Kurganskaya Region|5|55.2280|63.2901|-
+1122|Шуя|Shuya|Ивановская обл.|Ivanovskaya Region|3|56.8560|41.3801|-
+1123|Щекино|Shchekino|Тульская обл.|Tulskaya Region|3|54.0021|37.5176|-
+1124|Щелкино|Shchelkino|Крым|Crimea|3|45.4289|35.8252|-
+1125|Щигры|Shchigry|Курская обл.|Kurskaya Region|3|51.8786|36.8911|-
+1126|Щучье|Shchuche|Курганская обл.|Kurganskaya Region|5|55.2088|62.7479|-
+1127|Щёлково|Shchyolkovo|Московская обл.|Moscow Region|3|55.9234|37.9784|-
+1128|Электрогорск|Elektrogorsk|Московская обл.|Moscow Region|3|55.8780|38.7807|-
+1129|Электросталь|Elektrostal|Московская обл.|Moscow Region|3|55.7847|38.4447|-
+1130|Электроугли|Elektrougli|Московская обл.|Moscow Region|3|55.7171|38.2193|-
+1131|Элиста|Elista|Калмыкия|Kalmykiya|3|46.3083|44.2702|-
+1132|Энгельс|Engels|Саратовская обл.|Saratovskaya Region|4|51.4854|46.1267|-
+1133|Эртиль|Ertil|Воронежская обл.|Voronezhskaya Region|3|51.8309|40.8074|-
+1134|Югорск|Yugorsk|ХМАО — Югра|Khanty-Mansi — Yugra|5|61.3124|63.3365|-
+1135|Южа|Yuzha|Ивановская обл.|Ivanovskaya Region|3|56.5927|42.0458|-
+1136|Южно-Сахалинск|Yuzhno-Sakhalinsk|Сахалинская обл.|Sakhalinskaya Region|11|46.9592|142.7380|-
+1137|Южноуральск|Yuzhnouralsk|Челябинская обл.|Chelyabinskaya Region|5|54.4489|61.2581|-
+1138|Юрга|Yurga|Кузбасс|Kuzbass|7|55.7203|84.8886|-
+1139|Юрьев-Польский|Yurev-Polskiy|Владимирская обл.|Vladimirskaya Region|3|56.4938|39.6681|-
+1140|Юрьевец|Yurevets|Ивановская обл.|Ivanovskaya Region|3|57.3178|43.1110|-
+1141|Юрюзань|Yuryuzan|Челябинская обл.|Chelyabinskaya Region|5|54.8547|58.4227|-
+1142|Юхнов|Yukhnov|Калужская обл.|Kaluzhskaya Region|3|54.7446|35.2424|-
+1143|Ядрин|Yadrin|Чувашия|Chuvashiya|3|55.9407|46.2021|-
+1144|Якутск|Yakutsk|Якутия|Yakutia|9|62.0281|129.7326|-
+1145|Ялта|Yalta|Крым|Crimea|3|44.4954|34.1663|-
+1146|Ялуторовск|Yalutorovsk|Тюменская обл.|Tyumenskaya Region|5|56.6547|66.3123|-
+1147|Янаул|Yanaul|Башкортостан|Bashkortostan|5|56.2650|54.9299|rb
+1148|Яранск|Yaransk|Кировская обл.|Kirovskaya Region|3|57.3040|47.8479|-
+1149|Яровое|Yarovoe|Алтайский край|Altayskiy Region|7|52.9252|78.5730|-
+1150|Ярославль|Yaroslavl|Ярославская обл.|Yaroslavskaya Region|3|57.6215|39.8977|-
+1151|Ярцево|Yartsevo|Смоленская обл.|Smolenskaya Region|3|55.0565|32.6902|-
+1152|Ясногорск|Yasnogorsk|Тульская обл.|Tulskaya Region|3|54.4795|37.6896|-
+1153|Ясный|Yasnyy|Оренбургская обл.|Orenburgskaya Region|5|51.0368|59.8743|-
+1154|Яхрома|Yakhroma|Московская обл.|Moscow Region|3|56.2891|37.4832|-

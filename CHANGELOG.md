@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.3.0
+
+- Search locations by name or region in English or Russian. Sun and Prayers remember separate choices and up to five recent places per display. Existing widget layouts carry over.
+- Add 1,155 solar locations with local UTC offsets and polar day/night handling. The system clock and calendar stay on PC time.
+- Expand offline prayer schedules to 110 places. Display source, coverage and missing dates. Handle night prayers after midnight. See [source details and limits](docs/Locations.md).
+- Keep the new frame visible while Windows finishes switching wallpapers to prevent the previous photo from flashing back.
+
 ## 6.2.0
 
 - Preview collision-free widget arrangements, inspect details, undo placement and keep custom geometry when changing styles.

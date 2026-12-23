@@ -114,11 +114,7 @@ namespace Duo {
    var button=Btn("SettingsButton");
    Btn("Jump").Visibility=VisibleIf(open);
    Btn("Jump").Content=L.T("Перейти к разделу  ▾","Go to section  ▾");
-   button.Width=open?88:40;
-   var glyph=Txt("SettingsIcon");
-   glyph.FontFamily=open?window.FontFamily:new FontFamily("Segoe MDL2 Assets");
-   glyph.FontSize=open?14:19;
-   glyph.Text=open?L.T("Готово","Done"):"\uE713";
+   Txt("SettingsIcon").Text=open?"\uE711":"\uE713";
    string label=open?L.T("Закрыть настройки","Close settings"):L.T("Настройки","Settings");
    button.ToolTip=open?label+" (Esc)":label;
    System.Windows.Automation.AutomationProperties.SetName(button,label);
@@ -142,7 +138,7 @@ namespace Duo {
   }
   int hideGeneration;
   void Hide(){
-   IntervalPopup.IsOpen=false;window.Hide();Unload();
+   CloseTown();IntervalPopup.IsOpen=false;window.Hide();Unload();
    ReleaseImages(++hideGeneration);
   }
   async void ReleaseImages(int generation){

@@ -54,6 +54,8 @@
     <Compile Include="..\..\src\DuoWall\Services\DesktopMenu.cs"><Link>App\Services\DesktopMenu.cs</Link></Compile>
     <Compile Include="..\..\src\DuoWall\WidgetFace.cs"><Link>App\WidgetFace.cs</Link></Compile>
     <EmbeddedResource Include="..\..\src\DuoWall\Core\Dagestan.txt"><LogicalName>Dagestan.txt</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\..\src\DuoWall\Core\Places.txt"><LogicalName>Places.txt</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="..\..\src\DuoWall\Core\Schedules.txt"><LogicalName>Schedules.txt</LogicalName></EmbeddedResource>
     <Compile Include="..\..\src\DuoWall\WidgetStyles.cs"><Link>App\WidgetStyles.cs</Link></Compile>
     <Compile Include="..\..\src\DuoWall\Core\Widgets.cs"><Link>App\Core\Widgets.cs</Link></Compile>
     <Compile Include="..\..\src\DuoWall\Services\Recovery.cs"><Link>App\Services\Recovery.cs</Link></Compile>

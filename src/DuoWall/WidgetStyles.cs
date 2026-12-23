@@ -43,7 +43,7 @@ namespace Duo {
     stack.Children.Add(row);
     string caption=o.Clock?(o.Analog?L.T("Стрелки","Analog"):L.T("Цифры","Digital")):"";
     if(o.Calendar)caption+=(caption==""?"":" · ")+(o.Format==0?L.T("Дата","Date"):o.Format==1?L.T("Неделя","Week"):L.T("Месяц","Month"));
-    if(o.Sun||o.Prayers)caption+=(caption==""?"":" · ")+DayTimes.Get(o.City).Name;
+    if(o.Sun||o.Prayers)caption+=(caption==""?"":" · ")+DayTimes.Get(o.Prayers?o.City:o.SunCity).Name;
     stack.Children.Add(Text(caption,12,"Muted"));
     var button=Command("Preset"+i,WidgetOptions.Name(i)+(chosen?L.T(" · текущий"," · current"):""),stack,()=>InspectStyle(id));
     button.Height=192;button.Padding=new Thickness(4);button.Margin=new Thickness(4);

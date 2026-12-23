@@ -94,6 +94,7 @@ namespace Duo {
  // capture, input hooks, permanent background window or shell modifications.
  sealed class WallpaperMotion : DesktopPlane, IDisposable {
   const int Duration=1080;
+  const int DesktopHold=1600;
   sealed class Frame {
    internal MonitorInfo Monitor;
    internal string Next;
@@ -231,14 +232,20 @@ namespace Duo {
    if(!Active||effect==Transition.Off){Dispose();return;}
    try{
     cleanup.Stop();
-    int delay=reveal==null?Duration:0;
-    foreach(var layer in layers){
-     if(reveal==null)Animate(layer,effect);
-     // Hold the final image briefly while Explorer updates its own surface.
-     var end=new DoubleAnimation(1,0,TimeSpan.FromMilliseconds(170)){BeginTime=TimeSpan.FromMilliseconds(delay+50)};
-     layer.BeginAnimation(UIElement.OpacityProperty,end);
+    if(reveal!=null){
+     // SetWallpaper can return before Explorer has finished its own cross-fade.
+     // Keep a static, opaque frame over the shell, including slow multi-screen
+     // updates. A reverse fade here exposes the outgoing wallpaper again.
+     cleanup.Interval=TimeSpan.FromMilliseconds(DesktopHold);
+    }else{
+     foreach(var layer in layers){
+      Animate(layer,effect);
+      var end=new DoubleAnimation(1,0,TimeSpan.FromMilliseconds(170)){BeginTime=TimeSpan.FromMilliseconds(Duration+50)};
+      layer.BeginAnimation(UIElement.OpacityProperty,end);
+     }
+     cleanup.Interval=TimeSpan.FromMilliseconds(Duration+240);
     }
-    cleanup.Interval=TimeSpan.FromMilliseconds(delay+240);cleanup.Start();
+    cleanup.Start();
    }catch(Exception){Dispose();}
   }
   public void Dispose(){

@@ -25,7 +25,7 @@ namespace Duo {
   }
   void SetupLanguage(){
    Localize();
-   Txt("AboutVersion").Text="DuoWall 6.2.0   ·   © 2026 DuoWall contributors";
+   Txt("AboutVersion").Text="DuoWall 6.3.0   ·   © 2026 DuoWall contributors";
    Radio("Lang"+language).IsChecked=true;
    for(int i=0;i<3;i++){
     int choice=i;
@@ -126,8 +126,8 @@ namespace Duo {
    window.Resources["LocOpenPortraitFolder"]=L.T("Открыть папку вертикального экрана","Open portrait folder");
    window.Resources["LocPortrait"]=L.T("По вертикали","Portrait");
    window.Resources["LocPortraitFolder"]=L.T("Вертикальная папка","Portrait folder");
-   window.Resources["LocPerDisplayFolders"]=L.T("Папки отдельных экранов","Per-display folders");
-   window.Resources["LocAutoFollowsOrientationACustomFolderStays"]=L.T("Авто выбирает папку по ориентации. Своя папка остаётся за монитором, даже если его повернуть.","Auto follows orientation. A custom folder stays with its display, even when rotated.");
+   window.Resources["LocPerDisplayFolders"]=L.T("Настроить по экранам","Customize by display");
+   window.Resources["LocAutoFollowsOrientationACustomFolderStays"]=L.T("По умолчанию папка зависит от ориентации экрана. Своя папка сохраняется при повороте.","By default, the folder follows the display orientation. A custom folder stays assigned when you rotate the display.");
    window.Resources["LocSystemAlt"]=L.T("Система","System");
    window.Resources["LocStartInTheTrayAndRunTheSlideshowAtSignIn"]=L.T("Запускать показ в трее при входе в Windows","Start in the tray and run the slideshow at sign-in");
    window.Resources["LocPauseForFullScreenGamesAndVideo"]=L.T("Приостанавливать смену в полноэкранных играх и видео","Pause for full-screen games and video");

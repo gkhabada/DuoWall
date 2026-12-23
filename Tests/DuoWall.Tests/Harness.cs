@@ -297,7 +297,7 @@ namespace Duo {
    Assert(!white.Bright(margin,100,1000,true,WidgetLight.Matte(0)),"black Windows margin");
    Assert(!FitsWidget(2400,2200)&&FitsWidget(1000,2200),"widget size limit");
    string dir=Directory.CreateDirectory(Path.Combine(profile,"widget-read")).FullName;
-   var file=Path.Combine(dir,"widgets-v61.txt");
+   var file=Path.Combine(dir,"widgets-v63.txt");
    var a=M("saved-a",0,0);var b=M("saved-b",1920,0);
    var store=new WidgetStore(dir);
    store.Save(a,new WidgetOptions{Clock=true,Style=4});
@@ -319,10 +319,116 @@ namespace Duo {
    try{store.Recover();}catch(IOException){rejected=true;}
    Assert(store.Damaged&&rejected&&File.ReadAllText(invalidFile)==original+"invalid","damaged profile overwritten");
   }
+  void Cities630(){
+   var speed=Stopwatch.StartNew();
+   for(int i=0;i<100;i++)DayTimes.Search(i%2==0?"mos":"каз",false,new int[0]).ToArray();
+   Console.WriteLine("6.3: 100 city searches in {0} ms",speed.ElapsedMilliseconds);
+   var start=new DateTime(2026,1,1);
+   int locations=0,years=0,night=0,flagged=0;
+   var empty=new int[0];
+   var moscow=DayTimes.Search("МОСКВА",true,empty).First();
+   var kazan=DayTimes.Search("kazan",true,empty).First();
+   var ufa=DayTimes.Search("ufa",false,empty).First();
+   Assert(moscow.Id==635&&kazan.Id==386&&ufa.Id==1051,"stable location codes");
+   Assert(moscow.Prayer(start,0)==397&&moscow.Prayer(start,3)==969&&moscow.Prayer(start,4)==1102,"Moscow source");
+   Assert(kazan.Prayer(start.AddYears(1),0)==403&&kazan.Prayer(start.AddYears(1),3)==921,"Tatarstan mosque times");
+   Assert(DayTimes.Get(679).Prayer(start,1)==750,"Nizhny Novgorod noon");
+   Assert(!DayTimes.Search("Сочи",true,empty).Any()&&!DayTimes.Get(935).HasPrayers&&DayTimes.Get(935).Prayer(start,0)<0,"no borrowed schedule");
+   Assert(ufa.Prayer(start,0)==458&&ufa.Prayer(start.AddYears(1),0)==458&&ufa.Prayer(start.AddYears(1),2)==912,"Ufa Fajr, not suhur");
+   Assert(DayTimes.Search("Башкортостан",true,empty).Count()==21,"Bashkortostan");
+   Assert(DayTimes.Search("Благовещенск",true,empty).Single().Offset==5,"do not mix with Amur");
+   Assert(DayTimes.Search("st. petersburg",true,empty).First().Id==861&&DayTimes.Search("СПб",true,empty).First().Id==861,"Petersburg");
+   Assert(DayTimes.Search("хунзах",true,empty).First().Id==0&&DayTimes.Search("Tatarstan",true,empty).Count()==44,"region");
+   Assert(DayTimes.Search("Киров",true,empty).First().Id==442,"same city name, different region");
+   var stamp=new DateTime(2026,12,31,20,30,0,DateTimeKind.Utc);
+   Assert(moscow.Local(stamp).Day==31&&ufa.Local(stamp).Day==1&&ufa.Local(stamp).Hour==1,"location day");
+   int wait;
+   Assert(moscow.Next(start.AddYears(1).AddMinutes(-1),out wait)<0&&!moscow.Covers(start.AddYears(1)),"expired table");
+   Assert(kazan.Next(start.AddYears(1).AddMinutes(-1),out wait)==5&&wait==404,"year rollover");
+   Assert(!kazan.Covers(start.AddYears(2))&&kazan.Prayer(start.AddYears(2),0)<0,"Tatarstan expiry");
+   int rise,set;
+   for(int id=0;id<DayTimes.Count;id++){
+    var city=DayTimes.Get(id);
+    Assert(city.Id==id&&city.Offset>=2&&city.Offset<=12,"zone");
+    for(int i=0;i<366;i++){
+     city.Solar(new DateTime(2028,1,1).AddDays(i),out rise,out set);
+     Assert(rise>=-180&&set<=1620&&rise<=set&&set-rise<=1440,"solar boundary");
+    }
+    if(!city.HasPrayers)continue;
+    locations++;
+    if(id<27)continue;
+    for(int y=0;y<2;y++){
+     if(!city.Covers(start.AddYears(y)))continue;
+     years++;
+     for(int i=0;i<365;i++){
+      var day=start.AddYears(y).AddDays(i);
+      int prior=-1;
+      for(int k=0;k<5;k++){
+       int value=city.Prayer(day,k);
+       if(value<0){Assert(k==1&&city.Next(day.AddHours(11),out wait)<0,"do not guess Dhuhr");flagged++;continue;}
+       Assert(value>prior&&value<(k==4?1560:1440),"prayer chronology");
+       prior=value;
+      }
+      if(prior>=1440){
+       night++;
+       Assert(city.Next(day.AddMinutes(1439),out wait)==4&&wait==prior-1439,"before midnight");
+       Assert(city.Next(day.AddMinutes(prior-1),out wait)==4&&wait==1,"after midnight");
+       Assert(city.Next(day.AddMinutes(prior),out wait)==0&&wait>0,"night to dawn");
+      }
+     }
+    }
+   }
+   Assert(flagged==781&&DayTimes.Get(737).Prayer(new DateTime(2027,2,1),1)==-1,"zenith conflict");
+   Assert(kazan.Prayer(start.AddYears(1),1)==720,"annual DUM RT source");
+   Assert(DayTimes.Count==1155&&locations==110&&years==148&&night>0,"catalog coverage");
+   var polar=DayTimes.Get(639);
+   polar.Solar(new DateTime(2026,6,21),out rise,out set);Assert(set-rise==1440,"midnight sun");
+   polar.Solar(new DateTime(2026,12,21),out rise,out set);Assert(set==rise,"polar night");
+   var home=Directory.CreateDirectory(Path.Combine(profile,"cities630")).FullName;
+   var mon=M("oldcity",0,0);
+   var prev=Path.Combine(home,"widgets-v61.txt");
+   var legacy=new WidgetOptions{City=10,Sun=true,Prayers=true};
+   string old=mon.Key+"|"+string.Join(",",legacy.Encode().Split(',').Take(26));
+   File.WriteAllText(prev,old);
+   var store=new WidgetStore(home);var options=store.Get(mon).Copy();
+   Assert(!store.Damaged&&options.City==10&&options.SunCity==10,"6.2 city migration");
+   foreach(int id in new[]{0,2,3,6,7,5,7,ufa.Id})options.ChooseCity(id,false);
+   options.ChooseCity(moscow.Id,true);store.Save(mon,options);
+   var loaded=new WidgetStore(home).Get(mon);
+   Assert(File.ReadAllText(prev)==old&&loaded.City==635&&loaded.SunCity==1051&&loaded.Recent.SequenceEqual(new[]{635,1051,7,5,6}),"migration and recents");
+   Assert(DayTimes.Search("",true,loaded.Recent).Take(2).Select(x=>x.Id).SequenceEqual(new[]{635,1051}),"recent filtering");
+   var corrupt=loaded.Encode().Split(',');
+   corrupt[18]="935";Assert(WidgetOptions.Parse(string.Join(",",corrupt))==null,"invalid prayer city");
+   corrupt[18]="635";corrupt[26]="99999";Assert(WidgetOptions.Parse(string.Join(",",corrupt))==null,"invalid sun city");
+   corrupt[26]="0";corrupt[28]=corrupt[29];Assert(WidgetOptions.Parse(string.Join(",",corrupt))==null,"duplicate history");
+   Console.WriteLine("6.3: {0} places, {1} schedules, {2} dated years, {3} after-midnight cases OK",DayTimes.Count,locations,years,night);
+  }
+  void Picker630(){
+   var before=selected.Options.Copy();
+   ChooseTown();var query=Get<TextBox>("TownQuery");var list=Get<ListBox>("TownList");
+   Pump(30);Assert(list.Items.Count==110,"prayer list");
+   query.Text="Moscow";Pump(30);Assert(list.Items.Count==1,"English search");
+   UseTown(list.SelectedItem as TownRow);
+   Assert(townTile==null&&selected.Options.City==635&&selected.Options.SunCity==before.SunCity,"prayer choice");
+   ChooseTown();query.Text="Татарстан";Pump(60);Capture("prayer-cities-630");
+   query.Text="Сочи";Assert(list.Items.Count==0,"missing city");
+   BackFromWidgets();Assert(editing&&townTile==null,"escape location only");
+   Choose(selected,2,true);ChooseTown();Pump(60);
+   Assert(list.Items.Count==DayTimes.Count&&list.ItemContainerGenerator.ContainerFromIndex(500)==null,"virtual city list");
+   Capture("solar-cities-630");
+   query.Text="камчат";Pump(30);Assert(list.Items.Count>0,"region search");
+   query.Text="Екатеринбург";Pump(30);Assert(((TownRow)list.SelectedItem).Place.Id==310,"keyboard selection");
+   query.Text="Уфа";Pump(30);UseTown(list.SelectedItem as TownRow);
+   var persisted=new WidgetStore(profile).Get(selected.Monitor);
+   Assert(persisted.City==635&&persisted.SunCity==1051&&persisted.Recent.SequenceEqual(new[]{1051,635}),"two widgets saved independently");
+   Modify(o=>{o.City=before.City;o.SunCity=before.SunCity;o.Recent=before.Recent;});
+   Choose(selected,3);
+  }
   void Widgets610(){
+   Cities630();
    var start=new DateTime(2026,1,1);
    int missing=0;
-   for(int city=0;city<DayTimes.Count;city++){
+   for(int city=0;city<DayTimes.LegacyCount;city++){
     var place=DayTimes.Get(city);
     for(int i=0;i<365;i++){
      var day=start.AddDays(i);
@@ -456,7 +562,7 @@ namespace Duo {
   void Editor610(){
    var before=selected.Options.Copy();
    TogglePart(3,true);Modify(o=>{o.PrayerMode=2;o.Calendar=false;o.City=0;o.Position[3]=new Point(.5,.64);});
-   Capture("prayer-61");
+   Capture("prayer-61");Picker630();
    Assert(part==3&&selected.Options.Prayers,"prayer toggle");
    TogglePart(2,true);Modify(o=>{o.SunMode=2;o.Prayers=false;o.Position[2]=new Point(.5,.59);});
    Capture("solar-61");
@@ -644,6 +750,18 @@ namespace Duo {
    var prior=lib.Current;PlayDemo();Assert(demo!=null&&demo.Active&&demo.Screens==0&&lib.Current.Same(prior),"live transition side effects");
    Pump(60);
    Capture("widgets-settings");
+   Assert(tiles.Count==3&&tiles.All(t=>Txt("Summary").Text.Contains(
+    Label(t.Monitor)+" — "+PhotoCount(lib.Find(t.Monitor).Deck.Length))),"folder counts per display");
+   JumpTo(3);Pump(100);Capture("folder-counts");
+   var details=Get<StackPanel>("DisplayFolderDetails");
+   var byDisplay=Get<System.Windows.Controls.Primitives.ToggleButton>("DisplayFolders");
+   Assert(!details.IsVisible&&byDisplay.IsChecked==false,"per-display settings should start collapsed");
+   byDisplay.IsChecked=true;Pump(80);
+   Assert(details.IsVisible&&tiles.All(t=>t.PathLabel.Text==(t.Monitor.Tall?"По вертикали":"По горизонтали")&&
+    (string)t.PathLabel.ToolTip==lib.Find(t.Monitor).Folder),"automatic paths repeated or mismatched");
+   Capture("folder-details");
+   byDisplay.IsChecked=false;Pump(50);
+   Assert(!details.IsVisible,"per-display settings did not collapse");
    Assert(Txt("Delay").Text.IndexOf("3 экран",StringComparison.Ordinal)<0||layout.Count==3,"stale display count");
    JumpTo(5);Pump(110);
    Assert(Get<ScrollViewer>("Prefs").VerticalOffset>0,"jump to about");
@@ -686,6 +804,7 @@ namespace Duo {
    var effects=new List<WallpaperMotion>();
    var tasks=new List<System.Threading.Tasks.Task<bool>>();
    var layers=new List<Grid>();
+   var other=new List<Grid>();
    try{
     foreach(var mode in new[]{Transition.Fade,Transition.Zoom,Transition.Drift,Transition.Wave,Transition.Bloom}){
      var fx=new WallpaperMotion(mode,mode==Transition.Drift);effects.Add(fx);
@@ -695,6 +814,7 @@ namespace Duo {
       seen.Add(m.Id);
       if(m==second)throw new InvalidOperationException("test: surface unavailable");
       if(m==first)layers.Add(layer);
+      if(m==third)other.Add(layer);
      });
      Assert(seen.SequenceEqual(new[]{"deleted","blocked","cache"})&&fx.Active,"old wallpaper or failed display blocked transition");
      Assert(layers.Last().Children.Count==1&&LayerAlpha(layers.Last())==0,"incoming layer obscured old desktop");
@@ -711,12 +831,28 @@ namespace Duo {
      }
     }
     for(int i=0;i<effects.Count;i++)Assert(seenFrame[i],"missing intermediate frame "+i);
+    var finished=new int[effects.Count];
     for(int i=0;i<effects.Count;i++){
+     int slot=i;
+     effects[i].Finished+=()=>finished[slot]++;
      Assert(tasks[i].IsCompleted&&tasks[i].Result&&effects[i].Active&&LayerAlpha(layers[i])>=254,"incomplete hand-off "+i);
      effects[i].Play();
     }
-    Pump(310);
+    // The shell can be cross-fading behind the new frame even after SetWallpaper returns.
+    // Once revealed, neither monitor may show any part of the old desktop again.
+    var handoff=Stopwatch.StartNew();
+    while(handoff.ElapsedMilliseconds<1450){
+     Pump(75);
+     if(handoff.ElapsedMilliseconds>=1550)break;
+     for(int i=0;i<effects.Count;i++){
+      Assert(finished[i]==0&&effects[i].Active&&LayerAlpha(layers[i])>=254&&LayerAlpha(other[i])>=254,
+       "old wallpaper leaked through completed transition "+i);
+     }
+    }
+    Pump(400);
     Assert(effects.All(x=>!x.Active),"desktop layer cleanup");
+    foreach(var fx in effects)fx.Dispose();
+    Assert(finished.All(n=>n==1),"queued transition signalled more or less than once");
    }finally{foreach(var fx in effects)fx.Dispose();}
    using(var fx=new WallpaperMotion(Transition.Wave,false)){
     fx.Prepare(all,selection,0,area);fx.Decode();fx.AttachFrames((m,layer)=>{});
@@ -725,6 +861,14 @@ namespace Duo {
     Assert(!fx.Active&&pending.IsCompleted&&!pending.Result,"cancelled reveal blocked the decoder");
    }
    Console.WriteLine("Desktop transitions: five intermediate frames, hand-off, cancellation, display isolation OK");
+  }
+  static void CheckChoice(RadioButton radio){
+   var border=(Border)radio.Template.FindName("sel",radio);
+   var text=border.Child as ContentPresenter;
+   Assert(text!=null&&text.ActualWidth>0&&Math.Abs(text.TranslatePoint(new Point(),border).X*2+text.ActualWidth-border.ActualWidth)<=2,
+    "choice label not centered "+radio.Name);
+   if(radio.IsChecked==true)Assert(border.Background==radio.FindResource("Tint")&&radio.FontWeight==FontWeights.SemiBold,
+    "choice lost selection highlight "+radio.Name);
   }
   void Effects520(){
    DesktopTransitions();
@@ -745,10 +889,25 @@ namespace Duo {
    foreach(int lang in new[]{2,1}){
     Radio("Lang"+lang).IsChecked=true;
     window.Width=845;window.UpdateLayout();
+    Assert(PhotoCount(0)==(lang==2?"0\u00A0фото":"0\u00A0photos")&&
+     PhotoCount(1)==(lang==2?"1\u00A0фото":"1\u00A0photo")&&
+     PhotoCount(784)==(lang==2?"784\u00A0фото":"784\u00A0photos"),"localized photo counts");
+    Assert(Txt("Summary").Text.Contains(Label(layout[1])+" — "+PhotoCount(0)),"new display without a scanned folder");
+    foreach(var key in new[]{"Theme0","Theme1","Theme2","Lang0","Lang1","Lang2","Together","Alternate"})CheckChoice(Radio(key));
+    var toggle=Btn("SettingsButton");
+    var label=lang==2?"Закрыть настройки":"Close settings";
+    Assert(toggle.ActualWidth==40&&Txt("SettingsIcon").Text=="\uE711"&&
+     Txt("SettingsIcon").FontFamily.Source=="Segoe MDL2 Assets"&&
+     (string)toggle.ToolTip==label+" (Esc)"&&System.Windows.Automation.AutomationProperties.GetName(toggle)==label,"settings close icon");
+    toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Assert(!SettingsOpen&&Txt("SettingsIcon").Text=="\uE713","settings close returns to main");
+    toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Assert(SettingsOpen&&Txt("SettingsIcon").Text=="\uE711","settings reopen");
     foreach(Transition kind in Enum.GetValues(typeof(Transition))){
      var radio=Radio("Effect"+(int)kind);
      radio.IsChecked=true;window.UpdateLayout();
      Assert(opt.Motion==kind&&radio.IsChecked==true&&radio.ActualWidth>0&&radio.ToolTip!=null,"effect "+kind+" got "+opt.Motion+" width "+radio.ActualWidth);
+     CheckChoice(radio);
      var restored=new Options();restored.Read(config);
      Assert(restored.Motion==kind,"effect setting not persisted");
      if(kind!=Transition.Random)Assert(picker.Pick(kind)==kind,"fixed effect");
@@ -852,6 +1011,9 @@ namespace Duo {
    OverrideFolder(a,shared);Wait();
    bool damaged;
    Assert(ReadOverrides(OverrideFile,out damaged)[a.Key]==shared&&!damaged&&lib.Find(a).Folder==shared,"folder override");
+   var customTile=tiles.Single(t=>t.Monitor.Id==a.Id);
+   Assert(customTile.Auto.Visibility==Visibility.Visible&&(string)customTile.PathLabel.ToolTip==shared&&
+    Txt("Summary").Text.Contains(L.T("(своя папка)","(custom folder)")),"custom assignment not indicated");
    SetLayout(new List<MonitorInfo>{b});ReloadLayout();Wait();
    Assert(lib.Slots.Length==1&&tiles.Count==1&&watchers.Count==1,"unplug");
    var rotated=M("alpha",0,0,true);
@@ -859,6 +1021,8 @@ namespace Duo {
    Assert(lib.Find(rotated).Folder==shared,"folder lost after rotation");
    OverrideFolder(rotated,null);Wait();
    Assert(lib.Find(rotated).Folder==tall&&!ReadOverrides(OverrideFile,out damaged).ContainsKey(a.Key),"auto orientation");
+   Assert(!Txt("Summary").Text.Contains(L.T("(своя папка)","(custom folder)"))&&
+    tiles.Single(t=>t.Monitor.Id==rotated.Id).PathLabel.Text==L.T("По вертикали","Portrait"),"orientation label after reset");
    Assert(lib.Index.Colors.Samples==0,"palette lost on rotation");
    File.Copy(Path.Combine(wide,"photo1.bmp"),Path.Combine(tall,"new.bmp"));
    for(int i=0;i<80&&lib.Find(rotated).Deck.Length==6;i++)Pump(50);

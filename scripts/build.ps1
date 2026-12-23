@@ -17,7 +17,7 @@ try{
   $entry=@('/target:exe','/main:Duo.Check')
   $name='DuoWall.Tests.exe'
  }
- & "$fw\csc.exe" /nologo @entry /warnaserror+ /optimize+ /platform:x64 /codepage:65001 "/out:$dest\$name" /win32manifest:DuoWall.manifest /win32icon:Assets\Duo.ico /resource:Views\Main.xaml,Main.xaml /resource:Core\Dagestan.txt,Dagestan.txt /resource:Assets\Duo.ico,Duo.ico /resource:Assets\DuoDark.ico,DuoDark.ico "/r:$fw\WPF\PresentationFramework.dll" "/r:$fw\WPF\PresentationCore.dll" "/r:$fw\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll @files
+ & "$fw\csc.exe" /nologo @entry /warnaserror+ /optimize+ /platform:x64 /codepage:65001 "/out:$dest\$name" /win32manifest:DuoWall.manifest /win32icon:Assets\Duo.ico /resource:Views\Main.xaml,Main.xaml /resource:Core\Dagestan.txt,Dagestan.txt /resource:Core\Places.txt,Places.txt /resource:Core\Schedules.txt,Schedules.txt /resource:Assets\Duo.ico,Duo.ico /resource:Assets\DuoDark.ico,DuoDark.ico "/r:$fw\WPF\PresentationFramework.dll" "/r:$fw\WPF\PresentationCore.dll" "/r:$fw\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll @files
  if($LASTEXITCODE){throw "Compilation failed ($LASTEXITCODE)"}
  if(!$Tests){Copy-Item -LiteralPath 'Assets\Duo.ico','Assets\DuoDark.ico' -Destination $dest}
  Write-Host "Built $dest\$name"

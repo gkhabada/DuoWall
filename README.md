@@ -23,14 +23,14 @@ The demo uses illustrations and simulated display layouts. Wallpaper collections
 
 ## Get started
 
-Choose a file under **Assets** in [DuoWall 6.2.0](https://github.com/gkhabada/DuoWall/releases/tag/v6.2.0) or [build from source](#build-from-source).
+Choose a file under **Assets** in [DuoWall 6.3.0](https://github.com/gkhabada/DuoWall/releases/tag/v6.3.0) or [build from source](#build-from-source).
 
 | Package | What to do |
 | --- | --- |
-| `DuoWall-6.2.0-win-x64.msi` | Install for your account and open DuoWall from Start. |
-| `DuoWall-6.2.0-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
+| `DuoWall-6.3.0-win-x64.msi` | Install for your account and open DuoWall from Start. |
+| `DuoWall-6.3.0-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
 
-**DuoWall 6.2.0 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.2.0-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
+**DuoWall 6.3.0 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.3.0-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
 
 [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
@@ -48,14 +48,22 @@ Choose a file under **Assets** in [DuoWall 6.2.0](https://github.com/gkhabada/Du
 | Stay focused | Pause for full-screen video, games or battery use. Choose a transition or switch effects off. Smooth transitions depend on Windows desktop support. |
 | Change your setup | Rotate, add or disconnect a display. Automatic folders follow orientation. An override stays with its monitor. |
 
+### New in 6.3.0
+
+DuoWall holds the new frame while Windows switches wallpapers so the previous photo no longer flashes back during a transition.
+
+In **Widgets**, select a display, choose **Sun** or **Prayers** and click the city. Search in English or Russian by name or region. Each display remembers two independent locations and five recent choices.
+
+Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Moscow and 17 more cities have 2026 tables. Tatarstan and Bashkortostan also have 2027 tables. Dagestan tables are undated. [Data sources and limitations](docs/Locations.md).
+
 ### New in 6.2.0
 
-- **Go to section** jumps to any of six settings groups. **Done** returns to the main window. While paused, new photos stay in preview until you resume.
+- **Go to section** jumps to any of six settings groups. Click **×** beside it or press **Esc** to return to the main window. While paused, new photos stay in preview until you resume.
 - Widget names open the controls. Use the switches to enable widgets. **Zoom in** enlarges the selected detail in the editor only.
 - **Arrange** previews a layout for the selected display. It may reduce sizes to avoid collisions. **Apply** saves it, **Undo** reverts the last geometry change in the current session. Manual overlaps remain possible and are highlighted.
 
-- **Prayers** shows the next prayer, a row or a list. Choose a location on each display. Khunzakh is the first choice. The 27 local tables use Dagestan time (UTC+3). Verify dates and missing entries with the [Muftiate](https://muftiyatrd.ru/vremya-namaza). See [data coverage](docs/Dagestan.md).
-- **Sun** can follow the clock or use an independent progress line or arc. Estimates ignore terrain. Both widgets share the selected location. The regular clock uses your PC's local time.
+- **Prayers** shows the next prayer, a row or a list. Check the source and date coverage. A plus sign marks a prayer after midnight.
+- **Sun** can follow the clock or use an independent progress line or arc. Estimates ignore terrain. Times follow the selected city. The regular clock uses your PC's local time.
 - **Behind the horizon** is experimental. DuoWall looks for a continuous skyline and hides the clock on unsuitable photos. Move the outline in the preview or disable the effect to keep the clock visible.
 - **Settings → System** can add a per-user desktop menu command. In Windows 11 choose **Show more options**. During playback it advances one eligible display at a time using the timer's rotation. When stopped, it opens DuoWall. Disable the command before moving the portable folder.
 
@@ -97,8 +105,8 @@ Use 64-bit Windows PowerShell from the repository root with .NET Framework 4.8 i
 .\scripts\release.ps1
 ```
 
-Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.2.0`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
+Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.3.0`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
 
 [Contributing and release checks](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) © 2026 DuoWall contributors
 
-Prayer tables come from the [Muftiate of the Republic of Dagestan](https://muftiyatrd.ru/vremya-namaza). The MIT license covers DuoWall code and grants no rights to third-party schedules. The source does not specify a year. Verify missing times and leap days with the source. [Data notes](docs/Dagestan.md)
+The MIT license covers DuoWall code. See [data credits and terms](docs/Locations.md).

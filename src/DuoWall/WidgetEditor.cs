@@ -76,7 +76,7 @@ namespace Duo {
    Click("AfterStyle",()=>Compare(false));
    Click("ReplayWidget",()=>{if(selected!=null&&WallpaperMotion.Allowed())RevealPreview(selected,false);});
    Click("DemoButton",PlayDemo);
-   Click("PlacePicker",ChooseTown);
+   SetupTownSearch();Click("PlacePicker",ChooseTown);
    Box("Depth").Click+=(s,e)=>Modify(o=>o.Depth=Box("Depth").IsChecked==true);
    Box("Seconds").Click+=(s,e)=>Modify(o=>o.Seconds=Box("Seconds").IsChecked==true);
    Box("Reveal").Click+=(s,e)=>Modify(o=>o.Animate=Box("Reveal").IsChecked==true);
@@ -100,6 +100,7 @@ namespace Duo {
    for(int i=0;i<WidgetOptions.Parts;i++)if(t.Options.Enabled(i))t.Faces[i].Reveal(delay);
   }
   void BackFromWidgets(){
+   if(townTile!=null){CloseTown();return;}
    if(arranging||zooming){Styles(false);return;}
    if(candidate!=null){Styles(true);return;}
    if(showStyles){Styles(false);Btn("StylesButton").Focus();return;}
@@ -111,6 +112,7 @@ namespace Duo {
    Btn("WidgetsButton").Focus();
   }
   void RefreshEditor(){
+   CloseTown();
    if(!tiles.Contains(selected)){
     var id=selected==null?null:selected.Monitor.Id;
     selected=tiles.FirstOrDefault(t=>t.Monitor.Id==id)??tiles.FirstOrDefault();
@@ -362,17 +364,87 @@ namespace Duo {
     b.Padding=new Thickness(0);b.Height=24;b.Margin=new Thickness(1);grid.Children.Add(b);
    }
   }
+  sealed class TownRow {
+   internal DayTimes Place;
+   internal bool Prayer,Current,Recent,Expired;
+   public string Title{get{return Place.Name;}}
+   public string Detail{get{return Place.Region+(Prayer?"  ·  "+Place.Source:"");}}
+   public string Zone{get{return Place.Zone;}}
+   public string Badge{get{return Expired?L.T("Нет на сегодня","Unavailable"):Current?L.T("Выбрано","Selected"):Recent?L.T("Недавно","Recent"):"";}}
+   public override string ToString(){return Title+", "+Detail+", "+Zone+" "+Badge;}
+  }
+  Tile townTile;
+  bool townPrayer;
+  void SetupTownSearch(){
+   Click("TownClose",CloseTown);
+   var layer=Get<Grid>("TownLayer");
+   layer.MouseLeftButtonDown+=(s,e)=>{if(e.OriginalSource==layer){e.Handled=true;CloseTown();}};
+   Get<TextBox>("TownQuery").TextChanged+=(s,e)=>{if(townTile!=null)FilterTowns();};
+   var list=Get<ListBox>("TownList");
+   list.PreviewMouseLeftButtonUp+=(s,e)=>{
+    var item=ItemsControl.ContainerFromElement(list,e.OriginalSource as DependencyObject) as ListBoxItem;
+    if(item!=null&&item.IsSelected){e.Handled=true;Guard(()=>UseTown(item.Content as TownRow));}
+   };
+   layer.PreviewKeyDown+=(s,e)=>{
+    if(e.Key==Key.Enter){
+     e.Handled=true;
+     if(Btn("TownClose").IsKeyboardFocused)CloseTown();
+     else if(!e.IsRepeat)Guard(()=>UseTown(list.SelectedItem as TownRow));
+    }else if(e.Key==Key.Down&&Get<TextBox>("TownQuery").IsKeyboardFocused&&list.Items.Count>0){
+     e.Handled=true;
+     list.SelectedIndex=0;list.ScrollIntoView(list.SelectedItem);list.UpdateLayout();
+     var item=list.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem;
+     if(item!=null)item.Focus();
+    }else if(e.Key==Key.Up&&list.SelectedIndex==0&&list.IsKeyboardFocusWithin){
+     e.Handled=true;Get<TextBox>("TownQuery").Focus();
+    }
+   };
+  }
   void ChooseTown(){
-   if(selected==null||!editing)return;
-   var tile=selected;
-   var menu=new ContextMenu{PlacementTarget=Btn("PlacePicker"),Placement=PlacementMode.Bottom,MaxHeight=348,MinWidth=236};
-   for(int i=0;i<DayTimes.Count;i++){
-    int city=i;
-    var item=new MenuItem{Header=DayTimes.Get(i).Name,IsChecked=city==tile.Options.City,Padding=new Thickness(9,6,9,6)};
-    item.Click+=(s,e)=>{if(selected==tile&&tile.Options.City!=city)Modify(o=>o.City=city);};
-    menu.Items.Add(item);
+   if(selected==null||!editing||part<2)return;
+   var query=Get<TextBox>("TownQuery");
+   query.Clear();townTile=selected;townPrayer=part==3;
+   Txt("TownTitle").Text=townPrayer?L.T("Город для намазов","Prayer location"):L.T("Город для солнца","Sun location");
+   Txt("TownPrompt").Text=L.T("Город, село или регион","City, village or region");
+   AutomationProperties.SetName(query,Txt("TownPrompt").Text);
+   AutomationProperties.SetName(Btn("TownClose"),L.T("Закрыть","Close"));
+   Btn("TownClose").ToolTip=L.T("Закрыть (Esc)","Close (Esc)");
+   Get<Grid>("TownLayer").Visibility=Visibility.Visible;
+   FilterTowns();query.Focus();
+  }
+  void FilterTowns(){
+   var filter=Get<TextBox>("TownQuery").Text.Trim();
+   Txt("TownPrompt").Visibility=VisibleIf(filter.Length==0);
+   var opt=townTile.Options;
+   int current=townPrayer?opt.City:opt.SunCity;
+   var list=Get<ListBox>("TownList");
+   var utc=DateTime.UtcNow;
+   var results=DayTimes.Search(filter,townPrayer,opt.Recent).Select(p=>new TownRow{
+    Place=p,Current=p.Id==current,Prayer=townPrayer,Recent=opt.Recent.Contains(p.Id),Expired=townPrayer&&!p.Covers(p.Local(utc))
+   }).ToArray();
+   list.ItemsSource=results;
+   if(results.Length>0){
+    list.SelectedIndex=filter.Length==0?-1:0;
+    list.ScrollIntoView(results[0]);
    }
-   menu.IsOpen=true;
+   Txt("TownHint").Text=results.Length==0?(townPrayer?
+    L.T("Нет расписания для этого места. Попробуйте другой запрос.","No matching schedule. Try another location."):
+    L.T("Ничего не найдено. Проверьте название.","No matches. Check the spelling.")):
+    (townPrayer?L.T("Только места с расписанием","Locations with schedules"):L.T("Населённые пункты","Locations"))+" · "+results.Length+
+     (filter.Length==0?L.T("    Сейчас — ","    Current — ")+DayTimes.Get(current).Name:"");
+  }
+  void CloseTown(){
+   if(townTile==null)return;
+   townTile=null;Get<Grid>("TownLayer").Visibility=Visibility.Collapsed;
+   Get<ListBox>("TownList").ItemsSource=null;
+   Get<TextBox>("TownQuery").Clear();
+   Btn("PlacePicker").Focus();
+  }
+  void UseTown(TownRow row){
+   if(row==null||townTile==null)return;
+   bool valid=selected==townTile&&editing&&!showStyles&&part==(townPrayer?3:2);
+   CloseTown();
+   if(valid)Modify(o=>o.ChooseCity(row.Place.Id,row.Prayer));
   }
   Point Anchor(WidgetOptions o,int index){
    double w=selected.Frame.Width,h=selected.Frame.Height;
@@ -430,9 +502,15 @@ namespace Duo {
     Mark(Get<UniformGrid>("SunModes"),o.SunMode);Mark(Get<UniformGrid>("PrayerModes"),o.PrayerMode);
     Get<StackPanel>("PlaceBar").Visibility=VisibleIf(part>=2);
     if(part>=2){
-     Txt("PlaceCaption").Text=L.T("Общий город для солнца и намазов · UTC+3","Sun and prayers share this location · UTC+3");
-     Btn("PlacePicker").Content=DayTimes.Get(o.City).Name+"   ▾";
-     Txt("PlaceDetail").Text=part==3?L.T("Муфтият РД · местное время. Пропуски требуют сверки.","Dagestan Muftiate · local time. Verify missing times."):
+     var town=DayTimes.Get(part==3?o.City:o.SunCity);
+     Txt("PlaceCaption").Text=(part==3?L.T("Город для намазов","Prayer location"):L.T("Город для солнца","Sun location"))+" · "+town.Zone;
+     Btn("PlacePicker").Content=new TextBlock{Text=town.Name+"   ▾",TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=218};
+     AutomationProperties.SetName(Btn("PlacePicker"),town.Name+", "+town.Region+", "+town.Zone);
+     Btn("PlacePicker").ToolTip=town.Region+" · "+town.Zone;
+     Txt("PlaceDetail").Text=part==3?town.Source+"\n"+
+      (!town.Covers(town.Local(DateTime.UtcNow))?L.T("Нет данных на сегодня.","No data for today."):
+       town.MosqueTime?L.T("Фаджр — время в мечетях.","Fajr uses mosque times."):
+       L.T("Сверяйте пропуски. «+» — после полуночи.","Check gaps. + means after midnight.")):
       o.SunMode==0&&!o.Clock?L.T("Включите часы для привязки.","Turn the clock on to attach."):
       L.T("Расчёт для центра города или района без учёта рельефа.","Estimate for the city or district center, ignoring terrain.");
     }

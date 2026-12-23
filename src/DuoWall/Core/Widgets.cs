@@ -17,6 +17,15 @@ namespace Duo {
   internal bool Clock,Calendar,Seconds,Twelve,Animate=true;
   internal const int Parts=4;
   internal int City,SunMode,PrayerMode;
+  internal int SunCity;
+  internal int[] Recent=new int[0];
+  internal void ChooseCity(int id,bool prayer){
+   if(prayer){
+    if(!DayTimes.Get(id).HasPrayers)throw new ArgumentException();
+    City=id;
+   }else SunCity=id;
+   Recent=new[]{id}.Concat(Recent.Where(x=>x!=id)).Take(5).ToArray();
+  }
   internal bool Sun,Prayers,Depth;
   internal bool Enabled(int i){return i==0?Clock:i==1?Calendar:i==2?Sun:Prayers;}
   internal int First{get{return Clock?0:Calendar?1:Sun?2:3;}}
@@ -29,7 +38,7 @@ namespace Duo {
   internal static int DefaultFormat(int id){return Formats[id-1];}
   internal WidgetOptions Copy(){
    var o=(WidgetOptions)MemberwiseClone();
-   o.Scale=(int[])Scale.Clone();o.Position=(Point[])Position.Clone();return o;
+   o.Recent=(int[])Recent.Clone();o.Scale=(int[])Scale.Clone();o.Position=(Point[])Position.Clone();return o;
   }
   internal void Preset(int id,bool tall){
    Style=id;Format=DefaultFormat(id);Scale[0]=Scale[1]=3;
@@ -139,19 +148,27 @@ namespace Duo {
   internal string Encode(){
    return string.Join(",",new[]{Style,Format,Color,Clock?1:0,Calendar?1:0,Seconds?1:0,Twelve?1:0,Animate?1:0,
     Scale[0],Scale[1],Unit(Position[0].X),Unit(Position[0].Y),Unit(Position[1].X),Unit(Position[1].Y),
-    Sun?1:0,Prayers?1:0,SunMode,PrayerMode,City,Depth?1:0,Scale[2],Scale[3],Unit(Position[2].X),Unit(Position[2].Y),Unit(Position[3].X),Unit(Position[3].Y)});
+    Sun?1:0,Prayers?1:0,SunMode,PrayerMode,City,Depth?1:0,Scale[2],Scale[3],Unit(Position[2].X),Unit(Position[2].Y),Unit(Position[3].X),Unit(Position[3].Y),SunCity,Recent.Length}.Concat(Recent));
   }
   internal static WidgetOptions Parse(string value){
-   if(value.Length>160)return null;
+   if(value.Length>192)return null;
    var parts=value.Split(',');int[] max={15,2,5,1,1,1,1,1,7,7,10000,10000,10000,10000,1,1,2,2,DayTimes.Count-1,1,7,7,10000,10000,10000,10000};
    var v=new int[max.Length];
-   if(parts.Length!=14&&parts.Length!=v.Length)return null;
+   bool old=parts.Length==14||parts.Length==26;
+   if(!old&&(parts.Length<28||parts.Length>33))return null;
    v[20]=v[21]=3;v[22]=5000;v[23]=8300;v[24]=7800;v[25]=7400;
-   for(int i=0;i<parts.Length;i++)
+   for(int i=0;i<Math.Min(parts.Length,v.Length);i++)
     if(!int.TryParse(parts[i],NumberStyles.None,CultureInfo.InvariantCulture,out v[i])||v[i]>max[i])return null;
-   if(v[0]==0)return null;
+   if(v[0]==0||(old?v[18]>=DayTimes.LegacyCount:!DayTimes.Get(v[18]).HasPrayers))return null;
+   int sun=v[18],count=0;
+   if(!old&&(!int.TryParse(parts[26],NumberStyles.None,CultureInfo.InvariantCulture,out sun)||sun>=DayTimes.Count||
+    !int.TryParse(parts[27],NumberStyles.None,CultureInfo.InvariantCulture,out count)||count!=parts.Length-28))return null;
+   var recent=new int[count];
+   for(int i=0;i<count;i++)
+    if(!int.TryParse(parts[i+28],NumberStyles.None,CultureInfo.InvariantCulture,out recent[i])||recent[i]>=DayTimes.Count||
+     Array.IndexOf(recent,recent[i],0,i)>=0)return null;
    return new WidgetOptions{Style=v[0],Format=v[1],Color=v[2],Clock=v[3]==1,Calendar=v[4]==1,Seconds=v[5]==1,
-    Twelve=v[6]==1,Animate=v[7]==1,Sun=v[14]==1,Prayers=v[15]==1,SunMode=v[16],PrayerMode=v[17],City=v[18],Depth=v[19]==1,
+    Twelve=v[6]==1,Animate=v[7]==1,Sun=v[14]==1,Prayers=v[15]==1,SunMode=v[16],PrayerMode=v[17],City=v[18],SunCity=sun,Recent=recent,Depth=v[19]==1,
     Scale=new[]{v[8],v[9],v[20],v[21]},
     Position=new[]{new Point(v[10]/10000.0,v[11]/10000.0),new Point(v[12]/10000.0,v[13]/10000.0),
      new Point(v[22]/10000.0,v[23]/10000.0),new Point(v[24]/10000.0,v[25]/10000.0)}};
@@ -159,11 +176,12 @@ namespace Duo {
  }
  sealed class WidgetStore {
   readonly Dictionary<string,WidgetOptions> options=new Dictionary<string,WidgetOptions>();
-  readonly string file,legacy;
+  readonly string file,previous,legacy;
   internal bool Damaged{get;private set;}
   internal WidgetStore(string home){
    legacy=Path.Combine(home,"widgets-v6.txt");
-   file=Path.Combine(home,"widgets-v61.txt");
+   previous=Path.Combine(home,"widgets-v61.txt");
+   file=Path.Combine(home,"widgets-v63.txt");
    Read();
   }
   void Read(){
@@ -172,7 +190,11 @@ namespace Duo {
    try{
     var input=file;
     try{if(!Local.Ordinary(input))return;}
-    catch(FileNotFoundException){input=legacy;if(!Local.Ordinary(input))return;}
+    catch(FileNotFoundException){
+     input=previous;
+     try{if(!Local.Ordinary(input))return;}
+     catch(FileNotFoundException){input=legacy;if(!Local.Ordinary(input))return;}
+    }
     using(var stream=new FileStream(input,FileMode.Open,FileAccess.Read,FileShare.Read)){
      if(stream.Length>32768)return;
      using(var reader=new StreamReader(stream,new System.Text.UTF8Encoding(false,true),false)){

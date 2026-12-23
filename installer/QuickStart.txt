@@ -1,4 +1,4 @@
-DuoWall 6.2.0  |  Windows x64  |  .NET Framework 4.8
+DuoWall 6.3.0  |  Windows x64  |  .NET Framework 4.8
 
 Open DuoWall.exe, choose a local folder and check the preview. Click Start to
 apply the wallpapers. In Settings you can assign separate folders for landscape
@@ -13,8 +13,12 @@ in the preview. Widget style offers 15 presets. Start the slideshow to see them
 behind the icons on supported Windows desktops. If Windows has no separate
 icon layer, widgets remain in the preview. Shortcuts use the selected effect.
 
-Sun and Prayers share the selected Dagestan location (UTC+3). Check missing
-times with the local Muftiate. Skyline mode hides the clock on unsuitable photos.
+Choose a location separately for Sun and Prayers on each display. Search by
+city or region. Times follow the selected place. The clock stays on PC time.
+Check the source and coverage before relying on a schedule. Dates outside
+the embedded tables are unavailable. A plus sign means after midnight.
+Tatarstan uses the listed mosque time for Fajr. Consult your local mosque.
+Skyline mode hides the clock on unsuitable photos.
 The optional desktop menu command advances one display during playback.
 Disable the command before moving or removing a portable copy.
 
@@ -29,4 +33,8 @@ or the existing DvaVida profile. Uninstalling keeps the profile and your photos.
 
 Source, documentation and license
 https://github.com/gkhabada/DuoWall
-MIT License, see LICENSE.txt.
+MIT License for code, see LICENSE.txt. Third-party schedules are separate.
+Sources: muftiyatrd.ru, dumrt.ru, dumrb.com, cdum.ru, islamnn.ru.
+Location data adapted from github.com/hflabs/city and Wikipedia (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+https://github.com/gkhabada/DuoWall/blob/master/docs/Locations.md

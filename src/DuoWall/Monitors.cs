@@ -230,6 +230,9 @@ namespace Duo {
    }
    UpdatePlacement();
   }
+  static string PhotoCount(int count){
+   return count+"\u00A0"+L.T("фото",count==1?"photo":"photos");
+  }
   void UpdateTiles(){
    bool changing=layoutMismatch;
    foreach(var t in tiles){
@@ -237,8 +240,9 @@ namespace Duo {
     string file=slot==null?null:slot.File;
     bool custom=overrides.ContainsKey(m.Key);
     string folder=ScreenBoard.Folder(m,opt.Wide,opt.Tall,overrides)??"";
-    string source=custom?L.T("Своя","Custom"):m.Tall?L.T("Авто · вертикаль","Auto · portrait"):L.T("Авто · горизонталь","Auto · landscape");
-    t.PathLabel.Text=source+"  ·  "+(folder.Length>39?"…"+folder.Substring(folder.Length-38):folder);t.PathLabel.ToolTip=folder;
+    t.PathLabel.Text=custom?L.T("Своя · ","Custom · ")+(folder.Length>39?"…"+folder.Substring(folder.Length-38):folder):
+     m.Tall?L.T("По вертикали","Portrait"):L.T("По горизонтали","Landscape");
+    t.PathLabel.ToolTip=folder;
     t.Auto.Visibility=VisibleIf(custom);
     t.Auto.IsEnabled=custom&&!folderBusy;
     t.Folder.IsEnabled=!NeedsSetup&&!folderBusy&&!importing;
@@ -249,7 +253,11 @@ namespace Duo {
     t.Image.Stretch=opt.Fit?Stretch.Uniform:Stretch.UniformToFill;
     t.Frame.ToolTip=Label(m)+"  ·  "+m+"\n"+t.Name.Text;
    }
-   Txt("Summary").Text=lib==null?"":string.Join("     ·     ",tiles.Select(t=>Label(t.Monitor)+" — "+(lib.Find(t.Monitor)==null?0:lib.Find(t.Monitor).Deck.Length)))+
+   Txt("Summary").Text=lib==null?"":string.Join("     ·     ",tiles.Select(t=>{
+    var slot=lib.Find(t.Monitor);
+    return Label(t.Monitor)+" — "+PhotoCount(slot==null?0:slot.Deck.Length)+
+     (overrides.ContainsKey(t.Monitor.Key)?L.T(" (своя папка)"," (custom folder)"):"");
+   }))+
     (lib.Skipped>0?L.T("     ·     Пропущено — ","     ·     Skipped — ")+lib.Skipped:"");
   }
   Forms.ContextMenuStrip trayMenu;

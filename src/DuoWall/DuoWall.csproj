@@ -54,6 +54,8 @@
     <Compile Include="Services\DesktopMenu.cs" />
     <Compile Include="WidgetFace.cs" />
     <EmbeddedResource Include="Core\Dagestan.txt"><LogicalName>Dagestan.txt</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Core\Places.txt"><LogicalName>Places.txt</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Core\Schedules.txt"><LogicalName>Schedules.txt</LogicalName></EmbeddedResource>
     <Compile Include="WidgetStyles.cs" />
     <Compile Include="Core\Widgets.cs" />
     <Compile Include="Services\Recovery.cs" />
