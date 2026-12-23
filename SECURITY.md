@@ -2,6 +2,8 @@
 
 DuoWall uses local files and Windows desktop APIs. The application has no account, analytics service, online wallpaper feed or automatic update client. Check for releases manually.
 
+See the [Privacy policy](PRIVACY.md) for what stays on your PC, what an import or export copies and how to remove local data.
+
 ## Local data
 
 - The app stores preferences, display assignments, queues, image analysis and recovery information in `%LOCALAPPDATA%\DuoWall`. A compatible legacy profile under `%LOCALAPPDATA%\DvaVida` may be reused. The portable build also uses this profile.
@@ -12,6 +14,8 @@ DuoWall uses local files and Windows desktop APIs. The application has no accoun
 ## Distributions
 
 The 5.1.0 builds are unsigned. Compare a downloaded package with its SHA-256 entry before running it. A checksum distributed alongside a file can detect a mismatch, but cannot independently establish publisher identity.
+
+The [Code signing policy](CODE_SIGNING.md) explains how to check the current files and which controls are proposed for future releases. If a hash differs or a claimed signature is missing or invalid, stop before running the file and report the release URL and filename privately.
 
 ## Reporting a problem
 
