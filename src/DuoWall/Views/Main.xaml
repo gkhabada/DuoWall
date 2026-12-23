@@ -142,13 +142,16 @@
     </StackPanel>
    </Grid>
    <Grid Grid.Row="1" x:Name="Viewer">
-    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <Grid>
+    <Grid Grid.Column="1">
      <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <DockPanel>
       <DockPanel x:Name="ScreenBar" Visibility="Collapsed" DockPanel.Dock="Top" Margin="0,0,0,10">
-       <TextBlock x:Name="ScreenDimensions" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" Margin="8,0,4,0"/>
+       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+        <Button x:Name="EditorWall" Height="34" Padding="9,0" Margin="0,0,10,0"/>
+        <CheckBox x:Name="EditorTransition" VerticalAlignment="Center"/>
+       </StackPanel>
        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" MaxHeight="58">
         <StackPanel x:Name="ScreenTabs" Orientation="Horizontal"/>
        </ScrollViewer>
@@ -156,7 +159,12 @@
       <WrapPanel x:Name="EditActions" DockPanel.Dock="Bottom" Margin="0,8,0,0" Visibility="Collapsed">
        <Button x:Name="ZoomPart" Height="32" Padding="10,0" Margin="0,0,6,0"/>
        <Button x:Name="Arrange" Height="32" Padding="10,0" Margin="0,0,6,0"/>
-       <Button x:Name="UndoPlace" Height="32" Padding="10,0"/>
+       <Button x:Name="UndoPlace" Height="32" Padding="8,0" Margin="0,0,6,0"/>
+       <StackPanel Orientation="Horizontal" Margin="0,2,0,2">
+        <Button x:Name="PrevSkin" Width="32" Height="32" Padding="0" FontFamily="Segoe MDL2 Assets" Content="&#xE76B;"/>
+        <Button x:Name="SkinPicker" Height="32" Padding="9,0" Margin="4,0"/>
+        <Button x:Name="NextSkin" Width="32" Height="32" Padding="0" FontFamily="Segoe MDL2 Assets" Content="&#xE76C;"/>
+       </StackPanel>
       </WrapPanel>
       <Border Background="{DynamicResource Surface}" CornerRadius="16" ClipToBounds="True">
        <Canvas x:Name="Map" Margin="12" ClipToBounds="True"/>
@@ -166,7 +174,7 @@
       <UniformGrid x:Name="MonitorTools"/>
      </ScrollViewer>
     </Grid>
-    <Border x:Name="PlayerBar" Grid.Row="1" Margin="0,8,0,0" Padding="16" Background="{DynamicResource Surface}" CornerRadius="14">
+    <Border x:Name="PlayerBar" Grid.Column="1" Grid.Row="1" Margin="0,8,0,0" Padding="16" Background="{DynamicResource Surface}" CornerRadius="14">
      <Grid>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
        <Button x:Name="Next" Content="{DynamicResource LocChangeBoth}" ToolTip="{DynamicResource LocNextWallpapersForAllDisplays}"/>
@@ -203,22 +211,25 @@
       </Popup>
      </Grid>
     </Border>
-    <Grid x:Name="EditorTools" Grid.Row="1" Visibility="Collapsed" Margin="0,12,0,0">
+    <Grid x:Name="EditorTools" Grid.Column="1" Grid.Row="1" Visibility="Collapsed" Margin="0,12,0,0">
      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
      <UniformGrid x:Name="Placement" Columns="3" Rows="3" Width="90" Height="78"/>
      <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
+      <TextBlock x:Name="ScreenDimensions" Style="{StaticResource Detail}"/>
       <TextBlock x:Name="DragHint" FontWeight="SemiBold" TextWrapping="Wrap"/>
       <TextBlock x:Name="DesktopHint" Style="{StaticResource Detail}" Margin="0,4,0,0"/>
      </StackPanel>
-     <Button Grid.Column="2" x:Name="ReplayWidget" Background="{DynamicResource Tint}" Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+     <Button Grid.Column="2" x:Name="SameStyle" Height="36" Padding="8,0" VerticalAlignment="Center"/>
     </Grid>
-    <Border x:Name="Inspector" Grid.Column="1" Grid.RowSpan="2" Width="322" Margin="16,0,0,0" CornerRadius="14" Background="{DynamicResource Surface}" Visibility="Collapsed">
+    <Border x:Name="Inspector" Grid.RowSpan="2" Width="332" Margin="0,0,16,0" CornerRadius="14" Background="{DynamicResource Surface}" Visibility="Collapsed">
      <ScrollViewer x:Name="InspectorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <StackPanel x:Name="WidgetControls" Margin="16">
-       <Button x:Name="StylesButton" Height="66" Padding="6,0">
-        <Grid Width="226">
+      <StackPanel x:Name="WidgetControls" Margin="14,10">
+       <StackPanel x:Name="PartRows">
+        <StackPanel x:Name="PartControls" Margin="0,4,0,10">
+       <Button x:Name="StylesButton" Height="60" Background="{DynamicResource Tint}" Padding="4,0">
+        <Grid Width="258">
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-         <Viewbox x:Name="CurrentStyle" Width="70" Height="50"/>
+         <Viewbox x:Name="CurrentStyle" Width="56" Height="46"/>
          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="9,0,0,0">
           <TextBlock x:Name="StyleLabel" FontSize="12" FontWeight="Normal" Foreground="{DynamicResource Muted}"/>
           <TextBlock x:Name="StyleName" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
@@ -226,14 +237,13 @@
          <TextBlock Grid.Column="2" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Text="&#xE76C;"/>
         </Grid>
        </Button>
-       <StackPanel x:Name="PartRows" Margin="0,12,0,0"/>
+
        <TextBlock x:Name="EnableHelp" Style="{StaticResource Detail}" Margin="2,12,0,0"/>
-       <StackPanel x:Name="PartControls">
-        <TextBlock x:Name="FormatTitle" FontWeight="SemiBold" Margin="1,16,0,7"/>
+        <UniformGrid x:Name="ClockModes" Rows="1" Margin="0,8,0,0"/>
         <UniformGrid x:Name="TimeModes" Rows="1"/>
-        <UniformGrid x:Name="DateModes" Rows="1"/>
-        <UniformGrid x:Name="SunModes" Rows="1"/>
-        <UniformGrid x:Name="PrayerModes" Rows="1"/>
+        <UniformGrid x:Name="DateModes" Rows="1" Margin="0,8,0,0"/>
+        <UniformGrid x:Name="SunModes" Rows="1" Margin="0,8,0,0"/>
+        <UniformGrid x:Name="PrayerModes" Rows="1" Margin="0,8,0,0"/>
         <StackPanel x:Name="PlaceBar" Margin="1,8,1,1">
          <TextBlock x:Name="PlaceCaption" Style="{StaticResource Detail}" Margin="0,0,0,5"/>
          <Button x:Name="PlacePicker" HorizontalContentAlignment="Stretch"/>
@@ -243,18 +253,14 @@
         <CheckBox x:Name="Depth"/>
         <TextBlock x:Name="DepthHelp" Style="{StaticResource Detail}" Margin="0,2,0,4"/>
         <DockPanel Margin="1,10,0,2">
-         <TextBlock x:Name="ScaleValue" DockPanel.Dock="Right" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
-         <TextBlock x:Name="ScaleLabel" FontWeight="SemiBold"/>
+         <Button x:Name="ResetSize" Height="26" Padding="7,0" DockPanel.Dock="Right"><StackPanel Orientation="Horizontal"><TextBlock x:Name="ScaleValue" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/><TextBlock FontFamily="Segoe MDL2 Assets" Margin="6,3,0,0" Text="&#xE7A7;" FontSize="12"/></StackPanel></Button>
+         <TextBlock x:Name="ScaleLabel" VerticalAlignment="Center" FontWeight="SemiBold"/>
         </DockPanel>
-        <Slider x:Name="WidgetSize" Minimum="0" Maximum="7" IsMoveToPointEnabled="True" TickFrequency="1" IsSnapToTickEnabled="True" LargeChange="1" Style="{StaticResource SizeSlider}"/>
-       </StackPanel>
-       <StackPanel x:Name="SharedControls">
-        <Border Background="{DynamicResource Outline}" Height="1" Margin="0,14,0,14"/>
-        <TextBlock x:Name="SharedHeading" FontWeight="SemiBold" FontSize="16"/>
-        <TextBlock x:Name="ColorLabel" Margin="0,12,0,7"/>
+        <Slider x:Name="WidgetSize" Minimum="0" Maximum="25" SmallChange="1" IsMoveToPointEnabled="True" TickFrequency="1" IsSnapToTickEnabled="True" LargeChange="1" Style="{StaticResource SizeSlider}"/>
+        <DockPanel><TextBlock Text="150 %" DockPanel.Dock="Right" Style="{StaticResource Detail}"/><TextBlock Text="25 %" Style="{StaticResource Detail}"/></DockPanel>
+        <TextBlock x:Name="ColorLabel" FontWeight="SemiBold" Margin="0,7,0,6"/>
         <StackPanel x:Name="ColorChoices" Orientation="Horizontal"/>
-        <CheckBox x:Name="Reveal" Margin="0,15,0,4"/>
-        <TextBlock x:Name="RevealHint" Style="{StaticResource Detail}"/>
+       </StackPanel>
        </StackPanel>
       </StackPanel>
      </ScrollViewer>
@@ -272,12 +278,12 @@
        <Button x:Name="BeforeStyle" Margin="0,0,6,0"/>
        <Button x:Name="AfterStyle"/>
       </StackPanel>
-      <StackPanel><CheckBox x:Name="KeepPosition" Margin="4,0,0,4"/>
+      <StackPanel>
       <TextBlock x:Name="StyleHint" Margin="4,0,10,0" Style="{StaticResource Detail}" VerticalAlignment="Center"/>
       </StackPanel>
      </DockPanel>
     </Grid>
-    <Border x:Name="Welcome" Grid.RowSpan="2" Background="{DynamicResource Surface}" CornerRadius="16" Visibility="Collapsed">
+    <Border x:Name="Welcome" Grid.Column="1" Grid.RowSpan="2" Background="{DynamicResource Surface}" CornerRadius="16" Visibility="Collapsed">
      <StackPanel MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center">
       <Path Data="{StaticResource FolderIcon}" Stretch="Uniform" Width="54" Height="45" StrokeThickness="2.4" Stroke="{DynamicResource Accent}" StrokeLineJoin="Round"/>
       <TextBlock Text="{DynamicResource LocWallpapersForYourDisplays}" FontSize="28" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,18,0,10"/>

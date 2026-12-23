@@ -234,6 +234,7 @@ namespace Duo {
    return count+"\u00A0"+L.T("фото",count==1?"photo":"photos");
   }
   void UpdateTiles(){
+   UpdateEditorWall();
    bool changing=layoutMismatch;
    foreach(var t in tiles){
     var m=t.Monitor;var slot=lib==null||changing?null:lib.Find(m);

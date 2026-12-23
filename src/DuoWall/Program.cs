@@ -217,18 +217,23 @@ namespace Duo {
    CancelShortcut();
    if(motion!=null){motion.Dispose();motion=null;}
   }
+  Transition lastEffect=Transition.Random;
   void SetupTransitions(){
+   var toggle=Box("EditorTransition");
+   toggle.IsChecked=opt.Motion!=Transition.Off;
+   toggle.Click+=(s,e)=>Radio("Effect"+(int)(toggle.IsChecked==true?lastEffect:Transition.Off)).IsChecked=true;
    Radio("Effect"+(int)opt.Motion).IsChecked=true;
    foreach(Transition choice in Enum.GetValues(typeof(Transition))){
     Radio("Effect"+(int)choice).Checked+=(s,e)=>{
-     if(opt.Motion==choice)return;
+     if(opt.Motion==choice){toggle.IsChecked=choice!=Transition.Off;return;}
      var old=opt.Motion;
      opt.Motion=choice;StopMotion();StopDemo();RefreshDemo();
-     try{opt.Save(config);}
+     try{opt.Save(config);if(choice==Transition.Off)lastEffect=old;}
      catch(Exception error){
       opt.Motion=old;Radio("Effect"+(int)old).IsChecked=true;
       Status(L.T("Не удалось сохранить переход. ","Could not save the transition. ")+error.Message,true);
      }
+     toggle.IsChecked=opt.Motion!=Transition.Off;
     };
    }
   }
@@ -292,11 +297,11 @@ namespace Duo {
      }
      if(apply&&running){
       string reason=PauseReason();
-      if(reason!=null){Defer(true,reason);fx=null;}
+      if(reason!=null){Defer(true,reason);if(fx!=null)fx.Dispose();fx=null;}
       else{
        if(lib.Complete&&!testing){
         if(desktop.Apply(p,opt.Fit,layout))
-         Applied(p,targets,lights,animate,false);
+         Applied(p,targets,lights);
         else{StopMotion();fx=null;ReleaseWidgets();DisplayChanged();}
        }
        Schedule();
@@ -308,8 +313,6 @@ namespace Duo {
        var t=targets[i];
        t.Image.Source=images[i];
        t.Light=lights[i];PositionWidgets(t);
-       if(animate&&t.Options.Animate&&t.Options.Any&&(displayed==null||displayed.At(t.Monitor)!=p.At(t.Monitor))&&WallpaperMotion.Allowed())
-        RevealPreview(t,fx!=null&&!revealing);
       }
       displayed=p;
      }

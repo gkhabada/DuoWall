@@ -1,6 +1,6 @@
 # Privacy policy
 
-**DuoWall 6.3.0 · Windows MSI and portable ZIP**
+**DuoWall 6.4.0 · Windows MSI and portable ZIP**
 
 DuoWall runs offline. It does not send your photos, filenames, settings or usage data to the developer, GitHub, SignPath or an analytics service. It has no sign-in, telemetry, automatic crash uploader, remote wallpaper feed or update check.
 
@@ -21,7 +21,7 @@ DuoWall runs offline. It does not send your photos, filenames, settings or usage
 
 Both editions use `%LOCALAPPDATA%\DuoWall`. When this folder is absent, DuoWall may reuse a compatible `%LOCALAPPDATA%\DvaVida` profile. The portable edition can share state with an installed copy.
 
-- `widgets-v63.txt` stores hashed display identifiers, separate Sun and Prayers location IDs, up to five recent location IDs per display and the other widget settings. Until the first change, DuoWall can read `widgets-v61.txt` or `widgets-v6.txt`. The earlier files are kept. Search text stays in memory while the picker is open. It does not query location services. The prayer tables ship with the application. Horizon detection uses a reduced image in memory. The settings export excludes these device-specific preferences.
+- `widgets-v64.txt` stores hashed display identifiers, individual widget styles, colors and positions, separate Sun and Prayers location IDs, up to five recent location IDs per display and the other widget settings. Until the first change, DuoWall can read `widgets-v63.txt`, `widgets-v61.txt` or `widgets-v6.txt`. The earlier files are kept. Search text stays in memory while the picker is open. It does not query location services. The prayer tables ship with the application. Horizon detection uses a reduced image in memory. The settings export excludes these device-specific preferences.
 - `preferences-v4.txt`, `language.txt` and `monitors-v5.txt` store preferences, language, folder paths and display assignments.
 - `queue-v4-*.txt`, `queue-v5-*.txt` and `colors-v2.txt` can contain queue history, identifiers and cached image analysis.
 - `desktop-v4.txt` can contain paths, display identifiers and Windows background settings needed for restoration. It can remain if restoration is incomplete.

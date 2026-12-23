@@ -25,7 +25,7 @@ namespace Duo {
   }
   void SetupLanguage(){
    Localize();
-   Txt("AboutVersion").Text="DuoWall 6.3.0   ·   © 2026 DuoWall contributors";
+   Txt("AboutVersion").Text="DuoWall 6.4.0   ·   © 2026 DuoWall contributors";
    Radio("Lang"+language).IsChecked=true;
    for(int i=0;i<3;i++){
     int choice=i;
@@ -44,7 +44,7 @@ namespace Duo {
    var images=tiles.Select(t=>t.Image.Source).ToArray();
    BuildTiles();UpdateMatte();
    for(int i=0;i<tiles.Count;i++){
-    tiles[i].Image.Source=images[i];PositionWidgets(tiles[i]);PlaceWidgets(tiles[i].Monitor,false,false);
+    tiles[i].Image.Source=images[i];PositionWidgets(tiles[i]);PlaceWidgets(tiles[i].Monitor);
    }
    ShowSettings(true);UpdateInterval();Update();
   }

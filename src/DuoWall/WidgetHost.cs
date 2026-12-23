@@ -11,6 +11,7 @@ namespace Duo {
    internal HwndSource Window;
    internal WidgetFace Face;
    internal bool Seconds;
+   internal int Part,X,Y,W,H;
    internal void Close(){
     try{if(!Window.IsDisposed)Window.Dispose();}catch(Exception){}
    }
@@ -85,11 +86,13 @@ namespace Duo {
   internal static bool FitsWidget(int width,int height){
    return width>0&&height>0&&(long)width*height<=4500000;
   }
-  void PlaceWidgets(MonitorInfo m,bool reveal,bool delay){
-   ClearPanel(m.Id);
-   if(testing||quit||appliedPhotos==null||appliedPhotos.At(m)==null)return;
+  void PlaceWidgets(MonitorInfo m){
+   if(testing||quit||appliedPhotos==null||appliedPhotos.At(m)==null){ClearPanel(m.Id);return;}
    var o=widgets.Get(m);
-   if(!o.Any)return;
+   if(!o.Any){ClearPanel(m.Id);return;}
+   List<SurfaceWidget> previous;
+   if(!panels.TryGetValue(m.Id,out previous))previous=new List<SurfaceWidget>();
+   widgetIssues.Remove(m.Id);
    var issue=WidgetIssue.None;
    var list=new List<SurfaceWidget>();
    panels[m.Id]=list;
@@ -104,18 +107,22 @@ namespace Duo {
     int w=(int)Math.Round(r.Width),h=(int)Math.Round(r.Height);
     if(!FitsWidget(w,h)){if(issue==WidgetIssue.None)issue=WidgetIssue.Size;continue;}
     try{
-     var face=new WidgetFace{IsHitTestVisible=false,Focusable=false};
+     int x=m.X+Math.Min(m.W-w,(int)Math.Round(r.X)),y=m.Y+Math.Min(m.H-h,(int)Math.Round(r.Y));
+     var slot=previous.FirstOrDefault(v=>v.Part==part&&!v.Window.IsDisposed&&v.X==x&&v.Y==y&&v.W==w&&v.H==h&&plane.Owns(v.Window.Handle));
+     var face=slot==null?new WidgetFace{IsHitTestVisible=false,Focusable=false}:slot.Face;
      face.Configure(o,part,light,r,m.W,m.H,shellFit,shellMatte);
      if(face.Hidden)continue;
-     if(reveal&&o.Animate&&WallpaperMotion.Allowed())face.Reveal(delay);
-     int x=Math.Min(m.W-w,(int)Math.Round(r.X)),y=Math.Min(m.H-h,(int)Math.Round(r.Y));
-     var view=plane.Place(m.X+x,m.Y+y,w,h,face);
-     list.Add(new SurfaceWidget{Window=view,Face=face,Seconds=part==0&&o.Seconds});
+     if(slot==null){
+      var view=plane.Place(x,y,w,h,face);
+      slot=new SurfaceWidget{Window=view,Face=face,Part=part,X=x,Y=y,W=w,H=h};
+     }else previous.Remove(slot);
+     slot.Seconds=part==0&&o.Seconds;list.Add(slot);
     }catch(Exception){issue=WidgetIssue.Drawing;}
    }
+   foreach(var stale in previous)stale.Close();
    if(issue!=WidgetIssue.None)widgetIssues[m.Id]=new Problem{Issue=issue,RetryAfter=DateTime.UtcNow.AddMinutes(1)};
   }
-  void Applied(Selection selection,Tile[] targets,WidgetLight[] lights,bool reveal,bool delay){
+  void Applied(Selection selection,Tile[] targets,WidgetLight[] lights){
    var previous=appliedPhotos;
    bool fitChanged=shellFit!=opt.Fit||shellMatte!=matte;
    appliedPhotos=selection;shellFit=opt.Fit;shellMatte=matte;
@@ -124,7 +131,7 @@ namespace Duo {
     bool changed=previous==null||previous.At(m)!=selection.At(m);
     if(lights[i]!=null||changed)shellLights[m.Id]=lights[i];
     if(fitChanged||changed||!panels.ContainsKey(m.Id)||targets[i].Options.Depth&&lights[i]!=null)
-     PlaceWidgets(m,reveal&&changed,delay);
+     PlaceWidgets(m);
    }
   }
   // One aligned wake-up for all displays. No render loop while idle.
@@ -150,7 +157,7 @@ namespace Duo {
      Problem problem;
      bool retry=widgetIssues.TryGetValue(m.Id,out problem)&&problem.Issue!=WidgetIssue.Size&&DateTime.UtcNow>=problem.RetryAfter;
      if(!panels.TryGetValue(m.Id,out list)||retry||list.Any(v=>v.Window.IsDisposed)){
-      PlaceWidgets(m,false,false);refresh=true;
+      PlaceWidgets(m);refresh=true;
       if(!panels.TryGetValue(m.Id,out list))continue;
      }
      foreach(var v in list){seconds|=v.Seconds;v.Face.Tick(now);}

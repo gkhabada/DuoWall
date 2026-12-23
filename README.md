@@ -23,14 +23,14 @@ The demo uses illustrations and simulated display layouts. Wallpaper collections
 
 ## Get started
 
-Choose a file under **Assets** in [DuoWall 6.3.0](https://github.com/gkhabada/DuoWall/releases/tag/v6.3.0) or [build from source](#build-from-source).
+Choose a file under **Assets** in [DuoWall 6.4.0](https://github.com/gkhabada/DuoWall/releases/tag/v6.4.0) or [build from source](#build-from-source).
 
 | Package | What to do |
 | --- | --- |
-| `DuoWall-6.3.0-win-x64.msi` | Install for your account and open DuoWall from Start. |
-| `DuoWall-6.3.0-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
+| `DuoWall-6.4.0-win-x64.msi` | Install for your account and open DuoWall from Start. |
+| `DuoWall-6.4.0-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
 
-**DuoWall 6.3.0 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.3.0-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
+**DuoWall 6.4.0 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.4.0-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
 
 [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
@@ -48,9 +48,15 @@ Choose a file under **Assets** in [DuoWall 6.3.0](https://github.com/gkhabada/Du
 | Stay focused | Pause for full-screen video, games or battery use. Choose a transition or switch effects off. Smooth transitions depend on Windows desktop support. |
 | Change your setup | Rotate, add or disconnect a display. Automatic folders follow orientation. An override stays with its monitor. |
 
-### New in 6.3.0
+### New in 6.4.0
 
-DuoWall holds the new frame while Windows switches wallpapers so the previous photo no longer flashes back during a transition.
+Each widget now has its own style, size and color. Choose from 15 styles, or use **Style all** for a matching set on one display. **Current** shows only enabled widgets. **Preview** lets you try a style before turning a widget on.
+
+![Independent widget styles on a sample display](docs/screenshots/mixed-editor.png)
+
+Only the background changes during a transition. Where a full-screen effect could cover icons or widgets, Windows handles the desktop transition and the selected DuoWall effect runs in the app preview.
+
+### Locations and schedules
 
 In **Widgets**, select a display, choose **Sun** or **Prayers** and click the city. Search in English or Russian by name or region. Each display remembers two independent locations and five recent choices.
 
@@ -60,7 +66,7 @@ Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Mo
 
 - **Go to section** jumps to any of six settings groups. Click **×** beside it or press **Esc** to return to the main window. While paused, new photos stay in preview until you resume.
 - Widget names open the controls. Use the switches to enable widgets. **Zoom in** enlarges the selected detail in the editor only.
-- **Arrange** previews a layout for the selected display. It may reduce sizes to avoid collisions. **Apply** saves it, **Undo** reverts the last geometry change in the current session. Manual overlaps remain possible and are highlighted.
+- **Arrange** previews a layout for the selected display. It may reduce sizes to avoid collisions. **Apply** saves it, **Undo** reverts the last widget edit in the current session. Manual overlaps remain possible and are highlighted.
 
 - **Prayers** shows the next prayer, a row or a list. Check the source and date coverage. A plus sign marks a prayer after midnight.
 - **Sun** can follow the clock or use an independent progress line or arc. Estimates ignore terrain. Times follow the selected city. The regular clock uses your PC's local time.
@@ -72,14 +78,17 @@ Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Mo
 ### Set up widgets
 
 1. Open **Widgets**, select a display and enable the clock, calendar, sun or prayer times. The editor enlarges the selected display.
-2. Drag a widget or choose one of nine positions. To fine-tune its position, tab to the selected widget button and use the arrow keys. Each widget has its own size. Color and animation apply to all widgets on that display.
-3. Open **Widget style** and try one of 15 presets. Switch between **Current** and **Preview** before applying a style. Press Esc to go back without saving. Select **Keep positions and sizes** to retain your placement. A different style can change the calendar format. Choosing the current style keeps your adjustments.
+2. Drag a widget or choose one of nine positions. Tab to the selected widget button and use the arrow keys to fine-tune its position. Set each widget’s color and size independently. Sizes range from 25% to 150% in 5% steps. Click the percentage to reset to 100%.
+3. Open **Widget style**. Compare **Current** and **Preview**, then select **Use style**. Press Esc to go back without saving. The arrows beside **Styles** apply adjacent styles immediately. If a new clock shape would overlap another widget, DuoWall looks for space without resizing. Check the preview for any remaining overlap.
+4. **Style all** copies the selected style to the other three widgets on this display, including disabled ones. Colors and visibility stay independent. **Undo** reverts the last edit.
+
+The first edit writes a separate `widgets-v64.txt` profile. Earlier files stay intact. All four widgets inherit the previous display style and color. The previous 175% size becomes 150%.
 
 In Settings, select **Preview wallpaper transition** to try an effect in a thumbnail without changing the wallpaper or queue.
 
 Start the slideshow to put widgets behind desktop icons. They stay on the desktop during a manual pause. Restoring the Windows background or exiting removes them. If Explorer lacks separate wallpaper and icon layers, only the preview is available. Widgets start disabled and never appear over app windows.
 
-The appearance effect is optional for each display. Wallpaper shortcuts use the selected transition, including from the tray. During a transition, only the last additional shortcut is kept. Windows animation settings and slideshow pause conditions still apply.
+**Transition** controls DuoWall effects across displays. The native fade depends on Windows settings. Widgets no longer fade out and back in on wallpaper changes. Automatic contrast and horizon alignment still respond to each image.
 
 - Turn on **Match colors and brightness** to consider the other displays together. DuoWall compares dominant colors, brightness, saturation and warmth. For near-grey photos, brightness matters most. The option starts off on new profiles. Existing preferences are preserved.
 - In shuffle mode, individual changes and group changes draw from the same queue for each display. A photo in use on another display may have to wait. If no unused choice is free, DuoWall can reuse a photo and prioritize the postponed ones when they become available.
@@ -105,7 +114,7 @@ Use 64-bit Windows PowerShell from the repository root with .NET Framework 4.8 i
 .\scripts\release.ps1
 ```
 
-Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.3.0`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
+Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.4.0`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
 
 [Contributing and release checks](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) © 2026 DuoWall contributors
 

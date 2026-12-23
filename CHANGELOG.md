@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.4.0
+
+- Choose from the same 15 styles for each widget. Set color and size independently on each display, or apply one style to all four widgets. Sizes range from 25% to 150% in 5% steps.
+- Keep earlier settings files intact. Existing sizes above 150% migrate to 150%.
+- Show only enabled widgets in **Current**. Match the editor's docked sunrise and sunset placement to the monitor.
+- When a clock style introduces an overlap, look for a free position without resizing. Preview the changes, flag unresolved overlaps and undo the entire edit in one step.
+- Keep desktop icons visible during wallpaper changes by using Windows transitions when a separate background layer is unavailable. Reuse stationary widget surfaces.
+
 ## 6.3.0
 
 - Search locations by name or region in English or Russian. Sun and Prayers remember separate choices and up to five recent places per display. Existing widget layouts carry over.

@@ -31,8 +31,8 @@ $props=@(Read-Table Property)
 Assert-Check ($props -ccontains 'ProductName|DuoWall') 'product name'
 $version=($props -cmatch '^ProductVersion\|')[0].Split('|')[1]
 Assert-Check ($version -cmatch '^[0-9]+\.[0-9]+\.[0-9]+$') 'product version'
-Assert-Check ($version -ceq '6.3.0') 'expected 6.3.0'
-Assert-Check ($props -ccontains 'ProductCode|{491AB1F1-4F62-49BD-964C-6BC40CC80380}') '6.3 product identity'
+Assert-Check ($version -ceq '6.4.0') 'expected 6.4.0'
+Assert-Check ($props -ccontains 'ProductCode|{E5488DC7-0774-420D-A5D2-8FA0893955E1}') '6.4 product identity'
 $family='{7247AE6B-4184-4240-B244-8259D2C6FC46}'
 Assert-Check ($props -ccontains "UpgradeCode|$family") 'upgrade family'
 $rules=@(Read-Table Upgrade)
@@ -73,10 +73,12 @@ Assert-Check ($actions.Count -eq 2 -and $actions -contains 'CleanStartup|1602|St
 foreach($name in 'InstallUISequence','InstallExecuteSequence','AdminUISequence','AdminExecuteSequence'){
  $rows=@(Read-Table $name)
  if($name.StartsWith('Install')){
+  Assert-Check ($rows -contains 'FindRelatedProducts||25') "$name upgrade discovery"
   Assert-Check ($rows -contains 'AppSearch||50' -and $rows -contains 'LaunchConditions||100') "$name prerequisites"
  }
  $clean=@($rows -match '^CleanStartup')
  if($name -eq 'InstallExecuteSequence'){
+  Assert-Check ($rows -contains 'InstallInitialize||1500' -and $rows -contains 'RemoveExistingProducts||1510' -and $rows -contains 'ProcessComponents||1600') 'transactional major upgrade'
   Assert-Check ($clean.Count -eq 2 -and $rows -contains 'InstallFinalize||6600') 'uninstall sequence'
   $normal=($clean -match '^CleanStartup\|')[0].Split('|')
   $direct=($clean -match '^CleanStartupNoRollback\|')[0].Split('|')
@@ -96,6 +98,17 @@ function Test-Condition([string]$expr,[int]$expected,[string]$label){
  $actual=Invoke-Field $session EvaluateCondition @($expr)
  Assert-Check ($actual -eq $expected) "$label ($actual vs $expected)"
 }
+$guard=@((Read-Table LaunchCondition) -match 'NEWERVERSION')
+Assert-Check ($guard.Count -eq 1) 'downgrade guard'
+$guardCondition=$guard[0].Split('|')[0]
+Set-Field Installed ''
+Set-Field PREVIOUSVERSION '{491AB1F1-4F62-49BD-964C-6BC40CC80380}'
+Set-Field NEWERVERSION ''
+Test-Condition $guardCondition 1 'allow previous 6.3.0'
+Set-Field PREVIOUSVERSION ''
+Set-Field NEWERVERSION '1'
+Test-Condition $guardCondition 0 'block downgrade'
+Set-Field NEWERVERSION ''
 Assert-Check ((Invoke-Field $session DoAction @('AppSearch')) -eq 1) 'AppSearch'
 $detected=Invoke-Field $session Property @('NETFRAMEWORKRELEASE') GetProperty
 $release=(Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -Name Release).Release

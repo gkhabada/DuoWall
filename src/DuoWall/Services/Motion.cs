@@ -36,6 +36,7 @@ namespace Duo {
   [DllImport("user32.dll")]static extern IntPtr GetShellWindow();
   [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
   [DllImport("user32.dll")]static extern uint GetWindowLong(IntPtr hwnd,int index);
+  [DllImport("user32.dll")]static extern IntPtr GetWindow(IntPtr hwnd,uint command);
   [DllImport("user32.dll")]static extern IntPtr GetParent(IntPtr hwnd);
   [DllImport("user32.dll")]static extern bool GetWindowRect(IntPtr hwnd,out RectNative r);
   [DllImport("user32.dll")]static extern bool SetWindowPos(IntPtr hwnd,IntPtr after,int x,int y,int width,int height,int flags);
@@ -65,13 +66,25 @@ namespace Duo {
     FindWindowEx(shell,icons,"WorkerW",null)!=IntPtr.Zero&&
     (list==IntPtr.Zero||FindWindowEx(icons,IntPtr.Zero,"SysListView32",null)==list);
   }
-  internal HwndSource Place(int left,int top,int width,int height,Visual visual){
+  // A layered child inside DefView is composited over the icons even when
+  // its HWND is ordered behind SysListView32. Only a separate shell plane
+  // can safely host a full-screen effect. Otherwise let Explorer animate.
+  internal bool SeparateBackground(){return FindDesktop()&&list==IntPtr.Zero&&FindWindowEx(icons,IntPtr.Zero,"SysListView32",null)==IntPtr.Zero;}
+  internal bool Owns(IntPtr handle){return Valid()&&GetParent(handle)==(list!=IntPtr.Zero?icons:shell);}
+  internal HwndSource Place(int left,int top,int width,int height,Visual visual,bool background=false){
    if(!Valid()||left<bounds.Left||top<bounds.Top||width<=0||height<=0||
       left+width>bounds.Right||top+height>bounds.Bottom)throw new InvalidOperationException();
    int x=left-bounds.Left,y=top-bounds.Top;
    bool nested=list!=IntPtr.Zero;
    var parent=nested?icons:shell;
    var after=nested?list:icons;
+   if(background){
+    if(nested)throw new InvalidOperationException();
+    var worker=FindWindowEx(shell,icons,"WorkerW",null);
+    if(worker==IntPtr.Zero)throw new InvalidOperationException();
+    after=GetWindow(worker,3); // previous sibling, below existing widgets
+    if(after==IntPtr.Zero||GetParent(after)!=shell)throw new InvalidOperationException();
+   }
    var view=new HwndSource(new HwndSourceParameters("DuoWall",width,height){
     ParentWindow=parent,PositionX=x,PositionY=y,
     WindowStyle=nested?0x48000000:0x4C000000, // a full-size list clips the whole sibling
@@ -120,7 +133,7 @@ namespace Duo {
 
   internal void Plan(Desktop desktop,Selection target){
    try{
-    if(!FindDesktop())return;
+    if(!SeparateBackground())return;
     Prepare(desktop.Read(),target,desktop.Background,bounds);
    }catch(Exception){frames.Clear();}
   }
@@ -158,7 +171,9 @@ namespace Duo {
    return pair;
   }
   internal void ShowDesktop(){
-   AttachFrames((m,layer)=>windows.Add(Place(m.X,m.Y,m.W,m.H,layer)));
+   if(frames.Count==0)return;
+   if(!Valid()||!SeparateBackground()){frames.Clear();return;}
+   AttachFrames((m,layer)=>windows.Add(Place(m.X,m.Y,m.W,m.H,layer,true)));
   }
   internal void AttachFrames(Action<MonitorInfo,Grid> place){
    try{
