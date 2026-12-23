@@ -927,6 +927,31 @@ namespace Duo {
    Choose(t,0);Modify(o=>o.RestoreEdit(prev));
    Console.WriteLine("Independent styles, 25-150%, reset and undo OK");
   }
+  void CheckStyleGallery(){
+   var gallery=Get<Grid>("Gallery");
+   var list=Get<ScrollViewer>("StyleList");
+   var cards=Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards");
+   Assert(gallery.IsVisible&&list.IsVisible&&cards.IsVisible&&cards.Children.Count==WidgetOptions.StyleCount,"style gallery contents");
+   // Windows can cap the window size on a small desktop. Check the actual
+   // layout first, then exercise all three sizes without resizing the desktop.
+   Action<int> check=expected=>{
+    Assert(list.ActualWidth>0&&cards.Columns==expected&&
+     cards.Children[expected-1].TranslatePoint(new Point(),cards).Y<cards.Children[expected].TranslatePoint(new Point(),cards).Y,
+     "style gallery width "+list.ActualWidth+": expected "+expected+" columns, got "+cards.Columns);
+   };
+   check(list.ActualWidth>=940?5:list.ActualWidth>=748?4:3);
+   double saved=gallery.Width;
+   Action<int,int> resize=(width,columns)=>{
+    gallery.Width=width;
+    window.UpdateLayout();
+    check(columns);
+   };
+   try{
+    resize(820,3);
+    resize(1028,4);
+    resize(1120,5);
+   }finally{gallery.Width=saved;window.UpdateLayout();}
+  }
   void CheckEditorHeader(){
    var saved=selected.Options.Encode();var width=window.Width;var height=window.Height;
    var motionBefore=opt.Motion;
@@ -955,7 +980,7 @@ namespace Duo {
    Assert(selected.Options.Encode()==saved,"editor controls changed profile");
    Radio("Theme1").IsChecked=true;Capture("editor-light");
    click("StylesButton");Capture("editor-styles");
-   Assert(Get<Grid>("Gallery").IsVisible&&Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards").Columns==5,"style gallery");
+   CheckStyleGallery();
    click("GalleryClose");Assert(!showStyles&&Get<Grid>("Viewer").IsEnabled,"return from gallery");
    Radio("Theme2").IsChecked=true;
    Choose(tiles[0],3);Modify(o=>{o.Styles[3]=9;o.PrayerMode=2;o.Position[3]=new Point(.29,.69);});Capture("editor-dark");
