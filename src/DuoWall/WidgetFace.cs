@@ -80,23 +80,41 @@ namespace Duo {
   // Distances are in cell heights so the same motion works for all typefaces.
   sealed class DigitChange {
    internal readonly string Previous;
+   internal readonly ClockGroup Group;
    internal readonly AnimationClock In,Out;
    internal readonly TranslateTransform Rise,Fall;
    internal DigitChange(string previous,int effect){
     Previous=previous;
     bool roll=effect==2;
-    double travel=roll?1.02:effect==1?.15:0;
-    var duration=TimeSpan.FromMilliseconds(roll?380:effect==1?320:260);
-    var animation=new DoubleAnimation(roll?1:0,1,duration){
-     EasingFunction=new CubicEase{EasingMode=roll?EasingMode.EaseInOut:EasingMode.EaseOut}};
-    In=animation.CreateClock();
-    animation.From=1;animation.To=roll?1:0;Out=animation.CreateClock();
-    if(travel==0)return;
-    Rise=new TranslateTransform();Fall=new TranslateTransform(0,travel);
-    animation.From=0;animation.To=-travel;
-    Rise.ApplyAnimationClock(TranslateTransform.YProperty,animation.CreateClock());
-    animation.From=travel;animation.To=0;
-    Fall.ApplyAnimationClock(TranslateTransform.YProperty,animation.CreateClock());
+    double travel=roll?1.01:effect==1?.12:0;
+    var duration=TimeSpan.FromMilliseconds(roll?460:effect==1?400:340);
+    // Keep motion and opacity on one time base. The frame request applies
+    // only to this short transition, never to the dispatcher or other widgets.
+    var timeline=new ParallelTimeline();
+    Timeline.SetDesiredFrameRate(timeline,60);
+    if(!roll){
+     timeline.Children.Add(Curve(0,1,duration));
+     timeline.Children.Add(Curve(1,0,duration));
+    }
+    if(travel>0){
+     timeline.Children.Add(Curve(0,-travel,duration));
+     timeline.Children.Add(Curve(travel,0,duration));
+    }
+    Group=timeline.CreateClock();
+    var tracks=Group.Children;
+    int i=0;
+    if(!roll){
+     In=(AnimationClock)tracks[i++];
+     Out=(AnimationClock)tracks[i++];
+    }
+    if(travel>0){
+     Rise=new TranslateTransform();Fall=new TranslateTransform(0,travel);
+     Rise.ApplyAnimationClock(TranslateTransform.YProperty,(AnimationClock)tracks[i++]);
+     Fall.ApplyAnimationClock(TranslateTransform.YProperty,(AnimationClock)tracks[i]);
+    }
+   }
+   static DoubleAnimation Curve(double from,double to,TimeSpan duration){
+    return new DoubleAnimation(from,to,duration){AccelerationRatio=.35,DecelerationRatio=.45};
    }
   }
   DigitChange digits;
@@ -106,11 +124,12 @@ namespace Duo {
   }
   internal void EndDigits(){
    if(digits==null)return;
-   digits.In.Completed-=DigitsDone;
+   digits.Group.Completed-=DigitsDone;
+   digits.Group.Controller.Remove();
    digits=null;InvalidateVisual();
   }
   void DigitsDone(object sender,EventArgs e){
-   if(digits!=null&&sender==digits.In)EndDigits();
+   if(digits!=null&&sender==digits.Group)EndDigits();
   }
   internal void StartDigits(DateTime previous,bool allowed){
    EndDigits();
@@ -119,7 +138,7 @@ namespace Duo {
    long unit=opt.Seconds?TimeSpan.TicksPerSecond:TimeSpan.TicksPerMinute;
    if(now.Ticks/unit-previous.Ticks/unit!=1)return;
    digits=new DigitChange(ClockText(previous),opt.DigitEffect);
-   digits.In.Completed+=DigitsDone;
+   digits.Group.Completed+=DigitsDone;
    InvalidateVisual();
   }
   internal void PreviewDigits(){
@@ -132,7 +151,8 @@ namespace Duo {
    for(int i=0;i<2;i++){
     bool entering=i==1;
     var shift=entering?digits.Fall:digits.Rise;
-    dc.PushOpacity(entering&&opt.DigitEffect!=2?0:1,entering?digits.In:digits.Out);
+    var opacity=entering?digits.In:digits.Out;
+    if(opacity!=null)dc.PushOpacity(entering?0:1,opacity);
     if(shift!=null){
      dc.PushTransform(new ScaleTransform(1,cell.Height));
      dc.PushTransform(shift);
@@ -140,7 +160,7 @@ namespace Duo {
     }
     draw(entering?value:digits.Previous[index]);
     if(shift!=null){dc.Pop();dc.Pop();dc.Pop();}
-    dc.Pop();
+    if(opacity!=null)dc.Pop();
    }
    dc.Pop();
   }

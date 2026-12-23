@@ -9,7 +9,8 @@
 - Show only enabled widgets in **Current**. Match the editor's docked sunrise and sunset placement to the monitor.
 - Preview 14 redesigned themes in portrait or landscape before applying a layout. Keep Solar Path unchanged.
 - Keep saved positions and scales when switching widget styles. Highlight overlaps and let the user choose when to rearrange widgets.
-- Animate changing digital clock digits with Lift, Roll or Fade, or turn the effect off per display. Respect reduced motion.
+- Animate changing digital clock digits with Lift, Roll or Fade, or turn the effect off per display. Ease transitions in and out and respect reduced motion.
+- Preserve the clock position when toggling it, including when it overlaps another widget.
 - Match card corners, inset spacing and prayer highlights within themes. Improve light glass contrast and keep the Golden Hour glow inside the widget.
 - Give Glint and Ice month views rounded corners and mark today with a ring in Rings.
 - Keep desktop icons visible during wallpaper changes by using Windows transitions when a separate background layer is unavailable. Reuse stationary widget surfaces.

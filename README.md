@@ -56,7 +56,7 @@ Each widget now has its own style, size and color. Choose from 15 styles, or use
 
 ![Independent widget styles on a sample display](docs/screenshots/mixed-editor.png)
 
-In **Widgets → Clock → Digital**, choose **Lift**, **Roll**, **Fade** or **Off**. Only changing digits animate. Each display remembers its own choice. The effects respect Windows animation settings and are disabled in high contrast and remote sessions.
+In **Widgets → Clock → Digital**, choose **Lift**, **Roll**, **Fade** or **Off**. Only changing digits animate, easing in and out over 340–460 ms. Turning the clock off and on keeps its saved position even if another widget shares that space. Each display remembers its own choice. The effects respect Windows animation settings and are disabled in high contrast and remote sessions.
 
 With transitions enabled, widgets in **Auto** mode blend between light and dark colours as the background changes. Manual colours stay fixed. If a full-screen effect could cover icons or widgets, Windows handles the wallpaper transition. In that case colour timing is approximate and the selected DuoWall effect runs in the app preview.
 

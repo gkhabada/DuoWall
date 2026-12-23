@@ -371,7 +371,9 @@ namespace Duo {
      if(on&&!o.Prayers&&o.Position[3]==new Point(.78,.74)&&selected.Monitor.Tall)o.Position[3]=new Point(.5,.84);
      o.Prayers=on;
     }
-    if(on)FreeSlot(o,index);
+    // A clock can be deliberately placed behind or over another widget.
+    // Preserve its saved centre and let CheckOverlap offer an explicit arrangement.
+    if(on&&index!=0)FreeSlot(o,index);
    });
   }
   void BuildInspector(){

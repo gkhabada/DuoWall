@@ -830,6 +830,21 @@ namespace Duo {
    Assert(Get<StackPanel>("DigitPanel").Visibility==Visibility.Collapsed,"digit modes on analog clock");
    Assert(t.Options.Analog&&t.Options.Position.SequenceEqual(old.Position),"clock mode moved a widget");
    UndoPlacement();
+   // A disabled clock can have a saved position inside another widget.
+   // Enabling it, editing the effect and disabling it again must not save a new position.
+   Modify(o=>{o.Clock=false;o.Calendar=true;o.Position[0]=o.Position[1];o.Depth=false;});
+   var off=t.Options.Copy();
+   TogglePart(0,true);
+   Assert(t.Options.Position.SequenceEqual(off.Position)&&t.Options.Conflicts(m.W,m.H,t.Light,opt.Fit)!=0,
+    "clock toggle silently changed saved position");
+   UndoPlacement();Assert(t.Options.Encode()==off.Encode(),"undo clock toggle");
+   TogglePart(0,true);
+   press((Button)modes.Children[2]);
+   TogglePart(0,false);
+   var reread=new WidgetStore(profile).Get(m);
+   Assert(!reread.Clock&&reread.DigitEffect==2&&reread.Position.SequenceEqual(off.Position)
+    &&reread.Scale.SequenceEqual(off.Scale),"clock round-trip changed saved position");
+   Modify(o=>o.RestoreEdit(old));
    Modify(o=>o.Styles[1]=6);Choose(t,1);press(Btn("SameStyle"));
    Assert(t.Options.Styles.All(id=>id==6)&&t.Options.Position.SequenceEqual(old.Position),"style all moved a widget");
    Modify(o=>{o.Preset(1,false);o.Calendar=true;o.Position[1]=o.Position[0];});
