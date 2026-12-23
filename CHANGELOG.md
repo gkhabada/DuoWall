@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.4.2
+
+- Use a single workflow for branch pushes. Release builds run the same tests once and package the application in the same run.
+- Keep publication separate from compilation and testing. Only the release job can write to the repository.
+
 ## 6.4.1
 
 - Check all five wallpaper transitions at fixed points in the animation, even when the test machine skips frames.

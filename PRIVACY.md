@@ -1,6 +1,6 @@
 # Privacy policy
 
-**DuoWall 6.4.1 · Windows MSI and portable ZIP**
+**DuoWall 6.4.2 · Windows MSI and portable ZIP**
 
 DuoWall runs offline. It does not send your photos, filenames, settings or usage data to the developer, GitHub, SignPath or an analytics service. It has no sign-in, telemetry, automatic crash uploader, remote wallpaper feed or update check.
 
