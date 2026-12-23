@@ -2,6 +2,8 @@
 
 ## 6.4.0
 
+- Navigate six settings sections in a sidebar. Remember the last section until exit and respect the Windows animation preference.
+- Keep the city selector arrow aligned to the right, show the prayer schedule source below the city and move desktop menu help to the info button.
 - Choose from the same 15 styles for each widget. Set color and size independently on each display, or apply one style to all four widgets. Sizes range from 25% to 150% in 5% steps.
 - Keep earlier settings files intact. Existing sizes above 150% migrate to 150%.
 - Show only enabled widgets in **Current**. Match the editor's docked sunrise and sunset placement to the monitor.

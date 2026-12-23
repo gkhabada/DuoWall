@@ -24,20 +24,36 @@ namespace Duo {
    if(i==5){Guard(MenuAdvance);return;}
    if(!quit&&i>=0&&captureKey<0&&activeKeys[i]&&!Asleep)Guard(()=>ChangeByShortcut(i));
   }
+  void BackFromKeys(){
+   ShowSettings(true);
+   FadeSettings();
+   Btn("Hot").Focus();
+  }
   void SetupKeys(){
+   var info=Btn("MenuInfo");
+   var tip=(ToolTip)info.ToolTip;
+   tip.PlacementTarget=info;
+   Click("MenuInfo",()=>tip.IsOpen=true);
+   info.MouseLeave+=(s,e)=>tip.IsOpen=false;
+   info.LostKeyboardFocus+=(s,e)=>tip.IsOpen=false;
+   info.IsVisibleChanged+=(s,e)=>{if(!info.IsVisible)tip.IsOpen=false;};
+   Get<ScrollViewer>("Prefs").ScrollChanged+=(s,e)=>{if(e.VerticalChange!=0)tip.IsOpen=false;};
    Click("Hot",()=>{
     StopDemo();
     Get<ScrollViewer>("Prefs").Visibility=Visibility.Collapsed;
-    Get<ScrollViewer>("KeysPane").Visibility=Visibility.Visible;KeyLabels();
+    var pane=Get<ScrollViewer>("KeysPane");
+    pane.Visibility=Visibility.Visible;pane.ScrollToHome();KeyLabels();
+    FadeSettings();Btn("KeysBack").Focus();
     Status(L.T("Сочетания работают во всех приложениях, пока работает DuoWall.","These shortcuts work in any app while DuoWall is running."));
    });
-   Click("KeysBack",()=>ShowSettings(true));
+   Click("KeysBack",BackFromKeys);
    for(int i=0;i<5;i++){
     int index=i;
     Click("Key"+index,()=>{captureKey=index;KeyLabels();});
    }
-   window.Deactivated+=(s,e)=>{if(captureKey>=0){captureKey=-1;KeyLabels();}};
+   window.Deactivated+=(s,e)=>{tip.IsOpen=false;if(captureKey>=0){captureKey=-1;KeyLabels();}};
    window.PreviewKeyDown+=(s,e)=>{
+    if(e.Key==Key.Escape&&tip.IsOpen){tip.IsOpen=false;e.Handled=true;return;}
     if(captureKey<0){
      if(e.Key==Key.Escape&&editing&&!e.IsRepeat){
       e.Handled=true;
@@ -47,9 +63,8 @@ namespace Duo {
      if(e.Key==Key.Escape&&SettingsOpen&&!e.IsRepeat){
       e.Handled=true;
       Guard(()=>{
-       bool fromKeys=Get<ScrollViewer>("KeysPane").Visibility==Visibility.Visible;
-       ShowSettings(fromKeys);
-       Btn(fromKeys?"Hot":"SettingsButton").Focus();
+       if(Get<ScrollViewer>("KeysPane").IsVisible)BackFromKeys();
+       else{ShowSettings(false);Btn("SettingsButton").Focus();}
       });
      }
      return;

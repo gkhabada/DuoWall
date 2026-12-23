@@ -129,8 +129,9 @@ namespace Duo {
      if(startup&&auto&&desktop.Captured)Guard(Restore);
      if(lib!=null||incoming!=null)FillPaths(opt);
      if(!Visible&&!testing)Show();
+     Radio("Nav3").IsChecked=true;
      ShowSettings(true);
-     window.UpdateLayout();Get<StackPanel>("FolderSettings").BringIntoView();
+     Get<ScrollViewer>("Prefs").ScrollToHome();
      Status(e.GetBaseException().Message+(lib!=null?L.T(" Текущая коллекция сохранена."," Your current collection was kept."):""),true);
     }
    }finally{

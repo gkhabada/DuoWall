@@ -414,13 +414,26 @@ namespace Duo {
    corrupt[26]="0";corrupt[28]=corrupt[29];Assert(WidgetOptions.Parse(string.Join(",",corrupt))==null,"duplicate history");
    Console.WriteLine("6.3: {0} places, {1} schedules, {2} dated years, {3} after-midnight cases OK",DayTimes.Count,locations,years,night);
   }
+  void CheckPlacePicker(int city){
+   var picker=Btn("PlacePicker");picker.UpdateLayout();
+   var name=Txt("PlaceName");var arrow=Txt("PlaceArrow");
+   double left=name.TranslatePoint(new Point(),picker).X;
+   double right=picker.ActualWidth-arrow.TranslatePoint(new Point(arrow.ActualWidth,0),picker).X;
+   Assert(name.Text==DayTimes.Get(city).Name&&name.TextAlignment==TextAlignment.Left,"city name left aligned");
+   Assert(left>=10&&left<=15&&Math.Abs(left-right)<=1&&arrow.ActualWidth>0,"city picker balanced insets");
+   Assert(name.ActualWidth>0&&name.TranslatePoint(new Point(name.ActualWidth,0),arrow).X<=-6,"city and arrow separated");
+  }
   void Picker630(){
    var before=selected.Options.Copy();
+   CheckPlacePicker(before.City);
+   Assert(Txt("PlaceDetail").Text==L.T("Муфтият РД","Dagestan Muftiate"),"prayer caption shows only the source");
    ChooseTown();var query=Get<TextBox>("TownQuery");var list=Get<ListBox>("TownList");
    Pump(30);Assert(list.Items.Count==110,"prayer list");
    query.Text="Moscow";Pump(30);Assert(list.Items.Count==1,"English search");
    UseTown(list.SelectedItem as TownRow);
    Assert(townTile==null&&selected.Options.City==635&&selected.Options.SunCity==before.SunCity,"prayer choice");
+   Assert(Txt("PlaceDetail").Text==L.T("ЦДУМ России","Central DUM of Russia"),"source caption follows city");
+   CheckPlacePicker(635);
    ChooseTown();query.Text="Татарстан";Pump(60);Capture("prayer-cities-630");
    query.Text="Сочи";Assert(list.Items.Count==0,"missing city");
    BackFromWidgets();Assert(editing&&townTile==null,"escape location only");
@@ -430,6 +443,7 @@ namespace Duo {
    query.Text="камчат";Pump(30);Assert(list.Items.Count>0,"region search");
    query.Text="Екатеринбург";Pump(30);Assert(((TownRow)list.SelectedItem).Place.Id==310,"keyboard selection");
    query.Text="Уфа";Pump(30);UseTown(list.SelectedItem as TownRow);
+   CheckPlacePicker(1051);
    var persisted=new WidgetStore(profile).Get(selected.Monitor);
    Assert(persisted.City==635&&persisted.SunCity==1051&&persisted.Recent.SequenceEqual(new[]{1051,635}),"two widgets saved independently");
    Modify(o=>{o.City=before.City;o.SunCity=before.SunCity;o.Recent=before.Recent;});
@@ -905,7 +919,7 @@ namespace Duo {
    EditWidgets(false);Pump(60);
    Assert(tiles.All(t=>t.Frame.IsVisible),"main map lost");
    Box("Fit").IsChecked=false;Box("Fit").RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
-   ShowSettings(true);Radio("Effect1").IsChecked=true;
+   ShowSettings(true);Radio("Nav2").IsChecked=true;Radio("Effect1").IsChecked=true;
    window.Width=1020;window.Height=878;
    Get<ScrollViewer>("Prefs").ScrollToHome();Pump(50);
    var prior=lib.Current;PlayDemo();Assert(demo!=null&&demo.Active&&demo.Screens==0&&lib.Current.Same(prior),"live transition side effects");
@@ -913,7 +927,9 @@ namespace Duo {
    Capture("widgets-settings");
    Assert(tiles.Count==3&&tiles.All(t=>Txt("Summary").Text.Contains(
     Label(t.Monitor)+" — "+PhotoCount(lib.Find(t.Monitor).Deck.Length))),"folder counts per display");
-   JumpTo(3);Pump(100);Capture("folder-counts");
+   Radio("Nav3").IsChecked=true;Pump(160);Capture("folder-counts");
+   Assert(demo==null&&Get<Image>("DemoImage").Source==null,"hidden transition preview retained");
+   PlayDemo();Assert(demo==null,"hidden preview restarted");
    var details=Get<StackPanel>("DisplayFolderDetails");
    var byDisplay=Get<System.Windows.Controls.Primitives.ToggleButton>("DisplayFolders");
    Assert(!details.IsVisible&&byDisplay.IsChecked==false,"per-display settings should start collapsed");
@@ -924,18 +940,24 @@ namespace Duo {
    byDisplay.IsChecked=false;Pump(50);
    Assert(!details.IsVisible,"per-display settings did not collapse");
    Assert(Txt("Delay").Text.IndexOf("3 экран",StringComparison.Ordinal)<0||layout.Count==3,"stale display count");
-   JumpTo(5);Pump(110);
-   Assert(Get<ScrollViewer>("Prefs").VerticalOffset>0,"jump to about");
    Capture("folders-620");
-   JumpTo(0);Pump(100);
-   Assert(Get<ScrollViewer>("Prefs").VerticalOffset<2,"jump home");
+   Radio("Nav5").IsChecked=true;Pump(160);
+   Assert(Txt("AboutVersion").IsVisible&&!Get<StackPanel>("FolderSettings").IsVisible,"about page");
+   Radio("Nav2").IsChecked=true;Pump(160);
    Btn("DemoZoom").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-   JumpTo(2);Capture("demo-620");
+   Capture("demo-620");
    Btn("DemoZoom").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Radio("Nav4").IsChecked=true;
    Btn("Hot").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-   Assert(Get<ScrollViewer>("KeysPane").IsVisible,"shortcut page unavailable");
+   Assert(Get<ScrollViewer>("KeysPane").IsVisible&&Radio("Nav4").IsVisible,"shortcut page unavailable");
    Btn("KeysBack").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-   Assert(Get<ScrollViewer>("Prefs").IsVisible,"return to settings");
+   Assert(Btn("Hot").IsVisible&&Radio("Nav4").IsChecked==true,"return to system settings");
+   Btn("Hot").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Radio("Nav4").RaiseEvent(new RoutedEventArgs(RadioButton.ClickEvent));
+   Assert(Btn("Hot").IsVisible&&!Get<ScrollViewer>("KeysPane").IsVisible,"system link returns from shortcuts");
+   Btn("Hot").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Radio("Nav1").IsChecked=true;
+   Assert(!Get<ScrollViewer>("KeysPane").IsVisible&&Input("Minutes").IsVisible,"navigation from shortcuts");
    ShowSettings(false);
    Assert(demo==null&&Get<Image>("DemoImage").Source==null,"demo leak");
    appliedPhotos=lib.Current;shellLights[b.Id]=new WidgetLight(Swatch(0xffffff));
@@ -1031,6 +1053,52 @@ namespace Duo {
    if(radio.IsChecked==true)Assert(border.Background==radio.FindResource("Tint")&&radio.FontWeight==FontWeights.SemiBold,
     "choice lost selection highlight "+radio.Name);
   }
+  void CheckSettingsPages(){
+   Assert(Get<StackPanel>("SettingsNav").Children.Count==6,"settings navigation count");
+   double height=window.Height;
+   int savedTheme=opt.Theme;
+   window.Height=565;
+   string lang=L.T("ru","en");
+   Radio(lang=="ru"?"Theme2":"Theme1").IsChecked=true;
+   for(int i=0;i<6;i++){
+    Radio("Nav"+i).IsChecked=true;
+    window.UpdateLayout();
+    for(int j=0;j<6;j++){
+     var nav=Radio("Nav"+j);
+     Assert(nav.IsVisible&&nav.IsChecked==(i==j)&&Get<Border>("Group"+j).IsVisible==(i==j),"wrong settings page "+i+"/"+j);
+     Assert(nav.Content!=null&&nav.Tag is Geometry&&nav.Tag.ToString()==Get<ContentControl>("Section"+j).Tag.ToString(),"missing navigation label or icon");
+    }
+    Pump(165);
+    Capture("nav-"+lang+"-"+i);
+    if(i==1)Assert(Input("Minutes").Text==opt.Minutes.ToString(),"different selected and custom intervals");
+    if(i==4){
+     var info=Btn("MenuInfo");var tip=(ToolTip)info.ToolTip;
+     var state=Box("MenuNext").IsChecked;
+     Assert(info.IsVisible&&info.TranslatePoint(new Point(info.ActualWidth,0),Get<Border>("Group4")).X<=Get<Border>("Group4").ActualWidth,"menu help clipped");
+     info.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+     Pump(40);
+     Assert(tip.IsOpen&&Box("MenuNext").IsChecked==state&&((TextBlock)tip.Content).Text.Contains("Windows 11"),"desktop menu help changed setting");
+     var escape=new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+      PresentationSource.FromVisual(window),Environment.TickCount,System.Windows.Input.Key.Escape){
+       RoutedEvent=UIElement.PreviewKeyDownEvent
+     };
+     info.RaiseEvent(escape);
+     Assert(escape.Handled&&!tip.IsOpen&&SettingsOpen&&info.IsVisible,"help escape closed settings");
+     info.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    }
+   }
+   Assert(!((ToolTip)Btn("MenuInfo").ToolTip).IsOpen,"tooltip left open after navigation");
+   Radio("Theme"+savedTheme).IsChecked=true;
+   window.Height=height;
+   Radio("Nav3").IsChecked=true;Radio("Nav0").IsChecked=true;Radio("Nav1").IsChecked=true;
+   Pump(200);
+   Assert(Get<Grid>("SettingsContent").Opacity==1&&Get<ScrollViewer>("Prefs").VerticalOffset<2,"settings fade or scroll stuck");
+   int minutes=opt.Minutes;
+   Input("Minutes").Text=minutes==23?"24":"23";
+   Radio("Nav0").IsChecked=true;
+   Assert(opt.Minutes==(minutes==23?24:23),"interval lost on navigation");
+   SetInterval(minutes);
+  }
   void Effects520(){
    DesktopTransitions();
    var picker=new TransitionPicker();
@@ -1054,7 +1122,12 @@ namespace Duo {
      PhotoCount(1)==(lang==2?"1\u00A0фото":"1\u00A0photo")&&
      PhotoCount(784)==(lang==2?"784\u00A0фото":"784\u00A0photos"),"localized photo counts");
     Assert(Txt("Summary").Text.Contains(Label(layout[1])+" — "+PhotoCount(0)),"new display without a scanned folder");
-    foreach(var key in new[]{"Theme0","Theme1","Theme2","Lang0","Lang1","Lang2","Together","Alternate"})CheckChoice(Radio(key));
+    CheckSettingsPages();
+    window.UpdateLayout();
+    foreach(var key in new[]{"Theme0","Theme1","Theme2","Lang0","Lang1","Lang2"})CheckChoice(Radio(key));
+    Assert(Radio("Theme0").ActualWidth>(lang==2?112:60),"clipped theme text after language switch");
+    Radio("Nav1").IsChecked=true;window.UpdateLayout();
+    foreach(var key in new[]{"Together","Alternate"})CheckChoice(Radio(key));
     var toggle=Btn("SettingsButton");
     var label=lang==2?"Закрыть настройки":"Close settings";
     Assert(toggle.ActualWidth==40&&Txt("SettingsIcon").Text=="\uE711"&&
@@ -1063,7 +1136,8 @@ namespace Duo {
     toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     Assert(!SettingsOpen&&Txt("SettingsIcon").Text=="\uE713","settings close returns to main");
     toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-    Assert(SettingsOpen&&Txt("SettingsIcon").Text=="\uE711","settings reopen");
+    Assert(SettingsOpen&&Txt("SettingsIcon").Text=="\uE711"&&Radio("Nav1").IsChecked==true&&Input("Minutes").IsVisible,"settings reopen last section");
+    Radio("Nav2").IsChecked=true;
     foreach(Transition kind in Enum.GetValues(typeof(Transition))){
      var radio=Radio("Effect"+(int)kind);
      radio.IsChecked=true;window.UpdateLayout();
@@ -1073,13 +1147,12 @@ namespace Duo {
      Assert(restored.Motion==kind,"effect setting not persisted");
      if(kind!=Transition.Random)Assert(picker.Pick(kind)==kind,"fixed effect");
     }
-    Get<ScrollViewer>("Prefs").ScrollToEnd();Capture("about-"+lang);
+    Radio("Nav5").IsChecked=true;Pump(160);Capture("about-"+lang);
     Assert(Txt("AboutAuthor").Text==(lang==2?"Автор — gkhabada":"Author — gkhabada"),"author localization");
     Assert(Txt("AboutVersion").Text.Contains("© 2026 DuoWall contributors"),"copyright notice");
     Assert(Input("AboutSite").IsReadOnly&&Input("AboutSite").Text=="gkhabada.ru","author website");
     Assert(Input("AboutGitHub").IsReadOnly&&Input("AboutGitHub").Text=="github.com/gkhabada","author GitHub");
-    Get<ScrollViewer>("Prefs").ScrollToHome();Capture("effects-"+lang);
-    Assert(Radio("Theme0").ActualWidth>(lang==2?112:60),"clipped theme text after language switch");
+    Radio("Nav2").IsChecked=true;Pump(160);Capture("effects-"+lang);
    }
    var host=new Grid{Width=160,Height=90,Background=Brushes.Black};
    var old=Swatch(0xff0000);var next=Swatch(0x0000ff);
@@ -1223,7 +1296,7 @@ namespace Duo {
    Capture("welcome");
    Scenes.Banner(profile,BrandFrame(true));
    var wide=Scenes.Make(profile,false);var tall=Scenes.Make(profile,true);
-   opt.Shuffle=false;opt.Daylight=false;opt.Colors=false;opt.Quiet=false;Radio("Effect4").IsChecked=true;opt.Minutes=15;
+   opt.Shuffle=false;opt.Daylight=false;opt.Colors=false;opt.Quiet=false;Radio("Effect4").IsChecked=true;SetInterval(15);
    ApplyFolder("Wide",wide);Wait();
    Assert(!NeedsSetup&&lib.Complete&&opt.Wide==wide&&opt.Tall==wide&&!running,"single shared folder");
    ApplyFolder("Tall",tall);Wait();
@@ -1264,7 +1337,7 @@ namespace Duo {
    LayoutShot("triple",1230,600,2,new[]{M("a",0,0),M("b",1920,0),M("c",3840,0)},6,8,17);
    LayoutShot("center",1090,770,1,new[]{M("a",-1080,-420,true),M("b",0,0),M("c",1920,-420,true)},5,3,8);
    OverrideFolder(layout[1],opt.Wide);Wait();
-   window.Height=925;ShowSettings(true);window.UpdateLayout();Get<ScrollViewer>("Prefs").ScrollToEnd();Capture("settings");
+   window.Height=925;ShowSettings(true);Radio("Nav1").IsChecked=true;Pump(160);Capture("settings");
    ShowSettings(false);OverrideFolder(layout[1],null);Wait();
    LayoutShot("vertical",860,940,1,new[]{M("a",0,0,true)},1);
    LayoutShot("reverse",1080,795,2,new[]{M("b",0,0),M("a",-1080,-420,true)},2,4);

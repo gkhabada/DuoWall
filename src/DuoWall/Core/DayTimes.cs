@@ -20,17 +20,20 @@ namespace Duo {
   internal string Region{get{return L.T(regionRu,regionEn);}}
   internal string Zone{get{return "UTC+"+Offset;}}
   internal bool HasPrayers{get{return calendar!=null;}}
-  internal bool MosqueTime{get{return source=="rt";}}
   bool TwoYears{get{return source=="rt"||source=="rb";}}
-  internal string Source{get{
+  internal string SourceName{get{
    switch(source){
-    case "rd":return L.T("Муфтият РД · без указания года","Dagestan Muftiate · undated");
-    case "rb":return L.T("ДУМ Башкортостана","Bashkortostan DUM")+" · 2026–2027";
-    case "rt":return L.T("ДУМ Татарстана","Tatarstan DUM")+" · 2026–2027";
-    case "nn":return L.T("ДУМ Нижегородской обл.","Nizhny Novgorod DUM")+" · 2026";
-    case "cd":return L.T("ЦДУМ России","Central DUM of Russia")+" · 2026";
+    case "rd":return L.T("Муфтият РД","Dagestan Muftiate");
+    case "rb":return L.T("ДУМ Башкортостана","Bashkortostan DUM");
+    case "rt":return L.T("ДУМ Татарстана","Tatarstan DUM");
+    case "nn":return L.T("ДУМ Нижегородской обл.","Nizhny Novgorod DUM");
+    case "cd":return L.T("ЦДУМ России","Central DUM of Russia");
     default:return L.T("Нет расписания","No schedule");
    }
+  }}
+  internal string Source{get{
+   if(!HasPrayers)return SourceName;
+   return SourceName+" · "+(source=="rd"?L.T("без указания года","undated"):TwoYears?"2026–2027":"2026");
   }}
   internal bool Covers(DateTime day){
    return source=="rd"?!(day.Month==2&&day.Day==29):HasPrayers&&(day.Year==2026||day.Year==2027&&TwoYears);

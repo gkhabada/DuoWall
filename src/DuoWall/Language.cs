@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
 
 namespace Duo {
  static class L {
@@ -34,7 +36,13 @@ namespace Duo {
   }
   void MenuLabels(){
    Box("MenuNext").Content=L.T("«Следующий фон DuoWall» в классическом меню рабочего стола","Add Next DuoWall wallpaper to the classic desktop menu");
-   Txt("MenuHint").Text=L.T("Меняет по одному экрану при активном показе. В Windows 11 откройте «Показать дополнительные параметры».","Changes one display at a time during playback. In Windows 11 use Show more options.");
+   var info=Btn("MenuInfo");
+   string hint=L.T("Во время показа команда меняет фон на одном экране за раз.\n\nВ Windows 11 нажмите правой кнопкой на рабочем столе и выберите «Показать дополнительные параметры».",
+                   "During playback, the command changes the wallpaper on one display at a time.\n\nIn Windows 11, right-click the desktop and choose Show more options.");
+   ((TextBlock)((ToolTip)info.ToolTip).Content).Text=hint;
+   AutomationProperties.SetName(info,L.T("Как работает «Следующий фон DuoWall»","How Next DuoWall wallpaper works"));
+   AutomationProperties.SetHelpText(info,hint);
+   AutomationProperties.SetHelpText(Box("MenuNext"),hint);
   }
   void SwitchLanguage(int mode){
    if(mode==language)return;
@@ -95,6 +103,8 @@ namespace Duo {
    window.Resources["LocOneAtATime"]=L.T("По очереди","One at a time");
    window.Resources["LocTheFirstDisplayIsRandomTheRestFollowInOr"]=L.T("Первый экран выбирается случайно, затем экраны чередуются","The first display is random. The rest follow in order.");
    window.Resources["LocTransition"]=L.T("Переход между обоями","Transition");
+   window.Resources["LocNavTransitions"]=L.T("Переходы","Transitions");
+   window.Resources["LocNavFolders"]=L.T("Папки","Folders");
    window.Resources["LocRandom"]=L.T("Случайный","Random");
    window.Resources["LocChooseADifferentTransitionEachTime"]=L.T("Выбирать плавный переход без повторов подряд","Choose a different transition each time");
    window.Resources["LocFade"]=L.T("Затухание","Fade");

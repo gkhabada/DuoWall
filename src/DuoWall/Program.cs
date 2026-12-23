@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Threading;
@@ -77,22 +78,51 @@ namespace Duo {
   }
   bool Visible{get{return window.IsVisible&&window.WindowState!=WindowState.Minimized;}}
   bool SettingsOpen{get{return Get<Grid>("Viewer").Visibility!=Visibility.Visible;}}
-  void JumpTo(int index){
-   var prefs=Get<ScrollViewer>("Prefs");
-   var target=Get<Border>("Group"+index);
-   prefs.UpdateLayout();
-   prefs.ScrollToVerticalOffset(target.TranslatePoint(new Point(),(UIElement)prefs.Content).Y);
-  }
-  void SectionMenu(){
-   if(Get<ScrollViewer>("Prefs").Visibility!=Visibility.Visible)ShowSettings(true);
-   var menu=new ContextMenu{PlacementTarget=Btn("Jump"),Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
-   string[] ids={"LocAppearance","LocWallpaperRotation","LocTransition","LocPhotoFolders","LocSystemAlt","LocAbout"};
-   for(int i=0;i<ids.Length;i++){
+  // Session-only selection. Keep the original controls and their edit handlers alive.
+  int settingsSection=-1;
+  void SetupSettingsNavigation(){
+   var nav=Get<StackPanel>("SettingsNav");
+   for(int i=0;i<nav.Children.Count;i++){
     int index=i;
-    var link=new MenuItem{Header=window.FindResource(ids[i]),Padding=new Thickness(9,6,9,6)};
-    link.Click+=(s,e)=>JumpTo(index);menu.Items.Add(link);
+    Radio("Nav"+i).Checked+=(s,e)=>Guard(()=>SelectSection(index));
    }
-   menu.IsOpen=true;
+   // System stays selected while its shortcuts subpage is open.
+   Radio("Nav4").Click+=(s,e)=>{
+    if(Get<ScrollViewer>("KeysPane").IsVisible)Guard(BackFromKeys);
+   };
+   nav.PreviewKeyDown+=(s,e)=>{
+    var key=e.Key;
+    if(key!=System.Windows.Input.Key.Up&&key!=System.Windows.Input.Key.Down)return;
+    int delta=key==System.Windows.Input.Key.Up?-1:1;
+    var link=Radio("Nav"+((settingsSection+delta+nav.Children.Count)%nav.Children.Count));
+    e.Handled=true;
+    if(link.Focus())link.IsChecked=true;
+   };
+   Radio("Nav0").IsChecked=true;
+  }
+  void SelectSection(int index){
+   StopDemo();
+   if(settingsSection>=0)Get<Border>("Group"+settingsSection).Visibility=Visibility.Collapsed;
+   settingsSection=index;
+   Get<Border>("Group"+index).Visibility=Visibility.Visible;
+   if(!SettingsOpen)return;
+   if(Get<ScrollViewer>("KeysPane").IsVisible)ShowSettings(true);
+   else RefreshSettingsSection();
+   Get<ScrollViewer>("Prefs").ScrollToHome();
+   FadeSettings();
+  }
+  void RefreshSettingsSection(){
+   if(settingsSection==0)ShowFitSample();
+   if(settingsSection==1&&Input("Minutes").Text==opt.Minutes.ToString())IntervalHint(false);
+   if(settingsSection==2)RefreshDemo();
+  }
+  void FadeSettings(){
+   var content=Get<Grid>("SettingsContent");
+   content.BeginAnimation(UIElement.OpacityProperty,null);
+   if(!content.IsVisible||Asleep||!WallpaperMotion.Allowed())return;
+   content.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.72,1,TimeSpan.FromMilliseconds(140)){
+    FillBehavior=FillBehavior.Stop,EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}
+   });
   }
   bool demoLarge;
   void ShowFitSample(){
@@ -100,7 +130,6 @@ namespace Duo {
    if(sample.Source==null)sample.Source=SampleScene(true);
    sample.Stretch=opt.Fit?Stretch.Uniform:Stretch.UniformToFill;
    Txt("FitCaption").Text=opt.Fit?L.T("Вписать · возможны поля","Fit · may show margins"):L.T("Заполнить · края обрезаются","Fill · edges may be cropped");
-   Btn("DemoZoom").Content=demoLarge?L.T("Меньше","Smaller"):L.T("Крупнее","Larger");
   }
   void ShowSettings(bool open){
    if(open&&editing)EditWidgets(false);
@@ -109,19 +138,18 @@ namespace Duo {
    captureKey=-1;KeyLabels();
    if(!open&&lib!=null&&!folderBusy)FillPaths(opt);
    Get<Grid>("Viewer").Visibility=open?Visibility.Collapsed:Visibility.Visible;
-   Get<ScrollViewer>("Prefs").Visibility=open?Visibility.Visible:Visibility.Collapsed;
+   Get<Grid>("SettingsContent").BeginAnimation(UIElement.OpacityProperty,null);
+   Get<Grid>("SettingsPage").Visibility=VisibleIf(open);
+   Get<ScrollViewer>("Prefs").Visibility=VisibleIf(open);
    Get<ScrollViewer>("KeysPane").Visibility=Visibility.Collapsed;
    var button=Btn("SettingsButton");
-   Btn("Jump").Visibility=VisibleIf(open);
-   Btn("Jump").Content=L.T("Перейти к разделу  ▾","Go to section  ▾");
    Txt("SettingsIcon").Text=open?"\uE711":"\uE713";
    string label=open?L.T("Закрыть настройки","Close settings"):L.T("Настройки","Settings");
    button.ToolTip=open?label+" (Esc)":label;
    System.Windows.Automation.AutomationProperties.SetName(button,label);
    Btn("WidgetsButton").Visibility=open?Visibility.Collapsed:Visibility.Visible;
    TickWidgets();
-   if(open)RefreshDemo();
-   if(open&&Input("Minutes").Text==opt.Minutes.ToString())IntervalHint(false);
+   if(open)RefreshSettingsSection();
    if(lib!=null)DefaultStatus();
   }
   void Show(){

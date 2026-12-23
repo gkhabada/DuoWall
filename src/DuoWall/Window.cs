@@ -38,14 +38,20 @@ namespace Duo {
    Click("StartFolder",()=>Pick("Wide"));
    window.MaxHeight=Math.Max(530,SystemParameters.WorkArea.Height);
    window.MaxWidth=Math.Max(815,SystemParameters.WorkArea.Width);
-   Click("Jump",SectionMenu);
+   SetupSettingsNavigation();
    Click("DemoZoom",()=>{
     StopDemo();demoLarge=!demoLarge;
     var box=Get<Border>("DemoBox");
+    DockPanel.SetDock(box,demoLarge?Dock.Top:Dock.Left);
+    box.HorizontalAlignment=HorizontalAlignment.Left;
+    Get<StackPanel>("DemoActions").Margin=demoLarge?new Thickness(0,12,0,0):new Thickness(16,0,0,0);
     box.Width=demoLarge?336:208;box.Height=box.Width*9/16;
     RefreshDemo();
    });
-   Click("SettingsButton",()=>ShowSettings(!SettingsOpen));
+   Click("SettingsButton",()=>{
+    ShowSettings(!SettingsOpen);
+    if(SettingsOpen)Radio("Nav"+settingsSection).Focus();
+   });
    foreach(int t in new[]{0,1,2}){
     var radio=Radio("Theme"+t);radio.IsChecked=opt.Theme==t;
     radio.Checked+=(s,e)=>Guard(()=>{opt.Theme=t;Theme();opt.Save(config);});

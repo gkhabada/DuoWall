@@ -650,13 +650,10 @@ namespace Duo {
     if(part>=2){
      var town=DayTimes.Get(part==3?o.City:o.SunCity);
      Txt("PlaceCaption").Text=L.T("Город","City")+" · "+town.Zone;
-     Btn("PlacePicker").Content=new TextBlock{Text=town.Name+"   ▾",TextTrimming=TextTrimming.CharacterEllipsis,MaxWidth=139};
+     Txt("PlaceName").Text=town.Name;
      AutomationProperties.SetName(Btn("PlacePicker"),town.Name+", "+town.Region+", "+town.Zone);
-     Btn("PlacePicker").ToolTip=town.Region+" · "+town.Zone;
-     Txt("PlaceDetail").Text=part==3?town.Source+"\n"+
-      (!town.Covers(town.Local(DateTime.UtcNow))?L.T("Нет данных на сегодня.","No data for today."):
-       town.MosqueTime?L.T("Фаджр — время в мечетях.","Fajr uses mosque times."):
-       L.T("Сверяйте пропуски. «+» — после полуночи.","Check gaps. + means after midnight.")):
+     Btn("PlacePicker").ToolTip=town.Name+" · "+town.Region+" · "+town.Zone;
+     Txt("PlaceDetail").Text=part==3?town.SourceName:
       o.SunMode==0&&!o.Clock?L.T("Включите часы для привязки.","Turn the clock on to attach."):
       L.T("Расчёт для центра города или района без учёта рельефа.","Estimate for the city or district center, ignoring terrain.");
     }

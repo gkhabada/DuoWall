@@ -153,12 +153,12 @@ namespace Duo {
    Get<Image>("DemoImage").Source=null;
   }
   void RefreshDemo(){
-   if(!SettingsOpen||!Visible||Get<ScrollViewer>("Prefs").Visibility!=Visibility.Visible)return;
+   if(!SettingsOpen||!Visible||!Get<Border>("Group2").IsVisible)return;
    var first=tiles.Select(t=>t.Image.Source).FirstOrDefault(src=>src!=null);
    bool enabled=opt.Motion!=Transition.Off&&(testing||WallpaperMotion.Allowed())&&!Asleep;
    var button=Btn("DemoButton");
    Get<Image>("DemoImage").Source=first??SampleScene(false);
-   ShowFitSample();
+   Btn("DemoZoom").Content=demoLarge?L.T("Меньше","Smaller"):L.T("Крупнее","Larger");
    button.Content=L.T("Посмотреть переход обоев","Preview wallpaper transition");button.IsEnabled=enabled;
    Txt("DemoHint").Text=opt.Motion==Transition.Off?L.T("Для просмотра выберите эффект.","Choose an effect to preview it."):
     !enabled?L.T("Анимации недоступны в этом сеансе Windows.","Animation is unavailable in this Windows session."):
@@ -178,7 +178,7 @@ namespace Duo {
    var art=new DrawingImage(group);art.Freeze();return art;
   }
   void PlayDemo(){
-   if(!SettingsOpen||!Btn("DemoButton").IsEnabled||Asleep)return;
+   if(!SettingsOpen||!Btn("DemoButton").IsVisible||!Btn("DemoButton").IsEnabled||Asleep)return;
    var image=Get<Image>("DemoImage");
    var before=image.Source;
    if(before==null||!tiles.Any(t=>t.Image.Source!=null))before=SampleScene(false);

@@ -44,10 +44,11 @@
   <Style TargetType="Button" BasedOn="{StaticResource QuickTips}">
    <Setter Property="Background" Value="{DynamicResource Control}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/>
    <Setter Property="BorderBrush" Value="{DynamicResource Outline}"/>
+   <Setter Property="HorizontalContentAlignment" Value="Center"/>
    <Setter Property="Height" Value="40"/><Setter Property="Padding" Value="14,0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
     <Border x:Name="body" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
-     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
     </Border>
     <ControlTemplate.Triggers>
      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="body" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
@@ -109,12 +110,12 @@
   <Style TargetType="CheckBox" BasedOn="{StaticResource QuickTips}">
    <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Margin" Value="0,7,0,7"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
-    <StackPanel Orientation="Horizontal" Background="Transparent">
+    <DockPanel Background="Transparent">
      <Border x:Name="Switch" Background="{DynamicResource Surface}" BorderThickness="1" BorderBrush="{DynamicResource Muted}" Width="34" Height="19" CornerRadius="10" Margin="0,0,8,0">
       <Ellipse x:Name="Dot" Width="11" Height="11" Fill="{DynamicResource Muted}" HorizontalAlignment="Left" Margin="3,0"/>
      </Border>
      <ContentPresenter VerticalAlignment="Center"/>
-    </StackPanel>
+    </DockPanel>
     <ControlTemplate.Triggers>
      <Trigger Property="IsChecked" Value="True">
       <Setter Property="Background" Value="{DynamicResource Accent}" TargetName="Switch"/>
@@ -129,16 +130,77 @@
   </Style>
   <Style TargetType="TextBox"><Setter Property="Height" Value="40"/><Setter Property="Padding" Value="9,7"/><Setter Property="Background" Value="{DynamicResource Control}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource Rule}"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
   <Style x:Key="Detail" TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="FontSize" Value="13"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
-  <Style x:Key="Heading" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="18"/><Setter Property="Margin" Value="0,12,0,8"/></Style>
+  <!-- Settings icons share a 20 x 20 drawing area and the same stroke. -->
+  <Geometry x:Key="AppearanceIcon">M10,1 A9,9 0 0 0 10,19 C13,19 13,16 11.8,14.6 Q10.5,12.5 13.5,12.5 H15 A4,4 0 0 0 19,8.5 C19,4.2 14.8,1 10,1 Z M5,10 h0.6 M7,6 h0.6 M11.4,5 h0.6 M14.8,8 h0.6</Geometry>
+  <Geometry x:Key="RotationIcon">M10,1 A9,9 0 1 1 10,19 A9,9 0 1 1 10,1 Z M10,5 V10 L13.5,12</Geometry>
+  <Geometry x:Key="TransitionIcon">M1,6 H18 L14,2 M18,6 L14,10 M19,14 H2 L6,10 M2,14 L6,18</Geometry>
+  <Geometry x:Key="PhotoFoldersIcon">M1,4.5 Q1,2.5 3,2.5 H7 L9,4.5 H17 Q19,4.5 19,6.5 V15.5 Q19,17.5 17,17.5 H3 Q1,17.5 1,15.5 Z M1,7.5 H19</Geometry>
+  <Geometry x:Key="SystemIcon">M3,2 H17 Q19,2 19,4 V12 Q19,14 17,14 H3 Q1,14 1,12 V4 Q1,2 3,2 Z M10,14 V18 M6,18 H14</Geometry>
+  <Geometry x:Key="AboutIcon">M10,1 A9,9 0 1 1 10,19 A9,9 0 1 1 10,1 Z M10,5.5 V6 M9,9 H10 V14 H11.5 M8.5,14 H10</Geometry>
+  <Geometry x:Key="KeyboardIcon">M3,3 H17 Q19,3 19,5 V15 Q19,17 17,17 H3 Q1,17 1,15 V5 Q1,3 3,3 Z M4,7 h0.3 M8,7 h0.3 M12,7 h0.3 M16,7 h0.3 M4,10 h0.3 M8,10 h0.3 M12,10 h0.3 M16,10 h0.3 M6,13 H14</Geometry>
+  <Style x:Key="SectionIcon" TargetType="Path">
+   <Setter Property="Width" Value="20"/>
+   <Setter Property="Height" Value="20"/>
+   <Setter Property="StrokeThickness" Value="1.5"/>
+   <Setter Property="StrokeLineJoin" Value="Round"/>
+   <Setter Property="StrokeStartLineCap" Value="Round"/>
+   <Setter Property="StrokeEndLineCap" Value="Round"/>
+  </Style>
+  <Style x:Key="SectionHeading" TargetType="ContentControl">
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="IsTabStop" Value="False"/>
+   <Setter Property="FontFamily" Value="Segoe UI"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="FontSize" Value="18"/>
+   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+   <Setter Property="Margin" Value="0,0,0,12"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContentControl">
+    <StackPanel Orientation="Horizontal">
+     <Path Style="{StaticResource SectionIcon}" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+           Stroke="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+     <ContentPresenter VerticalAlignment="Center"/>
+    </StackPanel>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
   <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Foreground" Value="{DynamicResource OnAccent}"/><Setter Property="Background" Value="{DynamicResource Accent}"/><Setter Property="BorderBrush" Value="Transparent"/></Style>
 
   <Style x:Key="Symbol" TargetType="TextBlock">
    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontWeight" Value="Normal"/>
    <Setter Property="FontSize" Value="16"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,9,0"/>
   </Style>
+  <Style x:Key="SettingsLink" TargetType="RadioButton" BasedOn="{StaticResource QuickTips}">
+   <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+   <Setter Property="FontSize" Value="15"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Margin" Value="0,1"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+    <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="9" Padding="11,0" MinHeight="44">
+     <DockPanel VerticalAlignment="Center">
+      <Path x:Name="Glyph" Style="{StaticResource SectionIcon}" Stroke="{DynamicResource Muted}" Margin="0,0,10,0"
+            Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center"/>
+      <ContentPresenter VerticalAlignment="Center"/>
+     </DockPanel>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True">
+      <Setter TargetName="Row" Property="Background" Value="{DynamicResource Well}"/>
+     </Trigger>
+     <Trigger Property="IsChecked" Value="True">
+      <Setter TargetName="Row" Property="Background" Value="{DynamicResource Tint}"/>
+      <Setter TargetName="Glyph" Property="Stroke" Value="{DynamicResource Accent}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+     </Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True">
+      <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+     </Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
   <Style x:Key="Group" TargetType="Border">
    <Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="CornerRadius" Value="14"/>
-   <Setter Property="Padding" Value="20,16"/><Setter Property="Margin" Value="0,0,0,12"/>
+   <Setter Property="Padding" Value="20,16"/><Setter Property="Visibility" Value="Collapsed"/>
   </Style>
   <DataTemplate x:Key="RestorePrompt">
    <Border Padding="24,22,24,20" Background="{DynamicResource Base}">
@@ -178,7 +240,6 @@
     </DockPanel>
     <StackPanel Grid.Column="2" Orientation="Horizontal">
      <TextBlock x:Name="WidgetCount" Foreground="{DynamicResource Muted}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
-     <Button x:Name="Jump" Margin="0,0,8,0" Visibility="Collapsed"/>
      <Button x:Name="UseStyle" Style="{StaticResource Primary}" Margin="0,0,10,0" Visibility="Collapsed"/>
      <Button x:Name="WidgetsButton" Margin="0,0,10,0"/>
      <Button x:Name="SettingsButton" Width="40" Padding="0" VerticalAlignment="Center">
@@ -291,7 +352,12 @@
         <StackPanel x:Name="PlaceBar" Margin="1,8,1,1">
          <DockPanel>
           <TextBlock x:Name="PlaceCaption" Style="{StaticResource Detail}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <Button x:Name="PlacePicker" Style="{StaticResource EditorAction}" Height="34" Padding="4,0"/>
+          <Button x:Name="PlacePicker" Style="{StaticResource EditorAction}" Height="34" Padding="12,0" HorizontalContentAlignment="Stretch">
+           <DockPanel>
+            <TextBlock x:Name="PlaceArrow" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" FontSize="12" FontWeight="Normal" Foreground="{DynamicResource Muted}" Text="&#xE70D;" Margin="8,0,0,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="PlaceName" TextAlignment="Left" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+           </DockPanel>
+          </Button>
          </DockPanel>
          <TextBlock x:Name="PlaceDetail" Style="{StaticResource Detail}" Margin="0,5,0,0"/>
         </StackPanel>
@@ -349,11 +415,24 @@
      </StackPanel>
     </Border>
    </Grid>
-   <ScrollViewer Grid.Row="1" x:Name="Prefs" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-    <StackPanel Margin="0,0,10,0" MaxWidth="900">
+   <Grid Grid.Row="1" x:Name="SettingsPage" MaxWidth="1120" Visibility="Collapsed">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="196"/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+     <StackPanel x:Name="SettingsNav" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle">
+      <RadioButton x:Name="Nav0" Style="{StaticResource SettingsLink}" Tag="{StaticResource AppearanceIcon}" Content="{DynamicResource LocAppearance}"/>
+      <RadioButton x:Name="Nav1" Style="{StaticResource SettingsLink}" Tag="{StaticResource RotationIcon}" Content="{DynamicResource LocWallpaperRotation}"/>
+      <RadioButton x:Name="Nav2" Style="{StaticResource SettingsLink}" Tag="{StaticResource TransitionIcon}" Content="{DynamicResource LocNavTransitions}"/>
+      <RadioButton x:Name="Nav3" Style="{StaticResource SettingsLink}" Tag="{StaticResource PhotoFoldersIcon}" Content="{DynamicResource LocNavFolders}"/>
+      <RadioButton x:Name="Nav4" Style="{StaticResource SettingsLink}" Tag="{StaticResource SystemIcon}" Content="{DynamicResource LocSystemAlt}"/>
+      <RadioButton x:Name="Nav5" Style="{StaticResource SettingsLink}" Tag="{StaticResource AboutIcon}" Content="{DynamicResource LocAbout}"/>
+     </StackPanel>
+    </ScrollViewer>
+    <Grid Grid.Column="2" x:Name="SettingsContent">
+    <ScrollViewer x:Name="Prefs" VerticalScrollBarVisibility="Auto">
+    <StackPanel>
      <Border x:Name="Group0" Style="{StaticResource Group}">
       <StackPanel>
-       <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><TextBlock Style="{StaticResource Symbol}" Foreground="{DynamicResource Accent}" Text="&#xE790;"/><TextBlock FontWeight="SemiBold" FontSize="18" Text="{DynamicResource LocAppearance}"/></StackPanel>
+       <ContentControl x:Name="Section0" Style="{StaticResource SectionHeading}" Tag="{StaticResource AppearanceIcon}" Content="{DynamicResource LocAppearance}"/>
        <StackPanel Orientation="Horizontal">
         <RadioButton x:Name="Theme0" MinWidth="136" Content="{DynamicResource LocSystem}"/><RadioButton x:Name="Theme1" MinWidth="94" Margin="8,0" Content="{DynamicResource LocLight}"/><RadioButton x:Name="Theme2" MinWidth="94" Content="{DynamicResource LocDark}"/>
        </StackPanel>
@@ -361,26 +440,30 @@
         <TextBlock Text="{DynamicResource LocLanguage}" VerticalAlignment="Center" Margin="0,0,16,0"/>
         <RadioButton x:Name="Lang0" MinWidth="136" Content="{DynamicResource LocSystem}"/><RadioButton x:Name="Lang1" Content="English" Margin="8,0"/><RadioButton x:Name="Lang2" Content="Русский"/>
        </StackPanel>
-       <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+       <DockPanel Margin="0,12,0,0">
         <CheckBox x:Name="Fit" Content="{DynamicResource LocFitTheEntirePhoto}" ToolTip="{DynamicResource LocMayShowMarginsAroundTheImage}" VerticalAlignment="Center"/>
         <Border Background="{DynamicResource Ink}" Width="82" Height="38" CornerRadius="4" Margin="16,0,10,0"><Image x:Name="FitSample" Margin="2"/></Border>
         <TextBlock x:Name="FitCaption" VerticalAlignment="Center" Style="{StaticResource Detail}"/>
-       </StackPanel>
+       </DockPanel>
       </StackPanel>
      </Border>
      <Border x:Name="Group1" Style="{StaticResource Group}">
       <StackPanel>
-       <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><TextBlock Style="{StaticResource Symbol}" Foreground="{DynamicResource Accent}" Text="&#xE823;"/><TextBlock FontWeight="SemiBold" FontSize="18" Text="{DynamicResource LocWallpaperRotation}"/></StackPanel>
+       <ContentControl x:Name="Section1" Style="{StaticResource SectionHeading}" Tag="{StaticResource RotationIcon}" Content="{DynamicResource LocWallpaperRotation}"/>
        <WrapPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,8,8">
         <Button x:Name="M5" Content="{DynamicResource Loc5Min}" Margin="0,0,8,0"/>
         <Button x:Name="M15" Content="{DynamicResource Loc15Min}" Margin="0,0,8,0"/>
         <Button x:Name="M30" Content="{DynamicResource Loc30Min}" Margin="0,0,8,0"/>
         <Button x:Name="M60" Content="{DynamicResource Loc1Hour}" Margin="0,0,8,0"/>
-        <TextBlock x:Name="CustomLabel" Margin="10,0,0,0" VerticalAlignment="Center" Style="{StaticResource Detail}"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+        <TextBlock x:Name="CustomLabel" VerticalAlignment="Center" Style="{StaticResource Detail}"/>
         <TextBox x:Name="Minutes" MaxLength="4" Width="72" Margin="8,0,0,0" AutomationProperties.Name="{DynamicResource LocIntervalInMinutes}"/>
         <TextBlock Text="{DynamicResource LocMin}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        </StackPanel>
        </WrapPanel>
-       <StackPanel Orientation="Horizontal" Margin="0,12,0,0" AutomationProperties.Name="{DynamicResource LocDisplayOrder}">
+       <StackPanel Orientation="Horizontal" Margin="0,4,0,0" AutomationProperties.Name="{DynamicResource LocDisplayOrder}">
         <RadioButton x:Name="Together" Content="{DynamicResource LocBothAtOnce}" ToolTip="{DynamicResource LocChangeAllDisplaysAtOnceOnTheTimer}"/>
         <RadioButton x:Name="Alternate" Margin="8,0,0,0" Content="{DynamicResource LocOneAtATime}" ToolTip="{DynamicResource LocTheFirstDisplayIsRandomTheRestFollowInOr}"/>
        </StackPanel>
@@ -393,10 +476,7 @@
      </Border>
      <Border x:Name="Group2" Style="{StaticResource Group}">
       <StackPanel>
-       <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-        <TextBlock Style="{StaticResource Symbol}" Foreground="{DynamicResource Accent}" Text="&#xE7F4;"/>
-        <TextBlock Text="{DynamicResource LocTransition}" FontSize="18" FontWeight="SemiBold"/>
-       </StackPanel>
+       <ContentControl x:Name="Section2" Style="{StaticResource SectionHeading}" Tag="{StaticResource TransitionIcon}" Content="{DynamicResource LocTransition}"/>
        <WrapPanel x:Name="Effects" Margin="0,0,0,6" AutomationProperties.Name="{DynamicResource LocTransition}">
         <RadioButton x:Name="Effect0" Margin="0,0,0,6" Content="{DynamicResource LocRandom}" ToolTip="{DynamicResource LocChooseADifferentTransitionEachTime}"/>
         <RadioButton x:Name="Effect1" Content="{DynamicResource LocFade}" Margin="8,0,0,6" ToolTip="{DynamicResource LocBlendOneImageIntoTheNext}"/>
@@ -410,16 +490,16 @@
         <Border x:Name="DemoBox" Background="{DynamicResource Outline}" Width="208" Height="117" CornerRadius="8">
          <Grid x:Name="DemoHost" ClipToBounds="True"><Image x:Name="DemoImage" Stretch="UniformToFill"/></Grid>
         </Border>
-        <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+        <StackPanel x:Name="DemoActions" Margin="16,0,0,0" VerticalAlignment="Center">
          <TextBlock x:Name="DemoHint" Style="{StaticResource Detail}"/>
-         <WrapPanel Margin="0,8,0,0"><Button x:Name="DemoButton" Margin="0,0,6,0"/><Button x:Name="DemoZoom" Padding="10,0"/></WrapPanel>
+         <WrapPanel><Button x:Name="DemoButton" Margin="0,8,6,0"/><Button x:Name="DemoZoom" Margin="0,8,0,0" Padding="10,0"/></WrapPanel>
         </StackPanel>
        </DockPanel>
       </StackPanel>
      </Border>
      <Border x:Name="Group3" Style="{StaticResource Group}">
       <StackPanel x:Name="FolderSettings">
-       <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><Path Data="{StaticResource FolderIcon}" Width="20" Height="17" Stroke="{DynamicResource Accent}" StrokeThickness="1.4" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,10,0"/><TextBlock FontWeight="SemiBold" FontSize="18" Text="{DynamicResource LocPhotoFolders}"/></StackPanel>
+       <ContentControl x:Name="Section3" Style="{StaticResource SectionHeading}" Tag="{StaticResource PhotoFoldersIcon}" Content="{DynamicResource LocPhotoFolders}"/>
        <TextBlock x:Name="Summary" Style="{StaticResource Detail}" Margin="0,0,0,4"/>
        <DockPanel Margin="0,8,0,0">
         <Button x:Name="PickWide" AutomationProperties.Name="{DynamicResource LocChooseLandscapeFolder}" DockPanel.Dock="Right" Margin="8,0,0,0" Content="{DynamicResource LocBrowse}"/>
@@ -466,12 +546,25 @@
        </StackPanel>
       </StackPanel>
      </Border>
-     <Border x:Name="Group4" Style="{StaticResource Group}" Margin="0">
+     <Border x:Name="Group4" Style="{StaticResource Group}">
       <StackPanel>
-       <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><TextBlock Style="{StaticResource Symbol}" Foreground="{DynamicResource Accent}" Text="&#xE770;"/><TextBlock FontWeight="SemiBold" FontSize="18" Text="{DynamicResource LocSystemAlt}"/></StackPanel>
+       <ContentControl x:Name="Section4" Style="{StaticResource SectionHeading}" Tag="{StaticResource SystemIcon}" Content="{DynamicResource LocSystemAlt}"/>
        <CheckBox x:Name="Auto" Content="{DynamicResource LocStartInTheTrayAndRunTheSlideshowAtSignIn}"/>
-       <CheckBox x:Name="MenuNext"/>
-       <TextBlock x:Name="MenuHint" Style="{StaticResource Detail}" Margin="43,0,0,6"/>
+       <Grid HorizontalAlignment="Left">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <CheckBox x:Name="MenuNext">
+         <CheckBox.ContentTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate></CheckBox.ContentTemplate>
+        </CheckBox>
+        <Button x:Name="MenuInfo" Grid.Column="1" Style="{StaticResource Quiet}" Width="28" Height="28" Margin="4,0,0,0"
+                VerticalAlignment="Center" Foreground="{DynamicResource Muted}" ToolTipService.ShowDuration="15000">
+         <TextBlock Style="{StaticResource Symbol}" Text="&#xE946;" Margin="0"/>
+         <Button.ToolTip>
+          <ToolTip Placement="Bottom" VerticalOffset="4" Padding="12,8">
+           <TextBlock MaxWidth="320" TextWrapping="Wrap" FontFamily="Segoe UI" FontSize="13"/>
+          </ToolTip>
+         </Button.ToolTip>
+        </Button>
+       </Grid>
        <TextBlock x:Name="PauseLabel" Margin="0,10,0,4" FontWeight="SemiBold"/>
        <CheckBox x:Name="Quiet" Content="{DynamicResource LocPauseForFullScreenGamesAndVideo}"/>
        <CheckBox x:Name="Battery" Content="{DynamicResource LocPauseOnBattery}"/>
@@ -484,10 +577,10 @@
        <Button x:Name="Restore" Margin="0,12,0,0" HorizontalAlignment="Left" Content="{DynamicResource LocRestoreWindowsBackgroundAlt}" ToolTip="{DynamicResource LocStopAndRestoreYourPreviousWallpaperOrWin}" ToolTipService.ShowOnDisabled="True"/>
       </StackPanel>
      </Border>
-     <Border x:Name="Group5" Style="{StaticResource Group}" Margin="0,12,0,0">
+     <Border x:Name="Group5" Style="{StaticResource Group}">
       <StackPanel>
-       <TextBlock Text="{DynamicResource LocAbout}" FontWeight="SemiBold" FontSize="18"/>
-       <TextBlock x:Name="AboutVersion" Margin="0,8,0,0" FontWeight="SemiBold"/>
+       <ContentControl x:Name="Section5" Style="{StaticResource SectionHeading}" Tag="{StaticResource AboutIcon}" Content="{DynamicResource LocAbout}"/>
+       <TextBlock x:Name="AboutVersion" FontWeight="SemiBold"/>
        <WrapPanel Margin="0,5,0,5">
         <WrapPanel.Resources>
          <Style TargetType="TextBox">
@@ -510,18 +603,20 @@
      </Border>
     </StackPanel>
    </ScrollViewer>
-  <ScrollViewer Grid.Row="1" x:Name="KeysPane" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
-   <StackPanel MaxWidth="720" Margin="4,12,4,0">
+  <ScrollViewer x:Name="KeysPane" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+   <StackPanel Margin="0,0,0,8">
     <Button x:Name="KeysBack" Content="{DynamicResource LocBackToSettings}" HorizontalAlignment="Left"/>
-    <TextBlock Text="{DynamicResource LocShortcuts}" FontSize="25" FontWeight="SemiBold" Margin="0,20,0,6"/>
+    <ContentControl Style="{StaticResource SectionHeading}" Tag="{StaticResource KeyboardIcon}" Content="{DynamicResource LocShortcuts}" Margin="0,20,0,12"/>
     <TextBlock Style="{StaticResource Detail}" Text="{DynamicResource LocClickAButtonOnTheRightThenPressAShortcut}" Margin="0,0,0,20"/>
-    <DockPanel Margin="0,5"><Button x:Name="Key0" DockPanel.Dock="Right" Width="230"/><TextBlock Text="{DynamicResource LocChangeAllWallpapers}" VerticalAlignment="Center" FontSize="16"/></DockPanel>
-    <DockPanel Margin="0,5"><Button x:Name="Key1" DockPanel.Dock="Right" Width="230"/><TextBlock Text="{DynamicResource LocPreviousWallpapers}" VerticalAlignment="Center" FontSize="16"/></DockPanel>
-    <DockPanel Margin="0,5"><Button x:Name="Key2" DockPanel.Dock="Right" Width="230"/><TextBlock Text="{DynamicResource LocFirstLandscapeDisplay}" VerticalAlignment="Center" FontSize="16"/></DockPanel>
-    <DockPanel Margin="0,5"><Button x:Name="Key3" DockPanel.Dock="Right" Width="230"/><TextBlock Text="{DynamicResource LocFirstPortraitDisplay}" VerticalAlignment="Center" FontSize="16"/></DockPanel>
-    <DockPanel Margin="0,5"><Button x:Name="Key4" DockPanel.Dock="Right" Width="230"/><TextBlock Text="{DynamicResource LocStartOrPauseTheSlideshow}" VerticalAlignment="Center" FontSize="16"/></DockPanel>
+    <DockPanel Margin="0,5"><Button x:Name="Key0" DockPanel.Dock="Right" Width="230"/><TextBlock Text="{DynamicResource LocChangeAllWallpapers}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="16"/></DockPanel>
+    <DockPanel Margin="0,5"><Button x:Name="Key1" DockPanel.Dock="Right" Width="230"/><TextBlock Text="{DynamicResource LocPreviousWallpapers}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="16"/></DockPanel>
+    <DockPanel Margin="0,5"><Button x:Name="Key2" DockPanel.Dock="Right" Width="230"/><TextBlock Text="{DynamicResource LocFirstLandscapeDisplay}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="16"/></DockPanel>
+    <DockPanel Margin="0,5"><Button x:Name="Key3" DockPanel.Dock="Right" Width="230"/><TextBlock Text="{DynamicResource LocFirstPortraitDisplay}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="16"/></DockPanel>
+    <DockPanel Margin="0,5"><Button x:Name="Key4" DockPanel.Dock="Right" Width="230"/><TextBlock Text="{DynamicResource LocStartOrPauseTheSlideshow}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="16"/></DockPanel>
    </StackPanel>
   </ScrollViewer>
+    </Grid>
+   </Grid>
    <StackPanel Grid.Row="2">
     <TextBlock x:Name="OverrideNotice" Visibility="Collapsed" Text="{DynamicResource LocOverrideNotice}" Margin="4,10,4,0" Style="{StaticResource Detail}" Foreground="{DynamicResource Warning}" TextWrapping="Wrap"/>
     <TextBlock x:Name="Status" Visibility="Collapsed" Margin="4,10,4,0" Style="{StaticResource Detail}" TextTrimming="CharacterEllipsis" MaxHeight="44"/>

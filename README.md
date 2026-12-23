@@ -35,7 +35,7 @@ Choose a file under **Assets** in [DuoWall 6.4.0](https://github.com/gkhabada/Du
 [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
 1. Click **Choose folder** on the [welcome screen](docs/screenshots/welcome.png). Choose a local folder with JPEG, PNG or BMP files. Put them directly in that folder.
-2. Check the preview. In **Settings → Photo folders**, choose folders by orientation or override the choice for an individual display. Use Windows **Extend** mode for independent backgrounds.
+2. Check the preview. In **Settings → Folders**, choose folders by orientation or override the choice for an individual display. Use Windows **Extend** mode for independent backgrounds.
 3. Pick an interval and click **Start**. Closing the window keeps the slideshow running. The tray exit command restores the previous background when available.
 
 ## Make it yours
@@ -49,6 +49,8 @@ Choose a file under **Assets** in [DuoWall 6.4.0](https://github.com/gkhabada/Du
 | Change your setup | Rotate, add or disconnect a display. Automatic folders follow orientation. An override stays with its monitor. |
 
 ### New in 6.4.0
+
+The [settings sidebar](docs/screenshots/widgets-settings.png) keeps all six sections in view. Use ↑ and ↓ when the sidebar has focus. Changes apply automatically. Close settings with **×** or **Esc**. DuoWall remembers the last section until you exit.
 
 Each widget now has its own style, size and color. Choose from 15 styles, or use **Style all** for a matching set on one display. **Current** shows only enabled widgets. **Preview** lets you try a style before turning a widget on.
 
@@ -64,7 +66,7 @@ Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Mo
 
 ### New in 6.2.0
 
-- **Go to section** jumps to any of six settings groups. Click **×** beside it or press **Esc** to return to the main window. While paused, new photos stay in preview until you resume.
+- While paused, new photos stay in preview until you resume.
 - Widget names open the controls. Use the switches to enable widgets. **Zoom in** enlarges the selected detail in the editor only.
 - **Arrange** previews a layout for the selected display. It may reduce sizes to avoid collisions. **Apply** saves it, **Undo** reverts the last widget edit in the current session. Manual overlaps remain possible and are highlighted.
 
