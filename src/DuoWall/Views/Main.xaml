@@ -326,8 +326,8 @@
        <StackPanel x:Name="PartRows">
         <StackPanel x:Name="PartControls" Margin="0,0,0,10">
         <TextBlock x:Name="EnableHelp" Style="{StaticResource Detail}" Margin="2,12,0,0"/>
-        <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2" Margin="0,10,0,0" Visibility="{Binding Visibility, ElementName=ClockModes}"><UniformGrid x:Name="ClockModes" Rows="1"/></Border>
-        <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2" Margin="0,10,0,0" Visibility="{Binding Visibility, ElementName=TimeModes}"><UniformGrid x:Name="TimeModes" Rows="1"/></Border>
+        <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2" Margin="0,6,0,0" Visibility="{Binding Visibility, ElementName=ClockModes}"><UniformGrid x:Name="ClockModes" Rows="1"/></Border>
+        <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2" Margin="0,6,0,0" Visibility="{Binding Visibility, ElementName=TimeModes}"><UniformGrid x:Name="TimeModes" Rows="1"/></Border>
         <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2" Margin="0,10,0,0" Visibility="{Binding Visibility, ElementName=DateModes}"><UniformGrid x:Name="DateModes" Rows="1"/></Border>
         <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2" Margin="0,10,0,0" Visibility="{Binding Visibility, ElementName=SunModes}"><UniformGrid x:Name="SunModes" Rows="1"/></Border>
         <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2" Margin="0,10,0,0" Visibility="{Binding Visibility, ElementName=PrayerModes}"><UniformGrid x:Name="PrayerModes" Rows="1"/></Border>
@@ -342,6 +342,12 @@
           </Button>
          </DockPanel>
          <TextBlock x:Name="PlaceDetail" Style="{StaticResource Detail}" Margin="0,5,0,0"/>
+        </StackPanel>
+        <StackPanel x:Name="DigitPanel" Margin="0,6,0,0">
+         <TextBlock x:Name="DigitTitle" FontWeight="SemiBold" Margin="1,0,0,4"/>
+         <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2"><Grid x:Name="DigitModes">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="0.7*"/><ColumnDefinition Width="0.94*"/><ColumnDefinition Width="1.18*"/><ColumnDefinition Width="1.18*"/></Grid.ColumnDefinitions>
+         </Grid></Border>
         </StackPanel>
         <CheckBox x:Name="Seconds"/>
         <CheckBox x:Name="Depth"/>

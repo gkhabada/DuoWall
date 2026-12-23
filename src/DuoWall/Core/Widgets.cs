@@ -19,7 +19,9 @@ namespace Duo {
   internal int[] Styles={1,1,1,1},Colors=new int[Parts];
   internal int Style{get{return Styles[0];}set{for(int i=0;i<Parts;i++)Styles[i]=value;}}
   internal bool Analog;
-  internal bool Clock,Calendar,Seconds,Twelve,Animate=true;
+  internal bool Clock,Calendar,Seconds,Twelve;
+  // The legacy animation flag maps to Off (0) or Lift (1) without rewriting profiles.
+  internal int DigitEffect=1;
   internal const int Parts=4;
   internal int City,SunMode,PrayerMode;
   internal int SunCity;
@@ -148,7 +150,7 @@ namespace Duo {
   }
   internal void RestoreEdit(WidgetOptions from){
    CopyGeometry(from);Styles=(int[])from.Styles.Clone();Colors=(int[])from.Colors.Clone();
-   Format=from.Format;Clock=from.Clock;Calendar=from.Calendar;Seconds=from.Seconds;Twelve=from.Twelve;Analog=from.Analog;
+   Format=from.Format;Clock=from.Clock;Calendar=from.Calendar;Seconds=from.Seconds;Twelve=from.Twelve;Analog=from.Analog;DigitEffect=from.DigitEffect;
    Sun=from.Sun;Prayers=from.Prayers;Depth=from.Depth;City=from.City;SunCity=from.SunCity;
    SunMode=from.SunMode;PrayerMode=from.PrayerMode;Recent=(int[])from.Recent.Clone();
   }
@@ -157,7 +159,7 @@ namespace Duo {
   }
   static int Unit(double value){return (int)Math.Round(value*10000);}
   internal string Encode(){
-   return "v2:"+string.Join(",",new[]{Style,Format,Colors[0],Clock?1:0,Calendar?1:0,Seconds?1:0,Twelve?1:0,Animate?1:0,
+   return "v2:"+string.Join(",",new[]{Style,Format,Colors[0],Clock?1:0,Calendar?1:0,Seconds?1:0,Twelve?1:0,DigitEffect,
     Scale[0],Scale[1],Unit(Position[0].X),Unit(Position[0].Y),Unit(Position[1].X),Unit(Position[1].Y),
     Sun?1:0,Prayers?1:0,SunMode,PrayerMode,City,Depth?1:0,Scale[2],Scale[3],Unit(Position[2].X),Unit(Position[2].Y),Unit(Position[3].X),Unit(Position[3].Y),SunCity,Recent.Length}.Concat(Recent).Concat(Styles.Skip(1)).Concat(Colors.Skip(1)).Concat(new[]{Analog?1:0}));
   }
@@ -169,6 +171,7 @@ namespace Duo {
    int fields=parts.Length-(modern?7:0);
    if(modern){
     if(fields<28)return null;
+    max[7]=3;
     max[8]=max[9]=max[20]=max[21]=Sizes.Length-1;
    }
    bool old=!modern&&(fields==14||fields==26);
@@ -196,7 +199,7 @@ namespace Duo {
     analog=parts[fields+6]=="1";
    }else foreach(int i in new[]{8,9,20,21})v[i]=LegacyScale[v[i]];
    return new WidgetOptions{Styles=styles,Colors=colors,Analog=analog,Format=v[1],Clock=v[3]==1,Calendar=v[4]==1,Seconds=v[5]==1,
-    Twelve=v[6]==1,Animate=v[7]==1,Sun=v[14]==1,Prayers=v[15]==1,SunMode=v[16],PrayerMode=v[17],City=v[18],SunCity=sun,Recent=recent,Depth=v[19]==1,
+    Twelve=v[6]==1,DigitEffect=v[7],Sun=v[14]==1,Prayers=v[15]==1,SunMode=v[16],PrayerMode=v[17],City=v[18],SunCity=sun,Recent=recent,Depth=v[19]==1,
     Scale=new[]{v[8],v[9],v[20],v[21]},
     Position=new[]{new Point(v[10]/10000.0,v[11]/10000.0),new Point(v[12]/10000.0,v[13]/10000.0),
      new Point(v[22]/10000.0,v[23]/10000.0),new Point(v[24]/10000.0,v[25]/10000.0)}};

@@ -116,6 +116,8 @@ namespace Duo {
   readonly List<Frame> frames=new List<Frame>();
   readonly List<HwndSource> windows=new List<HwndSource>();
   readonly List<Grid> layers=new List<Grid>();
+  readonly HashSet<string> revealed=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  internal bool Reveals(MonitorInfo monitor){return revealed.Contains(monitor.Id);}
   readonly List<Action> remove=new List<Action>();
   readonly DispatcherTimer cleanup=new DispatcherTimer();
   readonly Transition effect;
@@ -182,6 +184,7 @@ namespace Duo {
      try{
       var layer=Compose(null,f.After,new SolidColorBrush(background));
       place(f.Monitor,layer);
+      revealed.Add(f.Monitor.Id);
       layers.Add(layer);
      }catch(Exception){ /* Keep successful displays if one surface is unavailable. */ }
     }
@@ -195,6 +198,26 @@ namespace Duo {
   }
   static DoubleAnimation Ease(double from,double to){
    return new DoubleAnimation(from,to,TimeSpan.FromMilliseconds(Duration)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseInOut}};
+  }
+  // Explorer does not expose a frame clock. Allow time for it to decode the new
+  // wallpaper. In our own effects follow the mask at the centre of each widget.
+  static double TimeAt(double progress){
+   return Duration*Math.Acos(1-2*Math.Max(0,Math.Min(1,progress)))/Math.PI;
+  }
+  internal DoubleAnimation Tone(double x,double y,bool explorer){
+   double start=0,end=Duration;
+   if(explorer){start=550;end=1450;}
+   else if(effect==Transition.Wave){
+    double p=(x+.3*(y-.35))/1.09;
+    start=TimeAt((p+.15)/2.55);end=TimeAt((p+1.4)/2.55);
+   }else if(effect==Transition.Bloom){
+    double p=Math.Sqrt((x-.5)*(x-.5)+(y-.5)*(y-.5))/.75;
+    start=TimeAt(p/1.8);end=TimeAt((p+.8)/1.8);
+   }
+   var fade=Ease(0,1);
+   fade.BeginTime=TimeSpan.FromMilliseconds(start);
+   fade.Duration=TimeSpan.FromMilliseconds(end-start);
+   return fade;
   }
   static void Animate(Grid layer,Transition kind,EventHandler completed=null){
    var incoming=layer.Children[layer.Children.Count-1];
@@ -266,7 +289,7 @@ namespace Duo {
   public void Dispose(){
    cleanup.Stop();frames.Clear();
    foreach(var detach in remove)detach();
-   remove.Clear();layers.Clear();
+   remove.Clear();layers.Clear();revealed.Clear();
    foreach(var view in windows){
     try{view.Dispose();}catch(Exception){}
    }

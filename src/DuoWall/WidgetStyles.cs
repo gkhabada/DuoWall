@@ -9,28 +9,10 @@ using System.Windows.Media.Imaging;
 
 namespace Duo {
  partial class Program {
-  // Style changes can affect any footprint. Preserve intentional overlaps.
-  void AvoidStyleOverlap(WidgetOptions next){
-   var current=selected.Options;
-   int changed=0;
-   for(int i=0;i<WidgetOptions.Parts;i++)
-    if(next.Enabled(i)&&next.Natural(i)!=current.Natural(i))changed|=1<<i;
-   if(next.Docked&&(changed&4)!=0)changed|=1;
-   if(changed==0)return;
-   var m=selected.Monitor;
-   if(current.Conflicts(m.W,m.H,selected.Light,opt.Fit)!=0)return;
-   for(int pass=0;pass<2;pass++){
-    if(next.Conflicts(m.W,m.H,selected.Light,opt.Fit)==0)return;
-    for(int i=0;i<WidgetOptions.Parts;i++)
-     if(((changed&(1<<i))!=0)==(pass==0))FreeSlot(next,i);
-   }
-   if(next.Conflicts(m.W,m.H,selected.Light,opt.Fit)!=0)
-    Array.Copy(current.Position,next.Position,WidgetOptions.Parts);
-  }
+  // A style changes appearance only. Arrangement is a separate, explicit action.
   WidgetOptions StyleChoice(int id){
    var next=selected.Options.Copy();
    next.Styles[part]=id;
-   AvoidStyleOverlap(next);
    return next;
   }
   void Styles(bool open){
@@ -57,7 +39,7 @@ namespace Duo {
    for(int i=1;i<=WidgetOptions.StyleCount;i++){
     int id=i;
     bool chosen=id==selected.Options.Styles[part];
-    var o=selected.Options.Copy();o.Styles[part]=id;
+    var o=StyleChoice(id);
     var stack=new StackPanel{Width=163};
     var scene=StyleArt(selected,o,true);
     scene.Clip=new RectangleGeometry(new Rect(0,0,scene.Width,scene.Height),11,11);
@@ -100,8 +82,7 @@ namespace Duo {
     string hint=off?L.T("Виджет выключен. Стиль можно выбрать заранее.","Widget off. You can choose a style in advance."):
      before?L.T("Текущее расположение","Current layout"):
      preview.Conflicts(m.W,m.H,selected.Light,opt.Fit)!=0?L.T("Виджеты пересекаются. После выбора нажмите «Расставить».","Widgets overlap. Use Arrange after applying."):
-     !preview.Position.SequenceEqual(selected.Options.Position)?L.T("Виджеты сдвинутся, чтобы не перекрывать друг друга.","Widgets will move to avoid overlap."):
-     L.T("Размер и положение сохранятся.","Size and position stay the same.");
+     L.T("Масштаб и выбранная позиция сохранятся.","Scale and saved position stay the same.");
     Txt("StyleHint").Text=PartName(part)+" · "+hint;
    }
    var scene=StyleArt(selected,preview,false);
@@ -127,7 +108,7 @@ namespace Duo {
      o.Style=id;o.Analog=candidate.Analog;o.Format=candidate.Format;
      o.SunMode=candidate.SunMode;o.PrayerMode=candidate.PrayerMode;
     }))return;
-   }else if(!zooming&&!Modify(o=>{o.Styles[part]=id;Array.Copy(candidate.Position,o.Position,WidgetOptions.Parts);}))return;
+   }else if(!zooming&&!Modify(o=>o.Styles[part]=id))return;
    ReturnFromStyles();
   }
   void UpdateWidgetArt(){

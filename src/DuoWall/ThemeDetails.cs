@@ -64,13 +64,15 @@ namespace Duo {
      Label(now.Year.ToString(),65,y,14,fg,Plain,51);
     }else Label(month+"  "+now.Year,0,y,16,fg,type,186);
    }
+   // Leave room for the first and last day inside rounded week cards.
+   double step=!week||id==13||id==14?27:id==5||id==15||id==3?28:30;
    for(int i=0;i<7;i++){
-    double x=(i-3)*(week?30:27);
+    double x=(i-3)*step;
     string name=culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((i+1)%7)).TrimEnd('.');
     if(week){
      bool today=i==weekday;
      double y=header?12:0;
-     if(id==3)dc.DrawRoundedRectangle(today?chosen:dark?Ivory:Tile,null,new Rect(x-14,-13,28,26),4,4);
+     if(id==3)dc.DrawRoundedRectangle(today?chosen:dark?Ivory:Tile,null,new Rect(x-13,-11,26,22),4,4);
      else if(today&&id==6)Dot(x,y+8,12,chosen);
      else if(today)dc.DrawRoundedRectangle(chosen,null,new Rect(x-13,y-21,26,42),13,13);
      Brush c=today?selectedInk:fg;
@@ -79,13 +81,18 @@ namespace Duo {
     }else Label(name,x,-45,10.5,fg,Plain,24);
    }
    if(week)return;
-   double dy=(id==14?133.0:115.0)/rows;
+   double dy=(id==14?133.0:id==6?120.0:115.0)/rows;
    for(int i=0;i<count;i++){
     int cell=i+first;
-    double x=(cell%7-3)*27,y=-33+dy*(cell/7+.5);
+    double x=(cell%7-3)*27,y=(id==6?-35:-33)+dy*(cell/7+.5);
     bool today=i+1==now.Day;
-    if(today)Dot(x,y,Math.Min(11,dy*.48),chosen);
-    Label((i+1).ToString(),x,y,13,today?selectedInk:fg,today?Bold:type,24);
+    bool ring=today&&id==6;
+    if(ring){
+     double radius=Math.Min(11,dy/2);
+     dc.DrawEllipse(null,new Pen(dark?Strong[4]:RingMinutes,2),new Point(x,y),radius,radius);
+    }
+    else if(today)Dot(x,y,Math.Min(11,dy*.48),chosen);
+    Label((i+1).ToString(),x,y,13,today&&!ring?selectedInk:fg,today?Bold:type,24);
    }
   }
   void NextPrayer(int id,string city,string name,string time,string remaining){
@@ -131,8 +138,13 @@ namespace Duo {
    Label(name+"  "+time,18,top?10:-10,20,fg,font,150);
    Label(wait,18,top?-13:13,13,fg,Plain,150);
   }
+  void PrayerHighlight(int id,Rect bounds){
+   double radius=id==4?2:id==8?3:id==13||id==14?12:6;
+   dc.DrawRoundedRectangle(accent,null,bounds,radius,radius);
+  }
   void ThemeList(int id,string title,string city,string[] names,DayTimes place,DateTime t,int active){
    bool portal=id==9,panorama=id==14;
+   var type=portal||id==4||id==12?Serif:Bold;
    if(portal){
     IconMoon(0,-103,accent);
     Label(city,0,-69,20,fg,Serif,159);
@@ -141,16 +153,16 @@ namespace Duo {
     IconMoon(-76,-78,accent);Label(city,13,-78,17,fg,Bold,142);
     if(active<0)Label(title,0,-54,12,fg,Plain,178);
    }else{
-    Label(city,0,-79,14,fg,Bold,166);
+    Label(city,0,-79,14,fg,type,166);
     Label(title,0,-55,13,fg,Plain,183);
    }
    for(int i=0;i<5;i++){
-    double y=portal?-2+i*28:panorama?(active<0?-25+i*29:-42+i*31):-26+i*26;
+    double y=portal?-2+i*28:panorama?(active<0?-25+i*29:-42+i*31):-26+i*25;
     bool current=active==i;
     Brush text=current?markerInk:fg;
-    if(current)dc.DrawRoundedRectangle(accent,null,new Rect(-88,y-12,176,24),6,6);
+    if(current)PrayerHighlight(id,new Rect(-88,y-12,176,24));
     int minutes=place.Prayer(t,i);
-    Label(names[i],-46,y,15,text,portal?Serif:Bold,78);
+    Label(names[i],-46,y,15,text,type,78);
     Label(DayTimes.Time(minutes)+(minutes>=1440?"+":""),51,y,15,text,Bold,68);
    }
   }
@@ -162,7 +174,8 @@ namespace Duo {
    }
    g.Freeze();return g;
   }
-  static readonly Geometry GoldenArc=SunCurve(320,71),IceArc=SunCurve(126,39),RegularArc=SunCurve(175,42);
+  const double GoldenHeight=67;
+  static readonly Geometry GoldenArc=SunCurve(320,GoldenHeight),IceArc=SunCurve(126,39),RegularArc=SunCurve(175,42);
   static readonly Geometry Pointer=Shape("M-5 -3 H5 L0 5Z");
   static readonly Geometry HalfSun=Shape("M-8 2 A8 8 0 0 1 8 2Z");
   static readonly Geometry HillClip=ClipHills();
@@ -180,11 +193,11 @@ namespace Duo {
      Label("↓ "+down,47,68,17,opt.Colors[2]==2||fg==Dark?White:fg,Bold,85);return;
     }
     bool wide=id==7,narrow=id==15;
-    double width=wide?320:narrow?126:175,height=wide?71:narrow?39:42;
+    double width=wide?320:narrow?126:175,height=wide?GoldenHeight:narrow?39:42;
     double y=wide?25:8,x=width*(progress-.5),dy=y-height*Math.Sin(Math.PI*progress);
     dc.PushTransform(new TranslateTransform(0,y));
     dc.DrawGeometry(null,new Pen(accent,1.3),wide?GoldenArc:narrow?IceArc:RegularArc);dc.Pop();
-    Dot(x,dy,wide?12:8,Glow);Dot(x,dy,wide?5:4,accent);
+    Dot(x,dy,wide?9:8,Glow);Dot(x,dy,wide?5:4,accent);
     double labelX=wide?153:narrow?42:70;
     Label(wide||narrow?up:"↑ "+up,-labelX,wide?41:30,wide?12:14,fg,Bold,wide?52:60);
     Label(wide||narrow?down:"↓ "+down,labelX,wide?41:30,wide?12:14,fg,Bold,wide?52:60);

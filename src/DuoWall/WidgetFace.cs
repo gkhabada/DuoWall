@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace Duo {
  sealed partial class WidgetFace:FrameworkElement {
@@ -32,15 +33,138 @@ namespace Duo {
    Geometry clip=index==0&&o.Depth&&sample!=null&&sample.Ridge!=null?sample.Ridge.Mask(area,o.Natural(0),w,h,fit):null;
    Set(o,index,sample!=null&&sample.Bright(area,w,h,fit,matte),DateTime.Now,clip,index<2&&ThemeLayouts.ArchPair(o,w,h));
   }
+  AnimationClock outgoing,incoming;
+  bool nextLight;
+  internal bool Blending{get{return incoming!=null;}}
+  internal void EndTone(){
+   if(incoming==null)return;
+   incoming.Completed-=ToneDone;
+   incoming=outgoing=null;
+   InvalidateVisual();
+  }
+  void ToneDone(object sender,EventArgs e){
+   // During a desktop reveal the real wallpaper is still the old one.
+   // Hold the final colours until commit or cancellation.
+   if(sender==incoming&&bright==nextLight)EndTone();
+  }
+  internal void BlendTo(bool light,WallpaperMotion motion,double x,double y,bool explorer){
+   EndTone();
+   if(opt==null||motion==null||bright==light||Hidden||opt.Colors[part]!=0)return;
+   // These styles have a fixed palette in Auto mode (see DrawTheme).
+   int id=opt.Styles[part];
+   if(id==2||id==3||id==4||id==8||id==9||id==13||id==14||id==10&&part==3)return;
+   var fade=motion.Tone(x,y,explorer);
+   incoming=fade.CreateClock();
+   fade.From=1;fade.To=0;
+   outgoing=fade.CreateClock();
+   nextLight=light;
+   incoming.Completed+=ToneDone;
+   InvalidateVisual();
+  }
   internal void Set(WidgetOptions options,int index,bool light,DateTime time,Geometry clip=null,bool joined=false){
+   if(Blending&&(light!=nextLight||index!=part||options.Colors[index]!=0||options.Styles[index]!=opt.Styles[part]))EndTone();
+   EndDigits();
    mask=clip;archPair=joined;
    opt=options;part=index;bright=light;now=time;InvalidateVisual();
   }
   internal void Tick(DateTime time){
    if(opt==null||Hidden)return;
    if(now.Date!=time.Date||part!=1&&(now.Minute!=time.Minute||now.Hour!=time.Hour||part==0&&opt.Seconds&&now.Second!=time.Second)){
-    now=time;InvalidateVisual();
+    var previous=now;
+    now=time;
+    if(part==0&&!opt.Analog&&opt.DigitEffect!=0)StartDigits(previous,IsVisible&&WallpaperMotion.Allowed());
+    InvalidateVisual();
    }
+  }
+  // One short WPF timeline per clock change, shared by every changing glyph.
+  // Distances are in cell heights so the same motion works for all typefaces.
+  sealed class DigitChange {
+   internal readonly string Previous;
+   internal readonly AnimationClock In,Out;
+   internal readonly TranslateTransform Rise,Fall;
+   internal DigitChange(string previous,int effect){
+    Previous=previous;
+    bool roll=effect==2;
+    double travel=roll?1.02:effect==1?.15:0;
+    var duration=TimeSpan.FromMilliseconds(roll?380:effect==1?320:260);
+    var animation=new DoubleAnimation(roll?1:0,1,duration){
+     EasingFunction=new CubicEase{EasingMode=roll?EasingMode.EaseInOut:EasingMode.EaseOut}};
+    In=animation.CreateClock();
+    animation.From=1;animation.To=roll?1:0;Out=animation.CreateClock();
+    if(travel==0)return;
+    Rise=new TranslateTransform();Fall=new TranslateTransform(0,travel);
+    animation.From=0;animation.To=-travel;
+    Rise.ApplyAnimationClock(TranslateTransform.YProperty,animation.CreateClock());
+    animation.From=travel;animation.To=0;
+    Fall.ApplyAnimationClock(TranslateTransform.YProperty,animation.CreateClock());
+   }
+  }
+  DigitChange digits;
+  internal bool ChangingDigits{get{return digits!=null;}}
+  string ClockText(DateTime t){
+   return t.ToString((opt.Twelve?"hh":"HH")+":mm"+(opt.Seconds?":ss":""),CultureInfo.InvariantCulture);
+  }
+  internal void EndDigits(){
+   if(digits==null)return;
+   digits.In.Completed-=DigitsDone;
+   digits=null;InvalidateVisual();
+  }
+  void DigitsDone(object sender,EventArgs e){
+   if(digits!=null&&sender==digits.In)EndDigits();
+  }
+  internal void StartDigits(DateTime previous,bool allowed){
+   EndDigits();
+   if(!allowed||part!=0||opt==null||!opt.Clock||opt.Analog||opt.DigitEffect==0||Hidden)return;
+   // Resuming after sleep or correcting the system clock should show the time immediately.
+   long unit=opt.Seconds?TimeSpan.TicksPerSecond:TimeSpan.TicksPerMinute;
+   if(now.Ticks/unit-previous.Ticks/unit!=1)return;
+   digits=new DigitChange(ClockText(previous),opt.DigitEffect);
+   digits.In.Completed+=DigitsDone;
+   InvalidateVisual();
+  }
+  internal void PreviewDigits(){
+   if(opt!=null&&opt.Clock&&!opt.Analog&&opt.DigitEffect!=0)
+    StartDigits(now.AddSeconds(opt.Seconds?-1:-60),WallpaperMotion.Allowed());
+  }
+  void DrawCell(char value,int index,Rect cell,Action<char> draw){
+   if(digits==null||digits.Previous[index]==value){draw(value);return;}
+   dc.PushClip(new RectangleGeometry(cell));
+   for(int i=0;i<2;i++){
+    bool entering=i==1;
+    var shift=entering?digits.Fall:digits.Rise;
+    dc.PushOpacity(entering&&opt.DigitEffect!=2?0:1,entering?digits.In:digits.Out);
+    if(shift!=null){
+     dc.PushTransform(new ScaleTransform(1,cell.Height));
+     dc.PushTransform(shift);
+     dc.PushTransform(new ScaleTransform(1,1/cell.Height));
+    }
+    draw(entering?value:digits.Previous[index]);
+    if(shift!=null){dc.Pop();dc.Pop();dc.Pop();}
+    dc.Pop();
+   }
+   dc.Pop();
+  }
+  // Keep the original text layout, including punctuation and AM/PM. Replace
+  // only the changing digits with moving glyphs while the effect is active.
+  void TimeLabel(string value,double x,double y,double size,Brush color,Typeface font,double limit,int offset=0){
+   if(digits==null){Label(value,x,y,size,color,font,limit);return;}
+   var text=new FormattedText(value,culture,FlowDirection.LeftToRight,font,size,color,1);
+   double k=Math.Min(1,limit/Math.Max(text.Width,1));
+   var origin=new Point(-text.Width/2,-text.Height/2-size*.03);
+   dc.PushTransform(new TranslateTransform(x,y));
+   dc.PushTransform(new ScaleTransform(k,k));
+   for(int i=0;i<value.Length&&i+offset<digits.Previous.Length;i++){
+    if(value[i]<'0'||value[i]>'9'||value[i]==digits.Previous[i+offset])continue;
+    var bounds=text.BuildHighlightGeometry(origin,i,1).Bounds;
+    var cell=new Rect(bounds.Left,-size*.49,bounds.Width,size*.98);
+    text.SetForegroundBrush(Brushes.Transparent,i,1);
+    DrawCell(value[i],i+offset,cell,c=>{
+     var glyph=new FormattedText(c.ToString(),culture,FlowDirection.LeftToRight,font,size,color,1);
+     dc.DrawText(glyph,new Point(bounds.Left+(bounds.Width-glyph.Width)/2,origin.Y));
+    });
+   }
+   dc.DrawText(text,origin);
+   dc.Pop();dc.Pop();
   }
   DrawingContext dc;
   CultureInfo culture;
@@ -67,15 +191,22 @@ namespace Duo {
    g.PushTransform(new TranslateTransform(ActualWidth/2,ActualHeight/2));
    g.PushTransform(new ScaleTransform(k,k));
    if(mask!=null)g.PushClip(mask);
+   // WPF composites the two vector drawings. No per-frame sampling or timer.
+   if(Blending){
+    g.PushOpacity(1,outgoing);DrawPalette(sz,!nextLight);g.Pop();
+    g.PushOpacity(0,incoming);DrawPalette(sz,nextLight);g.Pop();
+   }else DrawPalette(sz,bright);
+   if(mask!=null)g.Pop();
+   g.Pop();g.Pop();dc=null;
+  }
+  void DrawPalette(Size sz,bool light){
    int id=opt.Styles[part],color=opt.Colors[part];
-   bool dark=color==2||color==0&&bright;
+   bool dark=color==2||color==0&&light;
    fg=color==0?(dark?Dark:White):Solid(Colors[color]);
    markerInk=dark?White:Dark;
    accent=(dark?Strong:Soft)[id-1];
    if(id==ThemeLayouts.SolarPath)SolarFace(sz,dark);
    else DrawTheme(id,sz,color,dark);
-   if(mask!=null)g.Pop();
-   g.Pop();g.Pop();dc=null;
   }
   // Existing Solar Path appearance, including the horizon mask and solar marker.
   void SolarFace(Size sz,bool dark){
@@ -104,7 +235,7 @@ namespace Duo {
     if(opt.Seconds)Ray(now.Second*Math.PI/30,-8,64,accent,1.3);
     Dot(0,0,4,accent);return;
    }
-   string time=now.ToString((opt.Twelve?"hh":"HH")+":mm"+(opt.Seconds?":ss":""),CultureInfo.InvariantCulture);
+   string time=ClockText(now);
    string suffix=opt.Twelve?(now.Hour<12?" AM":" PM"):"";
    double p=now.TimeOfDay.TotalMinutes/1440;
    if(opt.Docked){int rise,set;p=SunProgress(out rise,out set);}
@@ -115,7 +246,7 @@ namespace Duo {
    }
    double x=-100*Math.Cos(Math.PI*p),y=36-84*Math.Sin(Math.PI*p);
    Dot(x,y,12,Make(70,255,194,81));Dot(x,y,5,accent);
-   Label(time+suffix,0,9,55,fg,Thin,154);
+   TimeLabel(time+suffix,0,9,55,fg,Thin,154);
   }
   void SolarCalendar(){
    var font=Bold;

@@ -116,7 +116,7 @@ namespace Duo {
    Click("ThemeLayout",()=>ShowArrangement(false,true));
    Click("ZoomPart",()=>ShowArrangement(true));
    Click("ResetSize",()=>Modify(o=>o.Scale[part]=WidgetOptions.Normal));
-   Click("SameStyle",()=>Modify(o=>{o.Style=o.Styles[part];AvoidStyleOverlap(o);}));
+   Click("SameStyle",()=>Modify(o=>o.Style=o.Styles[part]));
    Click("PrevSkin",()=>ShiftStyle(-1));
    Click("NextSkin",()=>ShiftStyle(1));
    Click("StylesButton",()=>Styles(true));
@@ -155,10 +155,7 @@ namespace Duo {
    if(widgets.Get(selected.Monitor).Scale[part]!=size)Modify(o=>o.Scale[part]=size);
   }
   void ShiftStyle(int delta){
-   Modify(o=>{
-    o.Styles[part]=(o.Styles[part]-1+WidgetOptions.StyleCount+delta)%WidgetOptions.StyleCount+1;
-    AvoidStyleOverlap(o);
-   });
+   Modify(o=>o.Styles[part]=(o.Styles[part]-1+WidgetOptions.StyleCount+delta)%WidgetOptions.StyleCount+1);
   }
   void BackFromWidgets(){
    if(townTile!=null){CloseTown();return;}
@@ -451,6 +448,9 @@ namespace Duo {
    }
    ModeButtons("ClockModes",new[]{L.T("Цифры","Digital"),L.T("Стрелки","Analog")},(o,i)=>o.Analog=i==1);
    ModeButtons("TimeModes",new[]{L.T("24 часа","24 hour"),L.T("12 часов","12 hour")},(o,i)=>o.Twelve=i==1);
+   Txt("DigitTitle").Text=L.T("Смена цифр","Digit animation");
+   ModeButtons("DigitModes",new[]{L.T("Выкл.","Off"),L.T("Подъём","Lift"),L.T("Прокрутка","Roll"),L.T("Затухание","Fade")},(o,i)=>o.DigitEffect=i);
+   AutomationProperties.SetName(Get<Grid>("DigitModes"),Txt("DigitTitle").Text);
    ModeButtons("DateModes",new[]{L.T("Дата","Date"),L.T("Неделя","Week"),L.T("Месяц","Month")},(o,i)=>o.Format=i);
    ModeButtons("SunModes",new[]{L.T("Под часами","Below clock"),L.T("Шкала","Line"),L.T("Дуга","Arc")},(o,i)=>o.SunMode=i);
    ModeButtons("PrayerModes",new[]{L.T("Ближайший","Next"),L.T("Строка","Row"),L.T("Список","List")},(o,i)=>o.PrayerMode=i);
@@ -563,11 +563,16 @@ namespace Duo {
    return new Point(.5+(index%3-1)*dx/w,.5+(index/3-1)*dy/h);
   }
   void ModeButtons(string name,string[] labels,Action<WidgetOptions,int> change){
-   var group=Get<UniformGrid>(name);group.Children.Clear();
+   var group=Get<Panel>(name);group.Children.Clear();
    for(int i=0;i<labels.Length;i++){
     int index=i;
-    var b=Command(name+i,labels[i],labels[i],()=>Modify(n=>{change(n,index);if(part==0)AvoidStyleOverlap(n);else FreeSlot(n,part);}));
-    b.SetResourceReference(Button.StyleProperty,"Quiet");b.Padding=new Thickness(1);b.Margin=new Thickness(1);b.Height=34;b.FontSize=13;group.Children.Add(b);
+    var b=Command(name+i,labels[i],labels[i],()=>{
+     if(Modify(n=>{change(n,index);if(part!=0)FreeSlot(n,part);})&&name=="DigitModes")
+      selected.Faces[0].PreviewDigits();
+    });
+    b.SetResourceReference(Button.StyleProperty,"Quiet");b.Padding=new Thickness(1);b.Margin=new Thickness(1);b.Height=34;b.FontSize=13;
+    if(group is Grid)Grid.SetColumn(b,i);
+    group.Children.Add(b);
    }
   }
   static void Mark(Panel group,int index){
@@ -640,6 +645,8 @@ namespace Duo {
     string description=part==2?L.T("Восход и закат","Sunrise and sunset"):part==3?L.T("Время намазов","Prayer times"):part==1?L.T("Вид календаря","Calendar view"):o.Analog?L.T("Стрелочные часы","Analog clock"):L.T("Формат времени","Time format");
     AutomationProperties.SetName(controls,description);
     Get<UniformGrid>("TimeModes").Visibility=VisibleIf(part==0&&!o.Analog);
+    Get<StackPanel>("DigitPanel").Visibility=VisibleIf(part==0&&!o.Analog);
+    Mark(Get<Grid>("DigitModes"),o.DigitEffect);
     Get<UniformGrid>("DateModes").Visibility=VisibleIf(part==1);
     Mark(Get<UniformGrid>("TimeModes"),o.Twelve?1:0);Mark(Get<UniformGrid>("DateModes"),o.Format);
     Get<UniformGrid>("SunModes").Visibility=VisibleIf(part==2);

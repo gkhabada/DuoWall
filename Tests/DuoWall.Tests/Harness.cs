@@ -558,7 +558,123 @@ namespace Duo {
    var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
    using(var output=File.Open(Path.Combine(dir,tall?"themes-tall.png":"themes-wide.png"),FileMode.CreateNew))png.Save(output);
   }
+  static void CheckMonthCards(){
+   foreach(int id in new[]{5,6,15})foreach(bool light in new[]{true,false}){
+    var o=new WidgetOptions{Calendar=true,Format=2,Style=id};
+    var sz=o.Natural(1);
+    var face=new WidgetFace();
+    // Monday through Sunday, with the 31st in the sixth row.
+    face.Set(o,1,light,new DateTime(2026,8,31));
+    face.Measure(sz);face.Arrange(new Rect(sz));
+    var image=new RenderTargetBitmap((int)sz.Width,(int)sz.Height,96,96,PixelFormats.Pbgra32);
+    image.Render(face);
+    var pixel=new byte[4];
+    foreach(int x in new[]{25,199})foreach(int y in new[]{19,179}){
+     image.CopyPixels(new Int32Rect(x,y,1,1),pixel,4,0);
+     Assert(pixel[3]>160,"missing month card corner "+id);
+    }
+   }
+  }
+  static DrawingGroup RenderWidget(WidgetOptions o,int part,bool light,DateTime at){
+   var face=new WidgetFace();
+   var sz=o.Natural(part);
+   face.Set(o,part,light,at);
+   face.Measure(sz);face.Arrange(new Rect(sz));
+   return VisualTreeHelper.GetDrawing(face);
+  }
+  static double CardRadius(WidgetOptions o,int part,bool light){
+   Drawing first=RenderWidget(o,part,light,new DateTime(2026,8,31));
+   while(first is DrawingGroup)first=((DrawingGroup)first).Children[0];
+   var card=((GeometryDrawing)first).Geometry as RectangleGeometry;
+   Assert(card!=null&&card.RadiusX>0&&card.RadiusX==card.RadiusY,"card corners "+o.Style+"/"+part);
+   return card.RadiusX;
+  }
+  static byte[] DigitFrame(WidgetFace face,Size size){
+   face.Measure(size);face.Arrange(new Rect(size));
+   var bmp=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,PixelFormats.Pbgra32);
+   bmp.Render(face);
+   var pixels=new byte[bmp.PixelWidth*bmp.PixelHeight*4];
+   bmp.CopyPixels(pixels,bmp.PixelWidth*4,0);
+   return pixels;
+  }
+  static void CheckDigitEffects(){
+   var at=new DateTime(2026,12,24);
+   for(int style=1;style<=WidgetOptions.StyleCount;style++)
+   for(int mode=0;mode<=3;mode++)foreach(bool seconds in new[]{false,true})foreach(bool twelve in new[]{false,true}){
+    var o=new WidgetOptions{Style=style,Clock=true,Seconds=seconds,Twelve=twelve,DigitEffect=mode};
+    var saved=WidgetOptions.Parse(o.Encode());
+    Assert(saved!=null&&saved.DigitEffect==mode&&saved.Encode()==o.Encode(),"clock effect setting");
+    var f=new WidgetFace();var sz=o.Natural(0);
+    var previous=at.AddSeconds(seconds?-1:-60);
+    f.Set(o,0,true,at);f.StartDigits(previous,true);
+    Assert(f.ChangingDigits==(mode!=0),"digital transition "+style);
+    Assert(DigitFrame(f,sz).Any(x=>x!=0),"blank digits "+style);
+    f.Set(o,0,false,at);
+    Assert(!f.ChangingDigits,"stale animation after reconfigure");
+    f.StartDigits(previous,false);
+    Assert(!f.ChangingDigits,"reduced motion ignored");
+    f.StartDigits(at.AddMinutes(-60),true);
+    Assert(!f.ChangingDigits,"animating after clock reset");
+    o.Analog=true;f.StartDigits(previous,true);
+    Assert(!f.ChangingDigits,"analog motion");
+   }
+   var fields=new WidgetOptions().Encode().Split(',');
+   fields[7]="4";
+   Assert(WidgetOptions.Parse(string.Join(",",fields))==null,"invalid animation accepted");
+   foreach(int effect in new[]{1,2,3}){
+    var o=new WidgetOptions{Clock=true,Style=10,DigitEffect=effect};
+    var face=new WidgetFace();var sz=o.Natural(0);
+    var t=at.AddHours(19).AddMinutes(1);
+    face.Set(o,0,true,t);var first=DigitFrame(face,sz);
+    face.Set(o,0,true,t.AddMinutes(1));var last=DigitFrame(face,sz);
+    Assert(!first.SequenceEqual(last),"minute did not change");
+    face.StartDigits(t,true);
+    bool intermediate=false;
+    var watch=Stopwatch.StartNew();
+    while(watch.ElapsedMilliseconds<1800&&face.ChangingDigits){
+     Pump(20);
+     var frame=DigitFrame(face,sz);
+     if(!intermediate&&!frame.SequenceEqual(first)&&!frame.SequenceEqual(last)){
+      intermediate=true;
+      for(int y=0;y<sz.Height;y++){
+       int offset=y*(int)sz.Width*4;
+       for(int x=0;x<175*4;x++)
+        if(frame[offset+x]!=first[offset+x]||last[offset+x]!=first[offset+x])
+         throw new Exception("unchanged digits moved "+effect+" at "+x/4+","+y);
+      }
+     }
+    }
+    Assert(intermediate&&!face.ChangingDigits&&last.SequenceEqual(DigitFrame(face,sz)),"digit motion completion "+effect);
+   }
+   Console.WriteLine("6.4: digit motion, rollover, stable geometry and cleanup OK");
+  }
+  static void CheckMatchingCards(){
+   var o=new WidgetOptions{Calendar=true,Prayers=true,Sun=true,Format=2,PrayerMode=2,SunMode=2};
+   for(int id=1;id<=WidgetOptions.StyleCount;id++){
+    o.Style=id;
+    // The full prayer list has a pointed arch in Mihrab. Compare the row instead.
+    o.PrayerMode=id==9?1:2;
+    foreach(bool light in new[]{true,false}){
+     double radius=CardRadius(o,1,light);
+     Assert(radius==CardRadius(o,3,light),"month and prayer list corners "+id);
+     if(id==2||id==3||id==4||id==5||id==8||id==9||id==13||id==14||id==15)
+      Assert(radius==CardRadius(o,2,light),"month and sun corners "+id);
+    }
+   }
+   o.Style=7;
+   var place=DayTimes.Get(o.SunCity);
+   var date=new DateTime(2026,8,31,0,0,0,DateTimeKind.Utc);
+   int rise,set;
+   place.Solar(date,out rise,out set);
+   foreach(int minute in new[]{rise,(rise+set)/2,set}){
+    var bounds=RenderWidget(o,2,false,date.AddMinutes(minute).AddHours(-place.Offset)).Bounds;
+    Assert(new Rect(o.Natural(2)).Contains(bounds),"golden hour sun overflow "+bounds);
+   }
+  }
   static void CheckThemeLayouts(){
+   CheckDigitEffects();
+   CheckMatchingCards();
+   CheckMonthCards();
    var source=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,Seconds=true,Twelve=true};
    source.Styles=new[]{2,5,11,14};
    var original=source.Encode();
@@ -696,16 +812,26 @@ namespace Duo {
    inspect(6);
    var planned=candidate.Encode();
    Capture("rings-layout");
-   Assert(candidate.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"Rings cover calendar");
-   Assert(candidate.Position.Skip(2).SequenceEqual(old.Position.Skip(2))&&candidate.Scale.SequenceEqual(old.Scale),"unrelated positions or sizes changed");
+   Assert(candidate.Conflicts(m.W,m.H,t.Light,opt.Fit)!=0&&Txt("StyleHint").Text.Contains("пересекаются"),"missing collision warning for Rings");
+   Assert(candidate.Position.SequenceEqual(old.Position)&&candidate.Scale.SequenceEqual(old.Scale),"style moved or resized a widget");
    press(Btn("BeforeStyle"));press(Btn("AfterStyle"));
    Assert(new WidgetStore(profile).Get(m).Encode()==old.Encode(),"comparison wrote profile");
    press(Btn("UseStyle"));
    Assert(t.Options.Encode()==planned&&new WidgetStore(profile).Get(m).Encode()==planned,"preview differs from saved layout");
    UndoPlacement();Assert(t.Options.Encode()==old.Encode(),"undo moved clock");
-   ShiftStyle(5);Assert(t.Options.Encode()==planned,"quick style collision");UndoPlacement();
+   ShiftStyle(5);Assert(t.Options.Encode()==planned&&Txt("DragHint").Text.Contains("пересекаются"),"quick style collision");UndoPlacement();
+   var analog=(Button)Get<System.Windows.Controls.Primitives.UniformGrid>("ClockModes").Children[1];
+   var modes=Get<Grid>("DigitModes");
+   Assert(Get<StackPanel>("DigitPanel").Visibility==Visibility.Visible&&modes.Children.Count==4,"missing digit modes");
+   press((Button)modes.Children[3]);
+   Assert(t.Options.DigitEffect==3&&new WidgetStore(profile).Get(m).DigitEffect==3,"digit effect persistence");
+   UndoPlacement();Assert(t.Options.Encode()==old.Encode(),"undo digit effect");
+   press(analog);
+   Assert(Get<StackPanel>("DigitPanel").Visibility==Visibility.Collapsed,"digit modes on analog clock");
+   Assert(t.Options.Analog&&t.Options.Position.SequenceEqual(old.Position),"clock mode moved a widget");
+   UndoPlacement();
    Modify(o=>o.Styles[1]=6);Choose(t,1);press(Btn("SameStyle"));
-   Assert(t.Options.Style==6&&t.Options.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"style all collision");
+   Assert(t.Options.Styles.All(id=>id==6)&&t.Options.Position.SequenceEqual(old.Position),"style all moved a widget");
    Modify(o=>{o.Preset(1,false);o.Calendar=true;o.Position[1]=o.Position[0];});
    Choose(t,0);var manual=t.Options.Copy();
    inspect(5);
@@ -742,11 +868,7 @@ namespace Duo {
     Choose(t,i,true);var baseline=t.Options.Copy();
     for(int id=1;id<=15;id++){
      var current=StyleChoice(id);var expected=baseline.Copy();expected.Styles[i]=id;
-     if(!current.Position.SequenceEqual(baseline.Position)){
-      var m=t.Monitor;
-      Assert(expected.Conflicts(m.W,m.H,t.Light,opt.Fit)!=0&&current.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"unexpected style reposition");
-      expected.Position=current.Position;
-     }
+     Assert(current.Position.SequenceEqual(baseline.Position),"style moved a widget "+i+"/"+id);
      Assert(current.Encode()==expected.Encode()&&t.Options.Encode()==baseline.Encode(),"style isolation");
      Assert(WidgetOptions.Parse(current.Encode()).Encode()==current.Encode(),"style round trip");
     }
@@ -966,7 +1088,7 @@ namespace Duo {
    Assert(part==1,"lost calendar on screen change");
    Assert(widgetTimer.IsEnabled&&widgetTimer.Interval.TotalMilliseconds<=1015,"seconds");
    Assert(new WidgetStore(profile).Get(layout[0]).Style==1&&new WidgetStore(profile).Get(layout[1]).Style==15,"independent styles");
-   Modify(o=>{o.Seconds=false;o.Animate=false;o.Scale[1]=1;});
+   Modify(o=>{o.Seconds=false;o.DigitEffect=0;o.Scale[1]=1;});
    Radio("Theme1").IsChecked=true;Capture("widgets-date");Editor610();
    window.Width=845;window.Height=565;Capture("widgets-small");CheckEditor620();
    Btn("WidgetsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -1104,7 +1226,56 @@ namespace Duo {
    for(int i=3;i<pixels.Length;i+=4)sum+=pixels[i];
    return (byte)(sum/(160*90));
   }
+  static int CardTone(WidgetFace face){
+   var size=new Size(224,198);
+   face.Measure(size);face.Arrange(new Rect(size));face.UpdateLayout();
+   var image=new RenderTargetBitmap(224,198,96,96,PixelFormats.Pbgra32);
+   image.Render(face);
+   var p=new byte[4];
+   image.CopyPixels(new Int32Rect(20,30,1,1),p,4,0);
+   Assert(p[3]>120,"widget disappeared while changing colour");
+   return p[2]*255/p[3];
+  }
+  static void CheckWidgetTones(){
+   using(var fx=new WallpaperMotion(Transition.Fade,false))
+   using(var wave=new WallpaperMotion(Transition.Wave,false))
+   using(var bloom=new WallpaperMotion(Transition.Bloom,false)){
+    var o=new WidgetOptions{Calendar=true,Format=2,Style=10};
+    var now=new DateTime(2026,12,23,10,1,0);
+    var face=new WidgetFace();var native=new WidgetFace();
+    face.Set(o,1,false,now);native.Set(o,1,false,now);
+    int dark=CardTone(face);
+    Assert(dark<80,"initial calendar tone");
+    face.BlendTo(false,fx,.5,.5,false);
+    Assert(!face.Blending,"same tone animated");
+    o.Colors[1]=2;face.BlendTo(true,fx,.5,.5,false);
+    Assert(!face.Blending,"manual colour animated");
+    o.Colors[1]=0;
+    Assert(wave.Tone(.1,.5,false).BeginTime<wave.Tone(.9,.5,false).BeginTime,"wave direction");
+    Assert(bloom.Tone(.5,.5,false).BeginTime<bloom.Tone(.9,.9,false).BeginTime,"bloom direction");
+    face.BlendTo(true,fx,.5,.5,false);
+    native.BlendTo(true,fx,.5,.5,true);
+    native.Set(o,1,true,now);
+    Assert(face.Blending&&native.Blending,"missing colour clocks");
+    int mid=0,shellMid=0;
+    var watch=Stopwatch.StartNew();
+    while(watch.ElapsedMilliseconds<2000&&native.Blending){
+     Pump(45);
+     int a=CardTone(face),b=CardTone(native);
+     if(a>dark+12&&a<205)mid++;
+     if(b>dark+12&&b<205)shellMid++;
+     if(watch.ElapsedMilliseconds<350)Assert(Math.Abs(b-dark)<4,"colour ahead of Explorer");
+    }
+    Assert(mid>0&&shellMid>0,"abrupt widget colour change "+mid+"/"+shellMid);
+    Assert(!native.Blending&&CardTone(native)>215,"native final colour or clock cleanup");
+    Assert(CardTone(face)>215,"reveal lost final tone before hand-off");
+    face.EndTone();Assert(CardTone(face)==dark,"cancelled reveal changed widget");
+    face.BlendTo(true,fx,.5,.5,false);face.Set(o,1,true,now);face.EndTone();
+    Assert(!face.Blending&&CardTone(face)>215,"interrupted transition lost committed tone");
+   }
+  }
   void DesktopTransitions(){
+   CheckWidgetTones();
    string dir=Fixtures(profile,"motion",1,3);
    var first=M("deleted",-1920,0);first.Wallpaper=Path.Combine(dir,"gone.bmp");
    var second=M("blocked",0,0,true);second.Wallpaper=null;
@@ -1129,6 +1300,7 @@ namespace Duo {
       if(m==third)other.Add(layer);
      });
      Assert(seen.SequenceEqual(new[]{"deleted","blocked","cache"})&&fx.Active,"old wallpaper or failed display blocked transition");
+     Assert(fx.Reveals(first)&&fx.Reveals(third)&&!fx.Reveals(second)&&!fx.Reveals(same),"wrong widget transition display");
      Assert(layers.Last().Children.Count==1&&LayerAlpha(layers.Last())==0,"incoming layer obscured old desktop");
     }
     foreach(var fx in effects)tasks.Add(fx.RevealDesktop());

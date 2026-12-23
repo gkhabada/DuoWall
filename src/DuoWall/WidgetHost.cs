@@ -13,6 +13,7 @@ namespace Duo {
    internal bool Seconds;
    internal int Part,X,Y,W,H;
    internal void Close(){
+    Face.EndDigits();Face.EndTone();
     try{if(!Window.IsDisposed)Window.Dispose();}catch(Exception){}
    }
   }
@@ -121,6 +122,32 @@ namespace Duo {
    }
    foreach(var stale in previous)stale.Close();
    if(issue!=WidgetIssue.None)widgetIssues[m.Id]=new Problem{Issue=issue,RetryAfter=DateTime.UtcNow.AddMinutes(1)};
+  }
+  void EndWidgetTones(){
+   foreach(var tile in tiles)foreach(var face in tile.Faces)if(face!=null)face.EndTone();
+   foreach(var list in panels.Values)foreach(var slot in list)slot.Face.EndTone();
+  }
+  void StartWidgetTones(WallpaperMotion fx,Tile[] targets,WidgetLight[] lights,Selection next,
+    bool reveal,bool desktopChange,bool previewChange){
+   if(fx==null)return;
+   for(int i=0;i<targets.Length;i++){
+    var tile=targets[i];var m=tile.Monitor;var light=lights[i];var o=tile.Options;
+    if(light==null||!o.Any||m.W<=0||m.H<=0)continue;
+    bool preview=previewChange&&displayed!=null&&displayed.At(m)!=next.At(m)&&tile.Image.Source!=null;
+    List<SurfaceWidget> list=null;
+    if(desktopChange&&appliedPhotos!=null&&appliedPhotos.At(m)!=next.At(m)&&fx.Reveals(m)==reveal)
+     panels.TryGetValue(m.Id,out list);
+    if(!preview&&list==null)continue;
+    for(int part=0;part<WidgetOptions.Parts;part++){
+     if(!o.Enabled(part)||o.Colors[part]!=0)continue;
+     var r=o.Bounds(part,m.W,m.H,light,opt.Fit);
+     bool bright=light.Bright(r,m.W,m.H,opt.Fit,matte);
+     double x=(r.X+r.Width/2)/m.W,y=(r.Y+r.Height/2)/m.H;
+     if(preview)tile.Faces[part].BlendTo(bright,fx,x,y,false);
+     if(list!=null)foreach(var slot in list)if(slot.Part==part&&!slot.Window.IsDisposed)
+      slot.Face.BlendTo(bright,fx,x,y,!reveal);
+    }
+   }
   }
   void Applied(Selection selection,Tile[] targets,WidgetLight[] lights){
    var previous=appliedPhotos;

@@ -28,8 +28,8 @@ namespace Duo {
    Violet=Paint(0x604bb6),Pine=Paint(0x18382e),Leaf=Gradient(0xe5f7c5,0xa6d8b7),Ivory=Paint(0xf3efdf),
    Moss=Paint(0xe3f3cb),Honey=Paint(0xffdb75),Navy=Paint(0x0c2431),Brass=Paint(0xf3cc89),
    Apricot=Paint(0xffe6be),Butter=Paint(0xfff0c4),Coral=Paint(0xff8c91),Cyan=Paint(0x85ebff),
-   Glass=Gradient(0xe6f8ff,0x0b2843,111,178),IceRim=Gradient(0xffffff,0xc0e9fa,235,115),
-   ClearInk=Paint(0x132d47,125),ClearPaper=Paint(0xf8fbff,202),Glow=Paint(0xffcc66,55),
+   Glass=Gradient(0xe6f8ff,0x0b2843,111,178),Frost=Gradient(0xffffff,0x9cbed4,110,125),IceRim=Gradient(0xffffff,0xc0e9fa,235,115),
+   ClearPaper=Paint(0xf8fbff,202),Glow=Paint(0xffcc66,55),
    HorizonBack=Paint(0x7186ae),HorizonFront=Paint(0x324970),RingHours=Gradient(0xff357a,0xffa45f),
    RingMinutes=Gradient(0x8b72ff,0x47e6fc),HourTrack=Paint(0x562b43,202),MinuteTrack=Paint(0x263552,205);
   static readonly Geometry Crescent=Shape("M4 -10 A11 11 0 1 0 10 5 A10 10 0 0 1 4 -10Z"),
@@ -96,14 +96,16 @@ namespace Duo {
    }
    dc.Pop();dc.Pop();
   }
-  void Lens(double width,double height,Brush baseColor,double radius){
+  const double FlipRadius=10;
+  void Lens(double width,double height,double radius,bool darkInk){
    var rim=new Pen(IceRim,1.15);
-   PanelBox(width,height,radius,baseColor);
-   PanelBox(width,height,radius,Glass,rim);
+   PanelBox(width,height,radius,darkInk?ClearPaper:Navy);
+   PanelBox(width,height,radius,darkInk?Frost:Glass,rim);
    PanelBox(width-5,height-5,Math.Max(1,radius-2.5),null,new Pen(IceRim,.45));
   }
   void DrawTheme(int id,Size size,int color,bool dark){
    bool auto=color==0;
+   const double cardRadius=16;
    double w=size.Width-6,h=size.Height-6;
    Brush bg=null;
    // Opaque surfaces have their own contrast. Free lettering samples the wallpaper.
@@ -140,8 +142,8 @@ namespace Duo {
    }
    if(auto)fg=dark?(id==13||id==8?Pine:Dark):id==10?Butter:id==9?Ivory:White;
    markerInk=dark&&id!=3?White:Dark;
-   if(id==2)PanelBox(w,h,Math.Min(18,h*.26),bg);
-   else if(id==3){if(part!=0||opt.Analog)PanelBox(w,h,10,bg);}
+   if(id==2)PanelBox(w,h,Math.Min(18,h/2),bg);
+   else if(id==3){if(part!=0||opt.Analog)PanelBox(w,h,FlipRadius,bg);}
    else if(id==4){
     if(part==0)Dot(0,0,83,bg);else PanelBox(w,h,2,bg);
    }else if(id==8){
@@ -152,18 +154,20 @@ namespace Duo {
    }else if(id==9){
     if(archPair)JoinedPortal(bg);
     else if(part==0||part==3&&opt.PrayerMode==2)Portal(size.Width,size.Height,bg);
-    else PanelBox(w,h,part==2||part==3&&opt.PrayerMode==0?h/2:10,bg,new Pen(accent,.85));
+    else PanelBox(w,h,10,bg,new Pen(accent,.85));
    }else if(id==13){
     if(part==0)dc.DrawGeometry(bg,null,Bloom);
     else if(part==2&&opt.SunMode==1)dc.DrawGeometry(bg,null,SunBloom);
     else if(part==3&&opt.PrayerMode==0)dc.DrawGeometry(bg,null,Dome);
     else PanelBox(w,h,Math.Min(40,h/2),bg);
    }else if(id==14)PanelBox(w,h,Math.Min(44,h/2),bg);
-   else if(id==15||id==5&&(part>1||part==1&&opt.Format!=0||part==0&&opt.Analog))
-    Lens(w,h,dark?ClearPaper:ClearInk,part<2?h/2:Math.Min(36,h/2));
-   else if(id==10&&part==3)PanelBox(w,h,Math.Min(34,h/2),bg);
+   else if(id==15||id==5&&(part!=0||opt.Analog))
+    Lens(w,h,part==0&&opt.Analog?h/2:Math.Min(22,h/2),dark);
+   else if(id==6&&(part==1&&opt.Format==2||part==3&&opt.PrayerMode!=0))
+    PanelBox(w,h,22,dark?ClearPaper:MinuteTrack);
+   else if(id==10&&part==3)PanelBox(w,h,cardRadius,bg);
    else if(part==1&&opt.Format==2||part==3&&opt.PrayerMode!=0)
-    PanelBox(w,h,16,dark?ClearPaper:Night[id-1]);
+    PanelBox(w,h,cardRadius,dark?ClearPaper:Night[id-1]);
    else if(id!=7||part!=2)dc.DrawRectangle(dark?LightShade:DarkShade,null,new Rect(-size.Width/2,-size.Height/2,size.Width,size.Height));
    if(part==0)ThemeClock(id,dark);
    else if(part==1)ThemeCalendar(id,dark);

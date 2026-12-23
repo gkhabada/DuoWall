@@ -243,6 +243,7 @@ namespace Duo {
   Selection displayed;
   void StopMotion(){
    CancelShortcut();
+   EndWidgetTones();
    if(motion!=null){motion.Dispose();motion=null;}
   }
   Transition lastEffect=Transition.Random;
@@ -308,17 +309,21 @@ namespace Duo {
      if(version!=ticket||quit)return;
      if(opt.Motion!=mode||Asleep)fx=null;
      bool revealing=false;
+     bool previewChange=visible&&Visible&&!SettingsOpen&&displayed!=null;
      if(fx!=null){
       motion=fx;
       if(apply&&running&&lib.Complete&&PauseReason()==null)fx.ShowDesktop();
-      if(visible&&Visible&&!SettingsOpen&&displayed!=null){
+      if(previewChange){
        for(int i=0;i<targets.Length;i++){
         var t=targets[i];
         if(displayed.At(t.Monitor)!=p.At(t.Monitor))fx.Preview(t.Photo,t.Image.Source,images[i]);
        }
       }
       if(fx.Screens!=0){
-       revealing=await fx.RevealDesktop();
+       try{
+        StartWidgetTones(fx,targets,lights,p,true,true,previewChange);
+        revealing=await fx.RevealDesktop();
+       }finally{EndWidgetTones();}
        if(version!=ticket||quit){fx.Dispose();return;}
        if(motion!=fx||!revealing)fx=null;
       }
@@ -328,15 +333,17 @@ namespace Duo {
       if(reason!=null){Defer(true,reason);if(fx!=null)fx.Dispose();fx=null;}
       else{
        if(lib.Complete&&!testing){
-        if(desktop.Apply(p,opt.Fit,layout))
+        if(desktop.Apply(p,opt.Fit,layout)){
+         StartWidgetTones(fx,targets,lights,p,false,true,false);
          Applied(p,targets,lights);
-        else{StopMotion();fx=null;ReleaseWidgets();DisplayChanged();}
+        }else{StopMotion();fx=null;ReleaseWidgets();DisplayChanged();}
        }
        Schedule();
       }
      }
      bool nowVisible=Visible;
      if(visible&&nowVisible){
+      if(!revealing&&previewChange)StartWidgetTones(fx,targets,lights,p,false,false,true);
       for(int i=0;i<targets.Length;i++){
        var t=targets[i];
        t.Image.Source=images[i];

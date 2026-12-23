@@ -24,7 +24,7 @@ namespace Duo {
    int due=t.Hour*60+t.Minute+wait;
    string warning=place.Prayer(t,4)>=0&&t.Hour*60+t.Minute>=place.Prayer(t,4)&&next<0&&!place.Covers(t.AddDays(1))?
     L.T("Нет данных на завтра","No data for tomorrow"):L.T("Сверьте с Муфтиятом","Check with the Muftiate");
-   var classic=id==4||id==9||id==13||id==2;
+   var classic=id==4||id==9||id==13||id==12;
    var font=classic?Serif:Bold;
    string remaining=wait<0?warning:(wait>=60?wait/60+L.T(" ч "," h "):"")+wait%60+L.T(" мин"," min");
    if(opt.PrayerMode==0){
@@ -46,14 +46,18 @@ namespace Duo {
     if(!invalid&&next!=5)Label(place.Name,0,-89,10,fg,Plain);
     Line(-88,-56,88,-56,accent,.7);
    }
+   bool inset=row&&(id==5||id==6||id==13||id==14||id==15);
+   double cell=inset?36:row?40:190;
    for(int i=0;i<5;i++){
-    double x=row?41*(i-2):0,y=row?8:-39+i*28;
+    double x=row?(inset?38:41)*(i-2):0,y=row?8:-39+i*28;
     bool active=!invalid&&!carry&&i==next;
-    var c=active?accent:fg;
-    if(active)dc.DrawRoundedRectangle(Make(35,128,203,185),new Pen(accent,.65),
-     new Rect(x-(row?20:95),y-(row?18:13),row?40:190,row?37:26),6,6);
-    Label(names[i],x-(row?0:54),y-(row?7:0),row?9.5:15,c,active?Bold:classic?Serif:Plain,row?37:76);
-    Label(DayTimes.Time(place.Prayer(t,i))+(place.Prayer(t,i)>=1440?"+":""),x+(row?0:58),y+(row?7:0),row?11:16,c,active?Bold:Plain,row?37:65);
+    bool filled=active&&id!=ThemeLayouts.SolarPath;
+    var c=filled?markerInk:active?accent:fg;
+    if(filled)PrayerHighlight(id,new Rect(x-cell/2,y-18,cell,37));
+    else if(active)dc.DrawRoundedRectangle(Make(35,128,203,185),new Pen(accent,.65),
+     new Rect(x-cell/2,y-(row?18:13),cell,row?37:26),6,6);
+    Label(names[i],x-(row?0:54),y-(row?7:0),row?9.5:15,c,active?Bold:classic?Serif:Plain,inset?35:row?37:76);
+    Label(DayTimes.Time(place.Prayer(t,i))+(place.Prayer(t,i)>=1440?"+":""),x+(row?0:58),y+(row?7:0),row?11:16,c,active?Bold:Plain,inset?35:row?37:65);
    }
   }
   double SunProgress(out int rise,out int set){

@@ -56,7 +56,9 @@ Each widget now has its own style, size and color. Choose from 15 styles, or use
 
 ![Independent widget styles on a sample display](docs/screenshots/mixed-editor.png)
 
-Only the background changes during a transition. Where a full-screen effect could cover icons or widgets, Windows handles the desktop transition and the selected DuoWall effect runs in the app preview.
+In **Widgets → Clock → Digital**, choose **Lift**, **Roll**, **Fade** or **Off**. Only changing digits animate. Each display remembers its own choice. The effects respect Windows animation settings and are disabled in high contrast and remote sessions.
+
+With transitions enabled, widgets in **Auto** mode blend between light and dark colours as the background changes. Manual colours stay fixed. If a full-screen effect could cover icons or widgets, Windows handles the wallpaper transition. In that case colour timing is approximate and the selected DuoWall effect runs in the app preview.
 
 ### Locations and schedules
 
@@ -81,7 +83,7 @@ Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Mo
 
 1. Open **Widgets**, select a display and enable the clock, calendar, sun or prayer times. The editor enlarges the selected display.
 2. Drag a widget or choose one of nine positions. Tab to the selected widget button and use the arrow keys to fine-tune its position. Set each widget’s color and size independently. Sizes range from 25% to 150% in 5% steps. Click the percentage to reset to 100%.
-3. Click the style name below the size slider. Compare **Current** and **Preview**, then select **Use style**. Press Esc to go back without saving. The arrows beside the style name apply adjacent styles immediately. If a new widget shape would overlap another widget, DuoWall looks for space without resizing. Check the preview for any remaining overlap.
+3. Click the style name below the size slider. Compare **Current** and **Preview**, then select **Use style**. Press Esc to go back without saving. The arrows beside the style name apply adjacent styles immediately. Changing styles preserves saved positions and scales. If widgets overlap, the preview highlights them. Drag a widget or choose **Arrange** to adjust the layout.
 4. **Style all** copies the selected style to the other three widgets on this display, including disabled ones. Colors and visibility stay independent. **Undo** reverts the last edit.
 5. For a preset arrangement, expand a widget and select **Theme layout** below the preview. Compare the layout with your current display, then choose **Apply** or press Esc to cancel. This changes styles, formats, sizes and positions on that display. Colors, cities and visibility stay as set. Solar Path retains its original design and has no preset layout.
 

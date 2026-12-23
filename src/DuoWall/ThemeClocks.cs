@@ -18,7 +18,7 @@ namespace Duo {
    Shape("M50 75 C-3 75 0 10 50 10 C100 10 103 75 50 75 C-6 75 -5 146 50 146 C105 146 106 75 50 75 Z"),
    Shape("M19 134 C63 171 95 115 91 54 C87 -7 6 -4 9 53 C11 105 88 102 91 53")
   };
-  static readonly Brush Crystal=Gradient(0xffffff,0x9bc4de,165,48);
+  static readonly Brush Crystal=Gradient(0xffffff,0x9bc4de,200,112);
   static readonly Brush Smoke=Gradient(0x102436,0x1b3959,242,179);
   static readonly Brush ClearEdge=Gradient(0xffffff,0xd3f0ff,155,62);
   static readonly Brush EdgeShade=Paint(0x10243d,75);
@@ -30,21 +30,24 @@ namespace Duo {
    GlassLight=RoundedPen(Crystal,28),GlassDark=RoundedPen(Smoke,28);
   void CrystalTime(string time,bool dark){
    var center=opt.Colors[0]==0?(dark?GlassDark:GlassLight):RoundedPen(fg,28);
-   double width=0;
-   foreach(char c in time)width+=c==':'?53:c=='1'?69:124;
+   double width=opt.Seconds?6*124+2*53:4*124+53;
    double k=opt.Seconds?.31:Math.Min(272/width,.56);
    if(opt.Twelve)k=Math.Min(k,.46);
    dc.PushTransform(new ScaleTransform(k,k));
    double x=-width/2;
-   foreach(char c in time){
+   for(int i=0;i<time.Length;i++){
+    char c=time[i];
     if(c==':'){
      Dot(x+26,-30,14,center.Brush);Dot(x+26,30,14,center.Brush);x+=53;continue;
     }
-    var glyph=GlassDigits[c-'0'];
-    dc.PushTransform(new TranslateTransform(x+11,-78));
-    dc.PushTransform(new TranslateTransform(0,4));dc.DrawGeometry(null,GlassShadow,glyph);dc.Pop();
-    dc.DrawGeometry(null,GlassBorder,glyph);
-    dc.DrawGeometry(null,center,glyph);dc.Pop();x+=c=='1'?69:124;
+    DrawCell(c,i,new Rect(x-3,-90,130,180),digit=>{
+     var glyph=GlassDigits[digit-'0'];
+     dc.PushTransform(new TranslateTransform(x+(digit=='1'?38:11),-78));
+     dc.PushTransform(new TranslateTransform(0,4));dc.DrawGeometry(null,GlassShadow,glyph);dc.Pop();
+     dc.DrawGeometry(null,GlassBorder,glyph);
+     dc.DrawGeometry(null,center,glyph);dc.Pop();
+    });
+    x+=124;
    }
    dc.Pop();
   }
@@ -69,8 +72,8 @@ namespace Duo {
    for(int i=0;i<pairs;i++){
     dc.PushTransform(new TranslateTransform((i-(pairs-1)*.5)*cell,0));
     double half=cell/2-3;
-    PanelBox(half*2,88,9,dark?Paper:Tile,new Pen(Hinge,.65));
-    Label(time.Substring(i*3,2),0,-2,72,fg,Bold,cell-14);
+    PanelBox(half*2,88,FlipRadius,dark?Paper:Tile,new Pen(Hinge,.65));
+    TimeLabel(time.Substring(i*3,2),0,-2,72,fg,Bold,cell-14,i*3);
     Line(-half,0,half,0,dark?Hinge:Ebony,2);
     Line(-half+4,2,half-4,2,Hinge,.6);
     for(int j=-1;j<=1;j+=2)dc.DrawRoundedRectangle(Ebony,new Pen(Hinge,.6),new Rect(j*(half-2)-2,-7,4,14),1,1);
@@ -90,18 +93,21 @@ namespace Duo {
    Shape("M0 50 Q0 -2 50 -2 Q100 -2 100 50 V76 Q100 104 82 114 Q102 125 102 153 V185 Q102 238 50 238 Q-2 238 -2 185 V153 Q-2 125 18 114 Q0 104 0 76 Z M34 51 V78 Q34 99 50 99 Q66 99 66 78 V51 Q66 29 50 29 Q34 29 34 51 Z M33 151 V186 Q33 207 50 207 Q67 207 67 186 V151 Q67 129 50 129 Q33 129 33 151 Z"),
    Shape("M0 169 H35 V187 Q35 207 50 207 Q65 207 65 187 V141 Q56 152 39 152 Q0 152 0 106 V50 Q0 -2 50 -2 Q100 -2 100 50 V187 Q100 238 50 238 Q0 238 0 187Z M65 103 V50 Q65 29 50 29 Q35 29 35 50 V103 Q35 122 50 122 Q65 122 65 103Z")
   };
-  static int PosterAdvance(char c){return c==':'?48:c=='1'?79:118;}
+  static int PosterAdvance(char c){return c==':'?48:118;}
   void PosterTime(string time){
    double width=-16;
    foreach(char c in time)width+=PosterAdvance(c);
    double k=opt.Seconds?.30:Math.Min(238/width,opt.Twelve?.42:.50);
    dc.PushTransform(new ScaleTransform(k,k));
    double x=-width/2;
-   foreach(char c in time){
+   for(int i=0;i<time.Length;i++){
+    char c=time[i];
     if(c==':'){Dot(x+16,-43,16,fg);Dot(x+16,45,16,fg);}
     else{
-     dc.PushTransform(new TranslateTransform(x,-118));
-     dc.DrawGeometry(fg,null,PosterDigits[c-'0']);dc.Pop();
+     DrawCell(c,i,new Rect(x-4,-122,112,244),digit=>{
+      dc.PushTransform(new TranslateTransform(x+(digit=='1'?18.5:0),-118));
+      dc.DrawGeometry(fg,null,PosterDigits[digit-'0']);dc.Pop();
+     });
     }
     x+=PosterAdvance(c);
    }
@@ -114,45 +120,45 @@ namespace Duo {
    }
    if(id==9)Rosette(opt.Analog?-58:archPair?-24:-32);
    if(opt.Analog){Dial(id);return;}
-   string time=now.ToString((opt.Twelve?"hh":"HH")+":mm"+(opt.Seconds?":ss":""),CultureInfo.InvariantCulture);
+   string time=ClockText(now);
    string suffix=opt.Twelve?(now.Hour<12?"AM":"PM"):"";
    if(id==4){
-    Label(time.Substring(0,2),-15,-34,65,fg,Serif,88);
-    Label(time.Substring(3,2),13,23,65,fg,Serif,92);
-    if(opt.Seconds||opt.Twelve)Label((opt.Seconds?time.Substring(6)+" ":"")+suffix,0,62,12,fg,Bold,76);
+    TimeLabel(time.Substring(0,2),-15,-34,65,fg,Serif,88);
+    TimeLabel(time.Substring(3,2),13,23,65,fg,Serif,92,3);
+    if(opt.Seconds||opt.Twelve)TimeLabel((opt.Seconds?time.Substring(6)+" ":"")+suffix,0,62,12,fg,Bold,76,6);
     return;
    }
    if(id==6){
-    Label(time,0,0,35,fg,Bold,106);
+    TimeLabel(time,0,0,35,fg,Bold,106);
     if(opt.Twelve)Label(suffix,0,29,12,fg,Bold,48);
     return;
    }
    if(id==9){
-    Label(time,0,(archPair?39:23)-(opt.Twelve?10:0),56,fg,Serif,172);
+    TimeLabel(time,0,(archPair?39:23)-(opt.Twelve?10:0),56,fg,Serif,172);
     if(opt.Twelve)Label(suffix,0,60,13,accent,Bold);
     return;
    }
    if(id==2||id==13||id==14){
-    Label(time,0,opt.Twelve?-5:0,46,fg,Bold,id==13?135:152);
+    TimeLabel(time,0,opt.Twelve?-5:0,46,fg,Bold,id==13?135:152);
     if(opt.Twelve)Label(suffix,0,35,13,fg,Bold);return;
    }
    if(opt.Twelve)dc.PushTransform(new TranslateTransform(0,-7));
    switch(id){
     case 3:FlipTime(time,dark);break;
     case 5:CrystalTime(time,dark);break;
-    case 7:Label(time,0,-3,75,fg,Serif,208);break;
-    case 8:Label(time,0,-2,64,fg,Bold,194);break;
+    case 7:TimeLabel(time,0,-3,75,fg,Serif,208);break;
+    case 8:TimeLabel(time,0,-2,64,fg,Bold,194);break;
     case 10:PosterTime(time);break;
     case 12:
-     if(opt.Seconds)Label(time,0,-5,82,fg,Serif,213);
+     if(opt.Seconds)TimeLabel(time,0,-5,82,fg,Serif,213);
      else{
-      Label(time.Substring(0,2),-57,-3,88,fg,Serif,94);
-      Label(time.Substring(3),57,-3,88,fg,Serif,94);
+      TimeLabel(time.Substring(0,2),-57,-3,88,fg,Serif,94);
+      TimeLabel(time.Substring(3),57,-3,88,fg,Serif,94,3);
       Dot(0,-17,3.8,accent);Dot(0,8,3.8,accent);
      }
      break;
-    case 15:Label(time,0,-4,67,fg,Thin,192);break;
-    default:Label(time,0,-4,83,fg,Thin,216);break;
+    case 15:TimeLabel(time,0,-4,67,fg,Thin,192);break;
+    default:TimeLabel(time,0,-4,83,fg,Thin,216);break;
    }
    if(opt.Twelve){
     dc.Pop();
