@@ -150,11 +150,207 @@ namespace Duo {
    Assert(!running&&!timer.IsEnabled&&tiles.All(t=>t.Image.Source!=null),"paused reconnect");
    Console.WriteLine("5.0.1: overlapping scans, history, timer, reconnect and constrained folders OK");
   }
+  static BitmapSource Swatch(uint color){
+   return BitmapSource.Create(1,1,96,96,PixelFormats.Bgra32,null,new[]{0xff000000u|color},4);
+  }
+  static void CheckPalette(){
+   var grey=PhotoTone.Sample(Swatch(0x828282));
+   var near=PhotoTone.Sample(Swatch(0x868183));
+   var white=PhotoTone.Sample(Swatch(0xfafafa));
+   var red=PhotoTone.Sample(Swatch(0xff0010));
+   var blue=PhotoTone.Sample(Swatch(0x1010ff));
+   var orange=PhotoTone.Sample(Swatch(0xfe4000));
+   var pale=PhotoTone.Sample(Swatch(0x805050));
+   Assert(grey.Similarity(near)>grey.Similarity(white),"neutral brightness");
+   Assert(red.Similarity(orange)>red.Similarity(blue),"warmth and hue wrap");
+   Assert(red.Similarity(orange)>red.Similarity(pale),"saturation");
+   foreach(var a in new[]{grey,near,white,red,blue,orange,pale}){
+    var copy=PhotoTone.Parse(a.Encode());
+    Assert(copy!=null&&copy.Similarity(a)==100,"cache round trip");
+    Assert(a.Similarity(red)==red.Similarity(a),"asymmetric affinity");
+   }
+   Assert(PhotoTone.Parse(new string('!',28))==null,"bad palette entry");
+  }
+  static void Queues520(string root,string wide,string tall){
+   var a=M("queue-a",0,0);var b=M("queue-b",1920,0,true);var c=M("queue-c",3000,0);
+   var o=new Options{Shuffle=true,Daylight=true,Colors=true};
+   var routes=new Dictionary<string,string>();
+   Func<MonitorInfo[],ScreenBoard> make=set=>new ScreenBoard(set.ToList(),wide,tall,routes,root,o,new HashSet<string>());
+   foreach(var set in new[]{new[]{a},new[]{a,b}}){
+    var board=make(set);board.Start(null);
+    var seen=set.Select(m=>new HashSet<string>{board.Current.At(m)}).ToArray();
+    int samples=board.Index.Colors.Samples;
+    for(int k=0;k<600;k++){
+     var before=board.Current;
+     o.Alternate=k%3==0;
+     if(k%3==1)board.Single(set[k%set.Length]);
+     else board.AdvanceTimer();
+     Distinct(board);
+     Assert(!board.Current.Same(before),"unchanged at cycle boundary");
+     for(int i=0;i<set.Length;i++){
+      var m=set[i];var file=board.Current.At(m);
+      if(file==before.At(m)){
+       Assert(k%3!=2,"partial group change");continue;
+      }
+      if(seen[i].Count==board.Find(m).Deck.Length)seen[i].Clear();
+      Assert(seen[i].Add(file),"early repeat after mixed actions or restart");
+     }
+     Assert(board.Index.Colors.Samples==samples,"decoded while selecting");
+     if(k==16||k==201){
+      board.Save();var again=make(set);again.Start(null);
+      Assert(board.Current.Same(again.Current),"restore mixed queues");
+      board=again;samples=board.Index.Colors.Samples;
+     }
+    }
+   }
+   // A landscape + portrait pair uses the legacy queue format. Switching
+   // formats must not lose the round on a display that remains connected.
+   var h=M("stay",0,0);var v=M("plug",1920,0,true);
+   var plugHome=Directory.CreateDirectory(Path.Combine(root,"hotplug-round")).FullName;
+   Func<MonitorInfo[],ScreenBoard> plug=set=>new ScreenBoard(set.ToList(),wide,tall,routes,plugHome,o,new HashSet<string>());
+   var duo=plug(new[]{h,v});duo.Start(null);
+   var used=new HashSet<string>{duo.Current.At(h)};
+   for(int k=0;k<4;k++){duo.Single(h);used.Add(duo.Current.At(h));}
+   duo.Save();
+   var solo=plug(new[]{h});solo.Start(duo);
+   Assert(solo.Find(h).Used.SetEquals(used),"round lost on unplug");
+   solo.Single(h);
+   Assert(used.Add(solo.Current.At(h)),"repeat while unplugged");
+   var back=plug(new[]{h,v});back.Start(solo);
+   Assert(back.Current.At(h)==solo.Current.At(h),"current lost on replug");
+   back.Save();var resumed=plug(new[]{h,v});resumed.Start(null);
+   while(used.Count<9){
+    resumed.Single(h);
+    Assert(used.Add(resumed.Current.At(h)),"repeat after replug and restart");
+   }
+   var pairHome=Directory.CreateDirectory(Path.Combine(root,"changed-partner")).FullName;
+   var priorPair=new Library(wide,tall,pairHome,o,new HashSet<string>());
+   priorPair.Start(null);
+   priorPair.Single(false);priorPair.Single(false);
+   var otherChanged=new Library(wide,tall,pairHome,o,new HashSet<string>{priorPair.Current.Tall});
+   otherChanged.Start(priorPair);
+   Assert(otherChanged.Current.Wide==priorPair.Current.Wide&&otherChanged.Current.Tall!=priorPair.Current.Tall,
+    "rescan replaced the wrong display");
+   Assert(otherChanged.Shown(false).SetEquals(priorPair.Shown(false))&&otherChanged.Shown(false).Count==3,
+    "partner folder change lost an unchanged queue");
+   // The two blue displays should outweigh the first red display.
+   var group=make(new[]{a,b,c,M("queue-d",4920,0,true)});
+   group.Start(null);
+   var colors=group.Index.Colors;
+   var target=group.Find(a);
+   foreach(var f in target.Deck)colors.Add(f,null,Swatch(0xff0000));
+   var candidate=target.Deck.Last(f=>group.Slots.All(s=>s.File!=f));
+   colors.Add(candidate,null,Swatch(0x0000ff));
+   foreach(var s in group.Slots.Skip(1))colors.Add(s.File,null,Swatch(s.Monitor==b?0xff0000u:0x0000ffu));
+   o.Daylight=false;o.Shuffle=false;
+   group.Single(a);
+   Assert(target.File==candidate,"only the first display considered");
+   o.Colors=false;o.Shuffle=true;
+   var triple=make(new[]{a,c,M("extra-queue",4000,0)});triple.Start(null);
+   var pool=triple.Slots[0].Deck.Where(f=>triple.Slots.All(s=>s.File!=f)).Take(3).ToArray();
+   foreach(var slot in triple.Slots)
+    slot.Used=new HashSet<string>(slot.Deck.Except(new[]{pool[0],slot==triple.Slots[0]?pool[1]:pool[2]}));
+   triple.Step(false);Distinct(triple);
+   Assert(triple.Current.At(a)==pool[1]&&triple.Slots.All(s=>pool.Contains(s.File)),"avoidable repeat in shared folder");
+   var shared=make(new[]{a,c});shared.Start(null);
+   var left=shared.Find(a);var right=shared.Find(c);
+   string blocked=right.File;
+   left.Used=new HashSet<string>(left.Deck.Where(f=>f!=blocked));
+   shared.Single(a);
+   Assert(left.Deferred.Contains(blocked),"blocked image forgotten");
+   shared.Save();shared=make(new[]{a,c});shared.Start(null);
+   shared.Single(c);shared.Single(a);
+   Assert(shared.Current.At(a)==blocked,"missed deferred image after restart");
+   var hidden=new HashSet<string>{shared.Current.At(a)};
+   var reduced=new ScreenBoard(new List<MonitorInfo>{a,c},wide,tall,routes,root,o,hidden);
+   reduced.Start(shared);Distinct(reduced);
+   Assert(!hidden.Contains(reduced.Current.At(a))&&reduced.Find(a).Deck.Length==8,"removed photo reused");
+   var restored=make(new[]{a,c});restored.Start(reduced);Distinct(restored);
+   Assert(restored.Find(a).Deck.Length==9,"restored file missing");
+   // A saved queue must never treat an old index as a trusted path.
+   string changed=Fixtures(root,"replacement",101,3);
+   routes[a.Key]=changed;
+   var prior=make(new[]{a});prior.Start(null);prior.Save();
+   var original=prior.Current.At(a);
+   // Simulate a rename by substituting an exact copy in the scan.
+   var renamed=Path.Combine(changed,"replacement.bmp");
+   File.Copy(original,renamed);
+   var refreshed=new ScreenBoard(new List<MonitorInfo>{a},wide,tall,routes,root,o,new HashSet<string>{original});
+   refreshed.Start(prior);
+   var shown=new HashSet<string>();
+   for(int k=0;k<3;k++){
+    Assert(refreshed.Current.At(a)!=original&&shown.Add(refreshed.Current.At(a)),"stale path after rename");
+    refreshed.Step(false);
+   }
+   Assert(shown.Contains(renamed),"renamed file not in rotation");
+   Console.WriteLine("5.2: palette, shared, deferred and mixed display queues OK");
+  }
+  void Effects520(){
+   var picker=new TransitionPicker();
+   var last=Transition.Off;
+   var seen=new HashSet<Transition>();
+   for(int i=0;i<1000;i++){
+    var pick=picker.Pick(Transition.Random);
+    Assert(pick!=last&&pick!=Transition.Off&&pick!=Transition.Random,"random effect");
+    seen.Add(pick);last=pick;
+   }
+   Assert(seen.Count==5,"missing random effect");
+   var legacy=new Options();
+   Assert(!legacy.Colors,"color match should be opt-in");
+   legacy.Parse(new[]{"E4","C1","E-1","E7","E9999999"});
+   Assert(legacy.Motion==Transition.Off&&legacy.Colors,"legacy preferences");
+   ShowSettings(true);
+   foreach(int lang in new[]{2,1}){
+    Radio("Lang"+lang).IsChecked=true;
+    window.Width=845;window.UpdateLayout();
+    foreach(Transition kind in Enum.GetValues(typeof(Transition))){
+     var radio=Radio("Effect"+(int)kind);
+     radio.IsChecked=true;window.UpdateLayout();
+     Assert(opt.Motion==kind&&radio.IsChecked==true&&radio.ActualWidth>0&&radio.ToolTip!=null,"effect "+kind+" got "+opt.Motion+" width "+radio.ActualWidth);
+     var restored=new Options();restored.Read(config);
+     Assert(restored.Motion==kind,"effect setting not persisted");
+     if(kind!=Transition.Random)Assert(picker.Pick(kind)==kind,"fixed effect");
+    }
+    Get<ScrollViewer>("Prefs").ScrollToHome();Capture("effects-"+lang);
+    Assert(Radio("Theme0").ActualWidth>(lang==2?112:60),"clipped theme text after language switch");
+   }
+   var host=new Grid{Width=160,Height=90,Background=Brushes.Black};
+   var old=Swatch(0xff0000);var next=Swatch(0x0000ff);
+   foreach(var kind in new[]{Transition.Drift,Transition.Bloom,Transition.Off}){
+    using(var fx=new WallpaperMotion(kind,false)){
+     fx.Preview(host,old,next);fx.Play();
+     if(kind==Transition.Off){Assert(!fx.Active&&host.Children.Count==0,"Off cleanup");continue;}
+     Assert(fx.Active&&fx.Screens==0,"preview opened a shell window");
+     var pair=(Grid)host.Children[0];var top=pair.Children[1];
+     Assert(kind==Transition.Bloom?top.OpacityMask is RadialGradientBrush:top.RenderTransform is ScaleTransform,"transition setup");
+     Pump(520);
+     var gradient=top.OpacityMask as RadialGradientBrush;
+     Assert(gradient!=null?gradient.GradientStops[0].HasAnimatedProperties:top.HasAnimatedProperties,"no animation");
+     Pump(930);
+     Assert(!fx.Active&&host.Children.Count==0,"transition not released");
+    }
+   }
+   motion=new WallpaperMotion(Transition.Drift,true);motion.Preview(host,old,next);motion.Play();
+   SetLayout(new List<MonitorInfo>{M("disconnected",0,0)});
+   Assert(motion==null&&host.Children.Count==0,"hot unplug during effect");
+   motion=new WallpaperMotion(Transition.Bloom,false);motion.Preview(host,old,next);motion.Play();
+   var current=lib.Current;
+   Defer(false,"full screen");
+   Assert(motion==null&&host.Children.Count==0&&lib.Current==current&&timer.Interval.TotalSeconds==30,"fullscreen deferral");
+   timer.Stop();hold=null;
+   using(var fallback=new WallpaperMotion(Transition.Bloom,false)){
+    fallback.Decode();fallback.ShowDesktop();fallback.Play();
+    Assert(!fallback.Active&&fallback.Screens==0,"no desktop fallback");
+   }
+   Radio("Effect4").IsChecked=true;ShowSettings(false);
+   Console.WriteLine("5.2: preferences, random effects, cleanup, deferral and fallback OK");
+  }
   void Exercise(){
    var root=Directory.CreateDirectory(Path.Combine(profile,"Fixtures")).FullName;
    string wide=Fixtures(root,"H",1,9),tall=Fixtures(root,"V",21,6),shared=Fixtures(root,"mix",4,6);
    string empty=Fixtures(root,"empty",0,0),one=Fixtures(root,"one",1,1),two=Fixtures(root,"two",1,2);
    File.Copy(Path.Combine(one,"photo1.bmp"),Path.Combine(one,"renamed.bmp"));
+   CheckPalette();Queues520(root,wide,tall);
    Regression501(root,wide,tall,one,two);
    var custom=new Dictionary<string,string>();
    var a=M("alpha",0,0);var b=M("beta",1920,0);var c=M("gamma",-1080,-420,true);var d=M("delta",3840,-420,true);
@@ -255,7 +451,7 @@ namespace Duo {
    Capture("welcome");
    Scenes.Banner(profile,BrandFrame(true));
    var wide=Scenes.Make(profile,false);var tall=Scenes.Make(profile,true);
-   opt.Shuffle=false;opt.Daylight=false;opt.Colors=false;opt.Quiet=false;opt.Motion=Transition.Off;opt.Minutes=15;
+   opt.Shuffle=false;opt.Daylight=false;opt.Colors=false;opt.Quiet=false;Radio("Effect4").IsChecked=true;opt.Minutes=15;
    ApplyFolder("Wide",wide);Wait();
    Assert(!NeedsSetup&&lib.Complete&&opt.Wide==wide&&opt.Tall==wide&&!running,"single shared folder");
    ApplyFolder("Tall",tall);Wait();
@@ -351,7 +547,7 @@ namespace Duo {
    string dir=args.Length>0?args[0]:Directory.CreateDirectory(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"run-"+Guid.NewGuid().ToString("N"))).FullName;
 
    CheckStartupCleanup();CheckBadOverrides(dir);
-   var p=new Program(dir,true);app.MainWindow=p.window;p.FirstRun();p.Pictures();p.Exercise();
+   var p=new Program(dir,true);app.MainWindow=p.window;p.FirstRun();p.Pictures();p.Effects520();p.Exercise();
    p.FinishTest();Console.WriteLine("PASS "+checks);return 0;
   }
  }

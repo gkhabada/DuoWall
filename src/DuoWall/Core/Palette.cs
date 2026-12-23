@@ -13,7 +13,31 @@ namespace Duo {
   // Convert the band counts into byte fractions, keeping the total exactly 255.
   const int Mean=6, Contrast=7, Warmth=8, First=9, Size=21;
   readonly byte[] data;
-  PhotoTone(byte[] bytes){data=bytes;}
+  // Compute hue once per cached swatch. Chroma limits the influence of
+  // unstable hue angles in shadows and near-neutral photographs.
+  struct Swatch {
+   internal readonly int Hue,Chroma,Share;
+   internal Swatch(byte[] bytes,int i){
+    int r=bytes[i],g=bytes[i+1],b=bytes[i+2];
+    int max=Math.Max(r,Math.Max(g,b));
+    Chroma=max-Math.Min(r,Math.Min(g,b));Share=bytes[i+3];
+    Hue=Chroma<8?0:max==r?(360+60*(g-b)/Chroma)%360:
+     max==g?120+60*(b-r)/Chroma:240+60*(r-g)/Chroma;
+   }
+  }
+  readonly Swatch[] swatches=new Swatch[3];
+  readonly int saturation;
+  PhotoTone(byte[] bytes){
+   data=bytes;
+   for(int i=0;i<swatches.Length;i++){
+    var s=swatches[i]=new Swatch(bytes,First+4*i);
+    // HSV saturation with a floor on value to suppress noise in deep shadows.
+    int start=First+4*i;
+    int peak=Math.Max((int)bytes[start],Math.Max(bytes[start+1],bytes[start+2]));
+    saturation+=s.Chroma*255/Math.Max(128,peak)*s.Share;
+   }
+   saturation/=255;
+  }
   internal int Brightness {get{return data[Mean];}}
   internal int Spread {get{return data[Contrast];}}
   internal int Temperature {get{return data[Warmth]-128;}}
@@ -131,24 +155,30 @@ namespace Duo {
    return 85+tone/255-Math.Abs(Brightness-target[period])/2
     -Math.Abs(Spread-contrast[period])/4-temp;
   }
-  static int Nearest(byte[] a,byte[] b){
+  static int Nearest(Swatch[] a,Swatch[] b){
    int sum=0;
-   for(int i=First;i<Size;i+=4){
-    if(a[i+3]==0)continue;
+   foreach(var left in a){
+    if(left.Share==0)continue;
     int best=int.MaxValue;
-    for(int j=First;j<Size;j+=4){
-     if(b[j+3]==0)continue;
-     int d=3*Math.Abs(a[i]-b[j])+4*Math.Abs(a[i+1]-b[j+1])+2*Math.Abs(a[i+2]-b[j+2]);
-     best=Math.Min(best,d+Math.Abs(a[i+3]-b[j+3]));
+    foreach(var right in b){
+     if(right.Share==0)continue;
+     int angle=Math.Abs(left.Hue-right.Hue);
+     int strength=Math.Min(96,Math.Min(left.Chroma,right.Chroma));
+     int hue=Math.Min(angle,360-angle)*strength/192;
+     int distance=hue+Math.Abs(left.Chroma-right.Chroma)/5+Math.Abs(left.Share-right.Share)/8;
+     best=Math.Min(best,distance);
     }
-    sum+=best*a[i+3];
+    sum+=best*left.Share;
    }
    return sum/255;
   }
   public int Similarity(PhotoTone other){
-   int colors=(Nearest(data,other.data)+Nearest(other.data,data))/30;
-   int light=Math.Abs(Brightness-other.Brightness)/5+Math.Abs(Spread-other.Spread)/4;
-   return 100-Math.Min(175,colors+light+Math.Abs(Temperature-other.Temperature)/4);
+   int light=Math.Abs(Brightness-other.Brightness),contrast=Math.Abs(Spread-other.Spread);
+   int saturationGap=Math.Abs(saturation-other.saturation);
+   if(Math.Min(saturation,other.saturation)<18)
+    return 100-Math.Min(175,light*2/3+contrast/4+saturationGap/6);
+   int colors=(Nearest(swatches,other.swatches)+Nearest(other.swatches,swatches))/2;
+   return 100-Math.Min(175,colors+light/3+contrast/5+saturationGap/8+Math.Abs(Temperature-other.Temperature)/5);
   }
  }
 
@@ -236,6 +266,10 @@ namespace Duo {
   public int TimeScore(string file,int hour){
    PhotoTone tone;
    return file!=null&&values.TryGetValue(file,out tone)?tone.Score(Period(hour)):0;
+  }
+  internal PhotoTone Tone(string file){
+   PhotoTone tone;
+   return file!=null&&values.TryGetValue(file,out tone)?tone:null;
   }
   public int Match(string left,string right){
    PhotoTone a,b;

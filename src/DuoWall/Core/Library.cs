@@ -100,7 +100,7 @@ namespace Duo {
   public int Theme,Minutes=30;
   public Transition Motion;
   public bool Alternate=true;
-  public bool Fit,Battery,Shuffle=true,Daylight=true,Colors=true,Quiet=true;
+  public bool Fit,Battery,Shuffle=true,Daylight=true,Colors=false,Quiet=true;
   public int[] Keys={0x0327,0,0,0,0};
   public void Read(string file){
    Parse(Local.Lines(file));
@@ -112,7 +112,7 @@ namespace Duo {
     switch(row[0]){
      case 'W':Wide=value;break;
      case 'T':Tall=value;break;
-     case 'E':if(int.TryParse(value,out v)&&v>=0&&v<=(int)Transition.Off)Motion=(Transition)v;break;
+     case 'E':if(int.TryParse(value,out v)&&v>=0&&Enum.IsDefined(typeof(Transition),v))Motion=(Transition)v;break;
      case 'U':Alternate=value=="1";break;
      case 'L':if(int.TryParse(value,out v)&&v>=0&&v<=2)Theme=v;break;
      case 'M':if(int.TryParse(value,out v)&&v>=1&&v<=1440)Minutes=v;break;
@@ -295,13 +295,18 @@ namespace Duo {
    LoadSelection(old);
    // The monitor turn belongs to playback, not to the current photo cycle.
    if(!nextTall.HasValue)nextTall=(Cycle.Seed&1)!=0;
-   if(old==null||old.state==state)return;
+   if(old==null||old.id==id)return;
    // A saved queue for the new folder pair may have a different picture
    // on the monitor whose folder the user did not change.
    var before=Current;
    if(string.Equals(WidePath,old.WidePath,StringComparison.OrdinalIgnoreCase))Select(false,old.Current.Wide);
    if(string.Equals(TallPath,old.TallPath,StringComparison.OrdinalIgnoreCase))Select(true,old.Current.Tall);
    if(Current!=before)Rebase();
+   if(options.Shuffle){
+    // Rebuilding one collection must not reset the other display.
+    if(Wide.SequenceEqual(old.Wide))manual[0]=old.manual[0];
+    if(Tall.SequenceEqual(old.Tall))manual[1]=old.manual[1];
+   }
   }
   void LoadSelection(Library old){
    string progress=null,stamp=null,w=null,v=null,turn=null,wideRest=null,tallRest=null;
@@ -353,8 +358,27 @@ namespace Duo {
   }
   readonly Random random=new Random();
   readonly List<string>[] manual=new List<string>[2];
-  public void ResetSelection(bool tall){manual[tall?1:0]=null;}
   void ResetManual(){manual[0]=manual[1]=null;}
+  // Translate between the remaining list used by a pair and the seen set
+  // used by other layouts, only when the monitor's deck is unchanged.
+  internal HashSet<string> Shown(bool tall){
+   var rest=manual[tall?1:0];
+   if(rest==null)return new HashSet<string>{Current.At(tall)};
+   var shown=new HashSet<string>(Deck(tall));
+   shown.ExceptWith(rest);
+   return shown;
+  }
+  internal void ResumeRound(bool tall,HashSet<string> shown){
+   var rest=Deck(tall).Where(f=>!shown.Contains(f)&&f!=Current.At(tall)).ToList();
+   ShuffleRest(rest);
+   manual[tall?1:0]=rest;
+  }
+  void ShuffleRest(List<string> rest){
+   for(int k=rest.Count-1;k>0;k--){
+    int j=random.Next(k+1);
+    var tmp=rest[k];rest[k]=rest[j];rest[j]=tmp;
+   }
+  }
   public void Rebase(){ResetManual();history.Clear();forward.Clear();Cycle=NewCycle();pairInterrupted=false;}
   public void Remix(){
    var before=Current;
@@ -403,8 +427,8 @@ namespace Duo {
    return nextTall;
   }
   public void AdvanceTimer(bool wideConnected,bool tallConnected){
-   // Only repair a collision after leaving the pair sequence. Normal playback
-   // must still enumerate every combination, even on a 2 x 2 collection.
+   // Ordered playback keeps its legacy combination sequence. A manual
+   // change can interrupt it, requiring a replacement on one side.
    if(!options.Alternate){
     var previous=Current;
     Step(false,pairInterrupted);
@@ -420,12 +444,17 @@ namespace Duo {
   }
   public void Select(bool tall,string file){
    if(!(tall?Tall:Wide).Contains(file)||file==Current.At(tall))return;
+   manual[tall?1:0]=null;
+   CommitSingle(tall,file);
+  }
+  void CommitSingle(bool tall,string file){
    pairInterrupted=true;
    forward.Clear();Push(tall?new Scene(Current.Wide,file):new Scene(file,Current.Tall));
   }
   void Push(Scene p){history.Add(Current);if(history.Count>150)history.RemoveAt(0);Current=p;}
   public void Single(bool tall){
-   Select(tall,PickSingle(tall,Current.At(!tall)));
+   string file=PickSingle(tall,Current.At(!tall));
+   if(file!=Current.At(tall))CommitSingle(tall,file);
   }
   string PickSingle(bool tall,string other){
    var deck=Deck(tall);
@@ -434,13 +463,22 @@ namespace Duo {
    if(!options.Shuffle&&!options.Daylight&&!options.Colors)return deck[(Array.IndexOf(deck,current)+1)%deck.Length];
    int i=tall?1:0;
    var rest=manual[i];
-   if(rest==null)rest=manual[i]=deck.Where(f=>f!=current).ToList();
-   if(rest.Count==0)rest.AddRange(deck);
-   int pos=0,score=int.MinValue,hour=DateTime.Now.Hour;
+   if(rest==null||rest.Count==0||(rest.Count==1&&rest[0]==current)){
+    bool first=rest==null;
+    rest=manual[i]=new List<string>(deck);
+    if(first)rest.Remove(current);
+    if(options.Shuffle)ShuffleRest(rest);
+   }
+   int pos=0,score=int.MinValue;
+   var reference=options.Colors?Colors.Tone(other):null;
+   int period=Palette.Period(DateTime.Now.Hour);
    for(int k=0;k<rest.Count;k++){
-    int rank=(options.Shuffle?random.Next(47):0)+(rest[k]==current?-2000:0);
-    if(options.Colors)rank+=Colors.Match(rest[k],other);
-    if(options.Daylight)rank+=Colors.TimeScore(rest[k],hour);
+    if(rest[k]==current)continue;
+    if(!options.Daylight&&reference==null){pos=k;break;}
+    var tone=Colors.Tone(rest[k]);
+    int rank=options.Shuffle?random.Next(47):0;
+    if(tone!=null&&reference!=null)rank+=tone.Similarity(reference);
+    if(tone!=null&&options.Daylight)rank+=tone.Score(period);
     if(rank>score){pos=k;score=rank;}
    }
    string chosen=rest[pos];rest.RemoveAt(pos);
@@ -450,7 +488,7 @@ namespace Duo {
    return (Wide.Length<2||scene.Wide!=Current.Wide)&&(Tall.Length<2||scene.Tall!=Current.Tall);
   }
   public void Step(bool prev,bool requireBoth=false){
-   ResetManual();
+   if(prev||!options.Shuffle)ResetManual();
    if(prev){
     if(HasBack){forward.Add(Current);Current=history.Last();history.RemoveAt(history.Count-1);pairInterrupted=true;}
     return;
@@ -460,14 +498,19 @@ namespace Duo {
     if(!requireBoth||ChangesBoth(p)){forward.RemoveAt(forward.Count-1);Push(p);return;}
     forward.Clear();
    }
+   // A group change consumes the same two independent bags as manual
+   // changes and alternating ticks, even when their lengths differ.
+   if(options.Shuffle){
+    bool tallFirst=random.Next(2)==1;
+    var first=PickSingle(tallFirst,Deck(!tallFirst).Length==1?Current.At(!tallFirst):null);
+    var second=PickSingle(!tallFirst,first);
+    var scene=tallFirst?new Scene(second,first):new Scene(first,second);
+    if(!scene.Same(Current))Push(scene);
+    return;
+   }
    bool finished=Cycle.Position==Cycle.Total;
    if(finished)Cycle=NewCycle();
    var next=Cycle.Next(Current,options,DateTime.Now.Hour);
-   if(finished&&options.Shuffle){
-    for(int tries=0;tries<16&&((Wide.Length>1&&next.Wide==Current.Wide)||(Tall.Length>1&&next.Tall==Current.Tall));tries++){
-     Cycle=NewCycle();next=Cycle.Next(Current,options,DateTime.Now.Hour);
-    }
-   }
    // After single-screen actions the next pair can contain the current photo.
    // Repair only the repeated side, recording one history entry for the button.
    pairInterrupted=false;

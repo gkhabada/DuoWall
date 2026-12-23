@@ -25,7 +25,7 @@ namespace Duo {
   }
   void SetupLanguage(){
    Localize();
-   Txt("AboutVersion").Text="DuoWall 5.1.0   ·   © 2026 DuoWall contributors";
+   Txt("AboutVersion").Text="DuoWall 5.2.0   ·   © 2026 DuoWall contributors";
    Radio("Lang"+language).IsChecked=true;
    for(int i=0;i<3;i++){
     int choice=i;
@@ -92,13 +92,17 @@ namespace Duo {
    window.Resources["LocRevealTheNewImageFromLeftToRight"]=L.T("Новый снимок мягко проявляется слева направо","Reveal the new image from left to right");
    window.Resources["LocZoom"]=L.T("Приближение","Zoom");
    window.Resources["LocChangeTheImageWithAGentleZoom"]=L.T("Смена кадра с лёгким изменением масштаба","Change the image with a gentle zoom");
+   window.Resources["LocDrift"]=L.T("Наплыв","Drift");
+   window.Resources["LocDriftTip"]=L.T("Плавная смена с лёгким сдвигом нового кадра","Crossfade with a gentle drift");
+   window.Resources["LocBloom"]=L.T("Сияние","Bloom");
+   window.Resources["LocBloomTip"]=L.T("Мягкое проявление от центра к краям","Reveal the photo softly from the centre outwards");
    window.Resources["LocOff"]=L.T("Без эффекта","Off");
    window.Resources["LocUseTheDefaultWindowsTransition"]=L.T("Оставить смену обоев Windows","Use the default Windows transition");
    window.Resources["LocShufflePhotosWithinEachFolder"]=L.T("Перемешивать фотографии в каждой папке","Shuffle photos within each folder");
    window.Resources["LocMatchTheTimeOfDay"]=L.T("Подбирать обои по времени суток","Match the time of day");
    window.Resources["LocUsesBrightnessContrastAndColorsMorningSt"]=L.T("По яркости, контрасту и оттенкам самого изображения. Утро с 06:00, день с 11:00, вечер с 18:00, ночь с 23:00.","Uses brightness, contrast and colors. Morning starts at 06:00, day at 11:00, evening at 18:00 and night at 23:00.");
    window.Resources["LocMatchColorsAndBrightness"]=L.T("Сочетать фотографии по цвету и яркости","Match colors and brightness");
-   window.Resources["LocCompareUpToThreeDominantColorsPerPhotoAl"]=L.T("Сравнивать до трёх основных цветов и их доли на каждом снимке. Все обои остаются в показе.","Compare up to three dominant colors per photo. All photos stay in rotation.");
+   window.Resources["LocCompareUpToThreeDominantColorsPerPhotoAl"]=L.T("Учитывать оттенки, яркость, насыщенность и теплоту фотографий на других экранах. Все снимки остаются в очереди.","Consider hue, brightness, saturation and warmth on the other displays. Every photo stays in rotation.");
    window.Resources["LocPhotoFolders"]=L.T("Папки изображений","Photo folders");
    window.Resources["LocChooseLandscapeFolder"]=L.T("Выбрать папку горизонтального экрана","Choose landscape folder");
    window.Resources["LocBrowse"]=L.T("Выбрать…","Browse…");

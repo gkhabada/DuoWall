@@ -12,16 +12,20 @@ using Forms=System.Windows.Forms;
 
 namespace Duo {
  // The persisted numbers are also used by the settings radio buttons.
- enum Transition { Random, Fade, Wave, Zoom, Off }
+ enum Transition { Random=0, Fade=1, Wave=2, Zoom=3, Off=4, Drift=5, Bloom=6 }
 
  sealed class TransitionPicker {
   readonly Random random=new Random();
-  Transition last;
+  static readonly Transition[] effects={Transition.Fade,Transition.Wave,Transition.Zoom,Transition.Drift,Transition.Bloom};
+  int last=-1;
   public Transition Pick(Transition mode){
-   if(mode!=Transition.Random)return mode;
-   int n=random.Next(1,last==Transition.Random?4:3);
-   if(last!=Transition.Random&&n>=(int)last)n++;
-   return last=(Transition)n;
+   if(mode!=Transition.Random){
+    last=Array.IndexOf(effects,mode);
+    return mode;
+   }
+   int n=random.Next(effects.Length-(last>=0?1:0));
+   if(last>=0&&n>=last)n++;
+   last=n;return effects[n];
   }
  }
 
@@ -147,13 +151,27 @@ namespace Duo {
   }
   static void Animate(Grid layer,Transition kind){
    var incoming=layer.Children[1];
-   if(kind==Transition.Wave){
+   if(kind==Transition.Bloom){
+    // A soft ellipse expands from the centre. Radius .75 covers the
+    // corners of the normalized rectangle even in portrait orientation.
+    var iris=new RadialGradientBrush(Colors.White,Colors.Transparent){RadiusX=.75,RadiusY=.75};
+    iris.GradientStops[0].BeginAnimation(GradientStop.OffsetProperty,Ease(-.8,1));
+    iris.GradientStops[1].BeginAnimation(GradientStop.OffsetProperty,Ease(0,1.8));
+    incoming.OpacityMask=iris;incoming.Opacity=1;
+   }else if(kind==Transition.Wave){
     var mask=new LinearGradientBrush(Colors.White,Colors.Transparent,new Point(0,.35),new Point(1,.65));
     mask.GradientStops[0].BeginAnimation(GradientStop.OffsetProperty,Ease(-1.25,1));
     mask.GradientStops[1].BeginAnimation(GradientStop.OffsetProperty,Ease(0,2.25));
     incoming.OpacityMask=mask;incoming.Opacity=1;
    }else{
-    if(kind==Transition.Zoom){
+    if(kind==Transition.Drift){
+     // An off-centre scale gives a gentle lateral drift without exposing
+     // an edge. End at the native scale before handing back to Windows.
+     var drift=new ScaleTransform();
+     incoming.RenderTransformOrigin=new Point(.12,.5);incoming.RenderTransform=drift;
+     drift.BeginAnimation(ScaleTransform.ScaleXProperty,Ease(1.032,1));
+     drift.BeginAnimation(ScaleTransform.ScaleYProperty,Ease(1.032,1));
+    }else if(kind==Transition.Zoom){
      var zoom=new ScaleTransform();
      layer.Children[0].RenderTransformOrigin=new Point(.5,.5);layer.Children[0].RenderTransform=zoom;
      zoom.BeginAnimation(ScaleTransform.ScaleXProperty,Ease(1,1.035));
@@ -175,7 +193,7 @@ namespace Duo {
    }catch(Exception){Dispose();}
   }
   public void Dispose(){
-   cleanup.Stop();
+   cleanup.Stop();frames.Clear();
    foreach(var detach in remove)detach();
    remove.Clear();layers.Clear();
    foreach(var view in windows){

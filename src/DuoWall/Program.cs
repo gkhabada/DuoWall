@@ -21,7 +21,7 @@ namespace Duo {
   static readonly string Exe=Assembly.GetExecutingAssembly().Location;
   static readonly string Home=AppDomain.CurrentDomain.BaseDirectory;
   readonly string profile,config;
-  readonly Desktop desktop=new Desktop();
+  readonly Desktop desktop;
   readonly Options opt=new Options();
   readonly Window window;
   readonly DispatcherTimer timer=new DispatcherTimer();
@@ -174,9 +174,8 @@ namespace Duo {
   }
   void SetupTransitions(){
    Radio("Effect"+(int)opt.Motion).IsChecked=true;
-   for(int i=0;i<=4;i++){
-    var choice=(Transition)i;
-    Radio("Effect"+i).Checked+=(s,e)=>{
+   foreach(Transition choice in Enum.GetValues(typeof(Transition))){
+    Radio("Effect"+(int)choice).Checked+=(s,e)=>{
      if(opt.Motion==choice)return;
      var old=opt.Motion;
      opt.Motion=choice;StopMotion();

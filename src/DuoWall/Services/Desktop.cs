@@ -34,7 +34,10 @@ namespace Duo {
   public override string ToString(){return W+" × "+H;}
  }
  partial class Desktop {
-  readonly IDesktopWallpaper api=(IDesktopWallpaper)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("C2CF3110-460E-4FC1-B9D0-8A1C0C9CC4BD")));
+  readonly IDesktopWallpaper api;
+  internal Desktop(bool testing){
+   if(!testing)api=(IDesktopWallpaper)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("C2CF3110-460E-4FC1-B9D0-8A1C0C9CC4BD")));
+  }
   List<MonitorInfo> original;
   IntPtr slides;
   int position;

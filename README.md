@@ -23,14 +23,16 @@ The demo uses illustrations and simulated display layouts. Wallpaper collections
 
 ## Get started
 
-When a build is published, choose a file under **Assets** on the [Releases page](https://github.com/gkhabada/DuoWall/releases). For an unreleased version, use the [build instructions](#build-from-source).
+Choose a file under **Assets** in [DuoWall 5.1.0](https://github.com/gkhabada/DuoWall/releases/tag/v5.1.0) or [build from source](#build-from-source).
 
 | Package | What to do |
 | --- | --- |
 | `DuoWall-5.1.0-win-x64.msi` | Install for your account and open DuoWall from Start. |
 | `DuoWall-5.1.0-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
 
-The builds are unsigned. Compare the output of `Get-FileHash .\DuoWall-5.1.0-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename.
+**DuoWall 5.1.0 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-5.1.0-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
+
+[Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
 1. Click **Choose folder** on the [welcome screen](docs/screenshots/welcome.png). Choose a local folder with JPEG, PNG or BMP files. Put them directly in that folder.
 2. Check the preview. In **Settings → Photo folders**, choose folders by orientation or override the choice for an individual display. Use Windows **Extend** mode for independent backgrounds.
@@ -45,6 +47,12 @@ The builds are unsigned. Compare the output of `Get-FileHash .\DuoWall-5.1.0-win
 | Match the light | Optional local analysis uses the pixels to estimate brightness and color. The time-of-day filter follows the PC clock. |
 | Stay focused | Pause for full-screen video, games or battery use. Choose a transition or switch effects off. Smooth transitions depend on Windows desktop support. |
 | Change your setup | Rotate, add or disconnect a display. Automatic folders follow orientation. An override stays with its monitor. |
+
+### In development · 5.2.0
+
+- Turn on **Match colors and brightness** to consider the other displays together. DuoWall compares dominant colors, brightness, saturation and warmth. For near-grey photos, brightness matters most. The option starts off on new profiles. Existing preferences are preserved.
+- In shuffle mode, individual changes and group changes draw from the same queue for each display. A photo in use on another display may have to wait. If no unused choice is free, DuoWall can reuse a photo and prioritize the postponed ones when they become available.
+- Try **Drift** for a subtle moving crossfade or **Bloom** for a soft reveal from the center. **Random** rotates among five effects without consecutive repeats. **Off** leaves the transition to Windows.
 
 ## Moving to another PC
 
@@ -66,6 +74,6 @@ Use 64-bit Windows PowerShell from the repository root with .NET Framework 4.8 i
 .\scripts\release.ps1
 ```
 
-Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\5.1.0`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
+Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\5.2.0`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
 
 [Contributing and release checks](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) © 2026 DuoWall contributors

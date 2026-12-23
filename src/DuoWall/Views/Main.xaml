@@ -24,7 +24,7 @@
   <Style TargetType="RadioButton" BasedOn="{StaticResource QuickTips}">
    <Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
-    <Border x:Name="sel" Background="Transparent" Padding="14,0" Height="40" BorderThickness="1" BorderBrush="Transparent" CornerRadius="9"><ContentPresenter VerticalAlignment="Center"/></Border>
+    <Border x:Name="sel" Background="Transparent" Padding="14,0" Height="40" BorderThickness="1" BorderBrush="Transparent" CornerRadius="9"><ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
     <ControlTemplate.Triggers>
      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="sel" Property="BorderBrush" Value="{DynamicResource Ink}"/></Trigger>
      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="sel" Property="Background" Value="{DynamicResource Control}"/></Trigger>
@@ -161,11 +161,11 @@
       <StackPanel>
        <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><TextBlock Style="{StaticResource Symbol}" Foreground="{DynamicResource Accent}" Text="&#xE790;"/><TextBlock FontWeight="SemiBold" FontSize="18" Text="{DynamicResource LocAppearance}"/></StackPanel>
        <StackPanel Orientation="Horizontal">
-        <RadioButton x:Name="Theme0" Content="{DynamicResource LocSystem}"/><RadioButton x:Name="Theme1" Margin="8,0" Content="{DynamicResource LocLight}"/><RadioButton x:Name="Theme2" Content="{DynamicResource LocDark}"/>
+        <RadioButton x:Name="Theme0" MinWidth="136" Content="{DynamicResource LocSystem}"/><RadioButton x:Name="Theme1" MinWidth="94" Margin="8,0" Content="{DynamicResource LocLight}"/><RadioButton x:Name="Theme2" MinWidth="94" Content="{DynamicResource LocDark}"/>
        </StackPanel>
        <StackPanel Orientation="Horizontal" Margin="0,10,0,2">
         <TextBlock Text="{DynamicResource LocLanguage}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-        <RadioButton x:Name="Lang0" Content="{DynamicResource LocSystem}"/><RadioButton x:Name="Lang1" Content="English" Margin="8,0"/><RadioButton x:Name="Lang2" Content="Русский"/>
+        <RadioButton x:Name="Lang0" MinWidth="136" Content="{DynamicResource LocSystem}"/><RadioButton x:Name="Lang1" Content="English" Margin="8,0"/><RadioButton x:Name="Lang2" Content="Русский"/>
        </StackPanel>
        <CheckBox x:Name="Fit" Content="{DynamicResource LocFitTheEntirePhoto}" ToolTip="{DynamicResource LocMayShowMarginsAroundTheImage}" Margin="0,14,0,0"/>
       </StackPanel>
@@ -188,11 +188,13 @@
        <TextBlock x:Name="Delay" Style="{StaticResource Detail}" Margin="0,6,0,6"/>
        <TextBlock Text="{DynamicResource LocTransition}" FontWeight="SemiBold" Margin="0,10,0,8"/>
        <WrapPanel x:Name="Effects" Margin="0,0,0,6" AutomationProperties.Name="{DynamicResource LocTransition}">
-        <RadioButton x:Name="Effect0" Content="{DynamicResource LocRandom}" ToolTip="{DynamicResource LocChooseADifferentTransitionEachTime}"/>
-        <RadioButton x:Name="Effect1" Content="{DynamicResource LocFade}" Margin="8,0,0,0" ToolTip="{DynamicResource LocBlendOneImageIntoTheNext}"/>
-        <RadioButton x:Name="Effect2" Content="{DynamicResource LocWave}" Margin="8,0,0,0" ToolTip="{DynamicResource LocRevealTheNewImageFromLeftToRight}"/>
-        <RadioButton x:Name="Effect3" Content="{DynamicResource LocZoom}" Margin="8,0,0,0" ToolTip="{DynamicResource LocChangeTheImageWithAGentleZoom}"/>
-        <RadioButton x:Name="Effect4" Content="{DynamicResource LocOff}" Margin="8,0,0,0" ToolTip="{DynamicResource LocUseTheDefaultWindowsTransition}"/>
+        <RadioButton x:Name="Effect0" Margin="0,0,0,6" Content="{DynamicResource LocRandom}" ToolTip="{DynamicResource LocChooseADifferentTransitionEachTime}"/>
+        <RadioButton x:Name="Effect1" Content="{DynamicResource LocFade}" Margin="8,0,0,6" ToolTip="{DynamicResource LocBlendOneImageIntoTheNext}"/>
+        <RadioButton x:Name="Effect2" Content="{DynamicResource LocWave}" Margin="8,0,0,6" ToolTip="{DynamicResource LocRevealTheNewImageFromLeftToRight}"/>
+        <RadioButton x:Name="Effect3" Content="{DynamicResource LocZoom}" Margin="8,0,0,6" ToolTip="{DynamicResource LocChangeTheImageWithAGentleZoom}"/>
+        <RadioButton x:Name="Effect5" Content="{DynamicResource LocDrift}" Margin="8,0,0,6" ToolTip="{DynamicResource LocDriftTip}"/>
+        <RadioButton x:Name="Effect6" Content="{DynamicResource LocBloom}" Margin="8,0,0,6" ToolTip="{DynamicResource LocBloomTip}"/>
+        <RadioButton x:Name="Effect4" Content="{DynamicResource LocOff}" Margin="8,0,0,6" ToolTip="{DynamicResource LocUseTheDefaultWindowsTransition}"/>
        </WrapPanel>
        <CheckBox x:Name="Shuffle" Content="{DynamicResource LocShufflePhotosWithinEachFolder}"/>
        <CheckBox x:Name="Daylight" Content="{DynamicResource LocMatchTheTimeOfDay}" ToolTip="{DynamicResource LocUsesBrightnessContrastAndColorsMorningSt}"/>

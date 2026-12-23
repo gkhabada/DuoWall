@@ -13,14 +13,14 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyProduct("DuoWall")]
 [assembly: AssemblyDescription("Offline wallpapers for multiple displays")]
 [assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("5.1.0.0")]
+[assembly: AssemblyFileVersion("5.2.0.0")]
 [assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
 
 namespace Duo {
  partial class Program {
   Program(string userDir,bool check){
    System.Threading.SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher.CurrentDispatcher));
-   testing=check;
+   testing=check;desktop=new Desktop(check);
    profile=Local.Folder(userDir);
    ReadLanguage();
    config=Path.Combine(profile,"preferences-v4.txt");
@@ -65,9 +65,9 @@ namespace Duo {
     opt.Fit=b;Update();
     if(running)Preview(true);
    });
+   if(check){Theme();return;}
    using(var reg=Registry.CurrentUser.OpenSubKey(RunKey))
     Toggle("Auto",reg!=null&&String.Equals(reg.GetValue(KeyName) as string,"\""+Exe+"\" /auto",StringComparison.OrdinalIgnoreCase),SetStartup);
-   if(check){Theme();return;}
    handle=new WindowInteropHelper(window).EnsureHandle();
    HwndSource.FromHwnd(handle).AddHook(OnMessage);
    Theme();RegisterKeys();

@@ -2,6 +2,12 @@
 param([Parameter(Mandatory)][string]$Msi)
 $ErrorActionPreference='Stop'
 $msi=(Resolve-Path -LiteralPath $Msi).Path
+# Reflection-only inspection requires .NET Framework. Keep the same host as Build-Msi.
+if($PSVersionTable.PSEdition -eq 'Core'){
+ & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -File $PSCommandPath -Msi $msi
+ if($LASTEXITCODE){throw 'MSI validation failed in Windows PowerShell'}
+ return
+}
 $wi=New-Object -ComObject WindowsInstaller.Installer
 function Invoke-Field($obj,[string]$name,[object[]]$arguments=@(),[string]$kind='InvokeMethod'){
  $obj.GetType().InvokeMember($name,[Reflection.BindingFlags]$kind,$null,$obj,$arguments)
@@ -20,6 +26,48 @@ function Read-Table([string]$table){
 }
 
 function Assert-Check($ok,[string]$label){if(!$ok){throw "MSI validation failed: $label"}}
+# Read the embedded helper as data. Never load it for execution or call its entry point.
+$props=@(Read-Table Property)
+Assert-Check ($props -ccontains 'ProductName|DuoWall') 'product name'
+$version=($props -cmatch '^ProductVersion\|')[0].Split('|')[1]
+Assert-Check ($version -cmatch '^[0-9]+\.[0-9]+\.[0-9]+$') 'product version'
+Assert-Check ($version -ceq '5.2.0') 'expected 5.2.0'
+Assert-Check ($props -ccontains 'ProductCode|{E8A01821-630D-47E4-8FB8-7608802B08AA}') '5.2 product identity'
+$family='{7247AE6B-4184-4240-B244-8259D2C6FC46}'
+Assert-Check ($props -ccontains "UpgradeCode|$family") 'upgrade family'
+$rules=@(Read-Table Upgrade)
+Assert-Check ($rules -ccontains "$family||$version||1||PREVIOUSVERSION") 'detect prior editions'
+Assert-Check ($rules -ccontains "$family|$version|||258||NEWERVERSION") 'detect newer editions'
+$exeVersion="$version.0"
+$app=@((Read-Table File) -cmatch '^App\|')
+Assert-Check ($app.Count -eq 1 -and $app[0].Split('|')[4] -ceq $exeVersion) 'application file version'
+
+$view=Invoke-Field $db OpenView @("SELECT ``Data`` FROM ``Binary`` WHERE ``Name``='StartupCleanup'")
+try{
+ [void](Invoke-Field $view Execute)
+ $record=Invoke-Field $view Fetch
+ Assert-Check ($null -ne $record) 'missing StartupCleanup'
+ $size=Invoke-Field $record DataSize @(1) GetProperty
+ Assert-Check ($size -gt 0 -and $size -le 1MB) 'StartupCleanup size'
+ # msiReadStreamBytes returns one character per byte.
+ $raw=Invoke-Field $record ReadStream @(1,$size,1)
+ Assert-Check ($raw.Length -eq $size) 'incomplete StartupCleanup'
+ $bytes=[byte[]]$raw.ToCharArray()
+}finally{[void](Invoke-Field $view Close)}
+$helper=[Reflection.Assembly]::ReflectionOnlyLoad($bytes)
+Assert-Check ($helper.GetName().Name -ceq 'StartupCleanup') 'cleanup assembly name'
+$metadata=@{}
+foreach($attr in $helper.GetCustomAttributesData()){
+ if($attr.AttributeType.Namespace -eq 'System.Reflection' -and $attr.ConstructorArguments.Count -eq 1){
+  $metadata[$attr.AttributeType.Name]=$attr.ConstructorArguments[0].Value
+ }
+}
+Assert-Check ($metadata.AssemblyProductAttribute -ceq 'DuoWall') 'StartupCleanup product'
+Assert-Check ($metadata.AssemblyFileVersionAttribute -ceq $exeVersion) 'StartupCleanup file version'
+Assert-Check ($metadata.AssemblyInformationalVersionAttribute -ceq $exeVersion) 'StartupCleanup product version'
+Assert-Check ($helper.GetName().Version.ToString() -ceq $exeVersion) 'StartupCleanup assembly version'
+Write-Host "Verified embedded StartupCleanup.exe for DuoWall $exeVersion"
+
 $actions=@(Read-Table CustomAction)
 Assert-Check ($actions.Count -eq 2 -and $actions -contains 'CleanStartup|1602|StartupCleanup|/uninstall' -and $actions -contains 'CleanStartupNoRollback|1090|StartupCleanup|/uninstall') 'cleanup actions'
 foreach($name in 'InstallUISequence','InstallExecuteSequence','AdminUISequence','AdminExecuteSequence'){

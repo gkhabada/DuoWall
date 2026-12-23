@@ -2,13 +2,40 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Source,[Parameter(Mandatory)][string]$Output,[Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference='Stop'
-if($Version -ne '5.1.0' -or (Test-Path -LiteralPath $Output)){throw 'Invalid version or existing MSI'}
+if($Version -ne '5.2.0' -or (Test-Path -LiteralPath $Output)){throw 'Invalid version or existing MSI'}
 $Source=(Resolve-Path -LiteralPath $Source).Path
 $work=Split-Path -Parent $Source
 $cleanup=Join-Path $work 'StartupCleanup.exe'
 if(Test-Path -LiteralPath $cleanup){throw 'Use a fresh packaging directory'}
-& "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /warnaserror+ /codepage:65001 "/out:$cleanup" "$PSScriptRoot\StartupCleanup.cs"
+$exeVersion=([version]"$Version.0").ToString(4)
+function Assert-Product([string]$path){
+ $info=(Get-Item -LiteralPath $path).VersionInfo
+ if($info.ProductName -cne 'DuoWall' -or $info.ProductVersion -cne $exeVersion -or $info.FileVersion -cne $exeVersion){
+  throw "Unexpected DuoWall product metadata in $path (expected $exeVersion)"
+ }
+}
+Assert-Product (Join-Path $Source 'DuoWall.exe')
+# The test harness also compiles StartupCleanup.cs, with the application's assembly attributes.
+# Generate the helper's attributes only for this standalone build.
+$attributes=Join-Path $work 'StartupCleanup.AssemblyInfo.cs'
+$sourceText=@"
+using System.Reflection;
+[assembly: AssemblyTitle("DuoWall Startup Cleanup")]
+[assembly: AssemblyDescription("Removes the matching DuoWall startup entry on uninstall")]
+[assembly: AssemblyCompany("DuoWall contributors")]
+[assembly: AssemblyProduct("DuoWall")]
+[assembly: AssemblyVersion("$exeVersion")]
+[assembly: AssemblyFileVersion("$exeVersion")]
+[assembly: AssemblyInformationalVersion("$exeVersion")]
+"@
+$stream=[IO.File]::Open($attributes,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
+try{
+ $bytes=[Text.Encoding]::ASCII.GetBytes($sourceText)
+ $stream.Write($bytes,0,$bytes.Length)
+}finally{$stream.Dispose()}
+& "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /warnaserror+ /codepage:65001 "/out:$cleanup" "$PSScriptRoot\StartupCleanup.cs" "$attributes"
 if($LASTEXITCODE){throw 'Startup cleanup compilation failed'}
+Assert-Product $cleanup
 $files=[ordered]@{App='DuoWall.exe';Light='Duo.ico';Dark='DuoDark.ico';License='LICENSE.txt';Readme='README.txt'}
 $ddf=@('.OPTION EXPLICIT','.Set CabinetNameTemplate=app.cab','.Set DiskDirectoryTemplate=.','.Set CompressionType=MSZIP','.Set Cabinet=on','.Set Compress=on','.Set MaxDiskSize=0')
 foreach($id in $files.Keys){$ddf+='"DuoWall\'+$files[$id]+'" '+$id}
@@ -57,7 +84,7 @@ foreach($k in $summaryValues.Keys){[void](Invoke-Msi $summary Property @($k,$sum
 Add-Table Property 'Property CHAR(72) NOT NULL,Value CHAR(0) NOT NULL LOCALIZABLE' Property
 $upgrade='{7247AE6B-4184-4240-B244-8259D2C6FC46}'
 $props=@{
- ProductName='DuoWall';ProductCode='{DC67B7B6-6FB4-4237-9EF0-7F68FA8DB22A}';UpgradeCode=$upgrade
+ ProductName='DuoWall';ProductCode='{E8A01821-630D-47E4-8FB8-7608802B08AA}';UpgradeCode=$upgrade
  ProductVersion=$Version;Manufacturer='DuoWall contributors';ProductLanguage='1033'
  ARPNOMODIFY='1';ARPPRODUCTICON='Duo.ico';DefaultUIFont='Body';INSTALLLEVEL='1'
  SecureCustomProperties='PREVIOUSVERSION;NEWERVERSION'
@@ -108,7 +135,7 @@ foreach($id in $files.Keys){
  Add-Row Component @($id,$guid,'AppDir',260,$null,$id)
  Add-Row Registry @($id,1,'Software\DuoWall\Installer',$id,('[#'+$id+']'),$id)
  Add-Row FeatureComponents @('Main',$id)
- $fv=if($id -eq 'App'){"$Version.0"}else{$null}
+ $fv=if($id -eq 'App'){$exeVersion}else{$null}
  Add-Row File @($id,$id,$name,$size,$fv,$null,512,$i)
 }
 Add-Table Media 'DiskId SHORT NOT NULL,LastSequence SHORT NOT NULL,DiskPrompt CHAR(64) LOCALIZABLE,Cabinet CHAR(255),VolumeLabel CHAR(32),Source CHAR(72)' DiskId

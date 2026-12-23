@@ -1,6 +1,13 @@
 # Changelog
 
-## 5.1.0 · Unreleased
+## 5.2.0 · Unreleased
+
+- Match hue, saturation, warmth and brightness across displays using the existing local color cache. Matching is optional and disabled on first use.
+- Share shuffle progress across timer and button changes on each display. Prioritize skipped images when shared folders become less constrained.
+- Add Drift and Bloom to the transition picker. Keep existing effect numbers, including Off, and avoid adjacent repeats in Random.
+- Isolate UI tests from the Windows wallpaper service. Verify the installer upgrade path and the embedded startup helper's version metadata.
+
+## 5.1.0
 
 ### Using DuoWall
 
