@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using System.Windows.Controls;
 
@@ -1234,6 +1235,8 @@ namespace Duo {
    Capture("folders-620");
    Radio("Nav5").IsChecked=true;Pump(160);
    Assert(Txt("AboutVersion").IsVisible&&!Get<StackPanel>("FolderSettings").IsVisible,"about page");
+   var version=FileVersionInfo.GetVersionInfo(typeof(Program).Assembly.Location).FileVersion;
+   Assert(Txt("AboutVersion").Text.StartsWith("DuoWall "+new Version(version).ToString(3)+" ",StringComparison.Ordinal),"about version");
    Radio("Nav2").IsChecked=true;Pump(160);
    Btn("DemoZoom").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Capture("demo-620");
@@ -1314,6 +1317,35 @@ namespace Duo {
     Assert(!face.Blending&&CardTone(face)>215,"interrupted transition lost committed tone");
    }
   }
+  // Drive the real WPF timelines to known positions. A busy dispatcher can
+  // skip the entire visible part of a moving mask between two screen reads.
+  static void CheckRevealFrames(Transition mode){
+   var layer=new Grid();
+   var incoming=new Border{Background=Brushes.White,Opacity=0};
+   layer.Children.Add(incoming);
+   var clocks=new List<AnimationClock>();
+   WallpaperMotion.ConfigureReveal(incoming,mode,(target,property,animation)=>{
+    var clock=animation.CreateClock();
+    clocks.Add(clock);
+    target.ApplyAnimationClock(property,clock);
+    clock.Controller.Pause();
+   });
+   try{
+    if(mode==Transition.Wave)Assert(incoming.OpacityMask is LinearGradientBrush,"missing wave mask");
+    if(mode==Transition.Bloom)Assert(incoming.OpacityMask is RadialGradientBrush,"missing bloom mask");
+    var duration=clocks.First().Timeline.Duration.TimeSpan;
+    Assert(duration>TimeSpan.Zero&&clocks.All(c=>c.Timeline.Duration.TimeSpan==duration),"reveal timing "+mode);
+    int previous=-1;
+    foreach(int percent in new[]{0,35,50,65,100}){
+     var time=TimeSpan.FromTicks(duration.Ticks*percent/100);
+     foreach(var clock in clocks)clock.Controller.SeekAlignedToLastTick(time,TimeSeekOrigin.BeginTime);
+     int alpha=LayerAlpha(layer);
+     Assert(alpha>previous&&(percent!=0||alpha==0)&&(percent!=50||alpha>5&&alpha<250)&&(percent!=100||alpha>=254),
+      "reveal "+mode+" at "+percent+"%: alpha "+alpha+", previous "+previous);
+     previous=alpha;
+    }
+   }finally{foreach(var clock in clocks)clock.Controller.Remove();}
+  }
   void DesktopTransitions(){
    CheckWidgetTones();
    string dir=Fixtures(profile,"motion",1,3);
@@ -1330,6 +1362,7 @@ namespace Duo {
    var other=new List<Grid>();
    try{
     foreach(var mode in new[]{Transition.Fade,Transition.Zoom,Transition.Drift,Transition.Wave,Transition.Bloom}){
+     CheckRevealFrames(mode);
      var fx=new WallpaperMotion(mode,mode==Transition.Drift);effects.Add(fx);
      fx.Prepare(all,selection,0,area);fx.Decode();
      var seen=new List<string>();
@@ -1344,17 +1377,9 @@ namespace Duo {
      Assert(layers.Last().Children.Count==1&&LayerAlpha(layers.Last())==0,"incoming layer obscured old desktop");
     }
     foreach(var fx in effects)tasks.Add(fx.RevealDesktop());
-    // Sampling once at a wall-clock deadline can miss a frame under CPU load.
-    var seenFrame=new bool[effects.Count];
+    // Also exercise real-time completion, hand-off and cancellation.
     var elapsed=Stopwatch.StartNew();
-    while(elapsed.ElapsedMilliseconds<1450&&tasks.Any(t=>!t.IsCompleted)){
-     Pump(65);
-     for(int i=0;i<effects.Count;i++)if(!tasks[i].IsCompleted&&!seenFrame[i]){
-      int alpha=LayerAlpha(layers[i]);
-      seenFrame[i]=alpha>5&&alpha<250;
-     }
-    }
-    for(int i=0;i<effects.Count;i++)Assert(seenFrame[i],"missing intermediate frame "+i);
+    while(elapsed.ElapsedMilliseconds<2000&&tasks.Any(t=>!t.IsCompleted))Pump(30);
     var finished=new int[effects.Count];
     for(int i=0;i<effects.Count;i++){
      int slot=i;
@@ -1384,7 +1409,7 @@ namespace Duo {
     fx.Dispose();
     Assert(!fx.Active&&pending.IsCompleted&&!pending.Result,"cancelled reveal blocked the decoder");
    }
-   Console.WriteLine("Desktop transitions: five intermediate frames, hand-off, cancellation, display isolation OK");
+   Console.WriteLine("Desktop transitions: five effects sampled at fixed times, hand-off, cancellation, display isolation OK");
   }
   static void CheckChoice(RadioButton radio){
    var border=(Border)radio.Template.FindName("sel",radio);

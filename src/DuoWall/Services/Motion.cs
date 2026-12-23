@@ -220,20 +220,24 @@ namespace Duo {
    return fade;
   }
   static void Animate(Grid layer,Transition kind,EventHandler completed=null){
-   var incoming=layer.Children[layer.Children.Count-1];
+   ConfigureReveal(layer.Children[layer.Children.Count-1],kind,
+    (target,property,animation)=>target.BeginAnimation(property,animation),completed);
+  }
+  internal static void ConfigureReveal(UIElement incoming,Transition kind,
+   Action<IAnimatable,DependencyProperty,DoubleAnimation> apply,EventHandler completed=null){
    var opacity=Ease(0,1);
    if(completed!=null)opacity.Completed+=completed;
    if(kind==Transition.Bloom){
     // A soft ellipse expands from the centre. Radius .75 covers the
     // corners of the normalized rectangle even in portrait orientation.
     var iris=new RadialGradientBrush(Colors.White,Colors.Transparent){RadiusX=.75,RadiusY=.75};
-    iris.GradientStops[0].BeginAnimation(GradientStop.OffsetProperty,Ease(-.8,1));
-    iris.GradientStops[1].BeginAnimation(GradientStop.OffsetProperty,Ease(0,1.8));
+    apply(iris.GradientStops[0],GradientStop.OffsetProperty,Ease(-.8,1));
+    apply(iris.GradientStops[1],GradientStop.OffsetProperty,Ease(0,1.8));
     incoming.OpacityMask=iris;opacity.From=1;
    }else if(kind==Transition.Wave){
     var mask=new LinearGradientBrush(Colors.White,Colors.Transparent,new Point(0,.35),new Point(1,.65));
-    mask.GradientStops[0].BeginAnimation(GradientStop.OffsetProperty,Ease(-1.4,1.15));
-    mask.GradientStops[1].BeginAnimation(GradientStop.OffsetProperty,Ease(-.15,2.4));
+    apply(mask.GradientStops[0],GradientStop.OffsetProperty,Ease(-1.4,1.15));
+    apply(mask.GradientStops[1],GradientStop.OffsetProperty,Ease(-.15,2.4));
     incoming.OpacityMask=mask;opacity.From=1;
    }else{
     if(kind==Transition.Drift){
@@ -241,16 +245,16 @@ namespace Duo {
      // an edge. End at the native scale before handing back to Windows.
      var drift=new ScaleTransform();
      incoming.RenderTransformOrigin=new Point(.12,.5);incoming.RenderTransform=drift;
-     drift.BeginAnimation(ScaleTransform.ScaleXProperty,Ease(1.032,1));
-     drift.BeginAnimation(ScaleTransform.ScaleYProperty,Ease(1.032,1));
+     apply(drift,ScaleTransform.ScaleXProperty,Ease(1.032,1));
+     apply(drift,ScaleTransform.ScaleYProperty,Ease(1.032,1));
     }else if(kind==Transition.Zoom){
      var zoom=new ScaleTransform();
      incoming.RenderTransformOrigin=new Point(.5,.5);incoming.RenderTransform=zoom;
-     zoom.BeginAnimation(ScaleTransform.ScaleXProperty,Ease(1.055,1));
-     zoom.BeginAnimation(ScaleTransform.ScaleYProperty,Ease(1.055,1));
+     apply(zoom,ScaleTransform.ScaleXProperty,Ease(1.055,1));
+     apply(zoom,ScaleTransform.ScaleYProperty,Ease(1.055,1));
     }
    }
-   incoming.BeginAnimation(UIElement.OpacityProperty,opacity);
+   apply(incoming,UIElement.OpacityProperty,opacity);
   }
   internal event Action Finished;
   TaskCompletionSource<bool> reveal;

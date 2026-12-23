@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.4.1
+
+- Check all five wallpaper transitions at fixed points in the animation, even when the test machine skips frames.
+- Verify three, four and five gallery columns on small and large displays.
+
 ## 6.4.0
 
 - Navigate six settings sections in a sidebar. Remember the last section until exit and respect the Windows animation preference.

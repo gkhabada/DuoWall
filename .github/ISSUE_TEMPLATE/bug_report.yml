@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: DuoWall version and package
-      placeholder: 6.4.0 portable
+      placeholder: 6.4.1 portable
     validations:
       required: true
   - type: input

@@ -1,4 +1,4 @@
-DuoWall 6.4.0  |  Windows x64  |  .NET Framework 4.8
+DuoWall 6.4.1  |  Windows x64  |  .NET Framework 4.8
 
 Open DuoWall.exe, choose a local folder and check the preview. Click Start to
 apply the wallpapers. In Settings you can assign separate folders for landscape

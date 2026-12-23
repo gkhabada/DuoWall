@@ -13,7 +13,7 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyProduct("DuoWall")]
 [assembly: AssemblyDescription("Offline wallpapers for multiple displays")]
 [assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("6.4.0.0")]
+[assembly: AssemblyFileVersion("6.4.1.0")]
 [assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
 
 namespace Duo {
