@@ -81,8 +81,11 @@ Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Mo
 
 1. Open **Widgets**, select a display and enable the clock, calendar, sun or prayer times. The editor enlarges the selected display.
 2. Drag a widget or choose one of nine positions. Tab to the selected widget button and use the arrow keys to fine-tune its position. Set each widget’s color and size independently. Sizes range from 25% to 150% in 5% steps. Click the percentage to reset to 100%.
-3. Open **Widget style**. Compare **Current** and **Preview**, then select **Use style**. Press Esc to go back without saving. The arrows beside **Styles** apply adjacent styles immediately. If a new clock shape would overlap another widget, DuoWall looks for space without resizing. Check the preview for any remaining overlap.
+3. Click the style name below the size slider. Compare **Current** and **Preview**, then select **Use style**. Press Esc to go back without saving. The arrows beside the style name apply adjacent styles immediately. If a new widget shape would overlap another widget, DuoWall looks for space without resizing. Check the preview for any remaining overlap.
 4. **Style all** copies the selected style to the other three widgets on this display, including disabled ones. Colors and visibility stay independent. **Undo** reverts the last edit.
+5. For a preset arrangement, expand a widget and select **Theme layout** below the preview. Compare the layout with your current display, then choose **Apply** or press Esc to cancel. This changes styles, formats, sizes and positions on that display. Colors, cities and visibility stay as set. Solar Path retains its original design and has no preset layout.
+
+[All 15 styles in landscape](docs/screenshots/themes-wide.png) · [Portrait](docs/screenshots/themes-tall.png)
 
 The first edit writes a separate `widgets-v64.txt` profile. Earlier files stay intact. All four widgets inherit the previous display style and color. The previous 175% size becomes 150%.
 

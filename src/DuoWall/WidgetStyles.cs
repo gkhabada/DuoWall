@@ -9,29 +9,32 @@ using System.Windows.Media.Imaging;
 
 namespace Duo {
  partial class Program {
-  // Only a change to the clock's footprint can introduce a style collision.
-  // Keep manual overlaps and all sizes. Move a neighbour only if the clock cannot fit.
-  void AvoidClockOverlap(WidgetOptions next){
+  // Style changes can affect any footprint. Preserve intentional overlaps.
+  void AvoidStyleOverlap(WidgetOptions next){
    var current=selected.Options;
-   if(!next.Clock||next.Natural(0)==current.Natural(0))return;
+   int changed=0;
+   for(int i=0;i<WidgetOptions.Parts;i++)
+    if(next.Enabled(i)&&next.Natural(i)!=current.Natural(i))changed|=1<<i;
+   if(next.Docked&&(changed&4)!=0)changed|=1;
+   if(changed==0)return;
    var m=selected.Monitor;
    if(current.Conflicts(m.W,m.H,selected.Light,opt.Fit)!=0)return;
-   FreeSlot(next,0);
-   int conflicts=next.Conflicts(m.W,m.H,selected.Light,opt.Fit);
-   if(conflicts==0)return;
-   for(int i=1;i<WidgetOptions.Parts;i++)
-    if((conflicts&(1<<i))!=0)FreeSlot(next,i);
+   for(int pass=0;pass<2;pass++){
+    if(next.Conflicts(m.W,m.H,selected.Light,opt.Fit)==0)return;
+    for(int i=0;i<WidgetOptions.Parts;i++)
+     if(((changed&(1<<i))!=0)==(pass==0))FreeSlot(next,i);
+   }
    if(next.Conflicts(m.W,m.H,selected.Light,opt.Fit)!=0)
     Array.Copy(current.Position,next.Position,WidgetOptions.Parts);
   }
   WidgetOptions StyleChoice(int id){
    var next=selected.Options.Copy();
    next.Styles[part]=id;
-   AvoidClockOverlap(next);
+   AvoidStyleOverlap(next);
    return next;
   }
   void Styles(bool open){
-   zooming=arranging=false;
+   zooming=arranging=themePreview=false;
 
    candidate=null;showStyles=open&&editing;
    RefreshEditor();
@@ -108,13 +111,24 @@ namespace Duo {
    var viewport=new Canvas{Width=r.Width,Height=r.Height,ClipToBounds=true};
    Canvas.SetLeft(scene,-r.X);Canvas.SetTop(scene,-r.Y);viewport.Children.Add(scene);host.Child=viewport;
   }
+  void ReturnFromStyles(){
+   Styles(false);
+   if(fullPreview)Btn("ExpandEditor").Focus();
+   else if(partExpanded)Btn("StylesButton").Focus();
+   else if(editing)parts[part].Focus();
+  }
   void AcceptStyle(){
    if(candidate==null)return;
    int id=candidate.Styles[part];
    if(arranging){
-    if(!Modify(o=>o.CopyGeometry(candidate)))return;
+    if(!Modify(o=>{
+     o.CopyGeometry(candidate);
+     if(!themePreview)return;
+     o.Style=id;o.Analog=candidate.Analog;o.Format=candidate.Format;
+     o.SunMode=candidate.SunMode;o.PrayerMode=candidate.PrayerMode;
+    }))return;
    }else if(!zooming&&!Modify(o=>{o.Styles[part]=id;Array.Copy(candidate.Position,o.Position,WidgetOptions.Parts);}))return;
-   Styles(false);Btn(fullPreview?"SkinPicker":"StylesButton").Focus();
+   ReturnFromStyles();
   }
   void UpdateWidgetArt(){
    if(!editing||selected==null)return;

@@ -21,19 +21,21 @@ namespace Duo {
    try{return source==null?null:new WidgetLight(source,depth);}catch(Exception){return null;}
   }
   static Visibility VisibleIf(bool show){return show?Visibility.Visible:Visibility.Collapsed;}
-  bool arranging,zooming,inspectingOff;
-  void ShowArrangement(bool zoom){
+  bool arranging,themePreview,zooming,inspectingOff,partExpanded;
+  void ShowArrangement(bool zoom,bool useTheme=false){
    if(selected==null||showStyles||!editing)return;
    var m=selected.Monitor;var o=selected.Options;
-   var next=zoom?o.Copy():o.Balanced(m.W,m.H,selected.Light,opt.Fit);
+   var next=useTheme?ThemeLayouts.Preview(o,o.Styles[part],m.W,m.H,selected.Light,opt.Fit):
+    zoom?o.Copy():o.Balanced(m.W,m.H,selected.Light,opt.Fit);
    if(next==null){Status(L.T("Уменьшите виджеты или отключите глубину и повторите.","Reduce sizes or disable depth, then try again."),true);return;}
-   candidate=next;showStyles=true;zooming=zoom;arranging=!zoom;
+   candidate=next;showStyles=true;zooming=zoom;arranging=!zoom;themePreview=useTheme;
    RefreshEditor();
-   Txt("BrandTitle").Text=(zoom?PartName(part):L.T("Расстановка","Arrangement"))+"  ·  "+Label(m);
+   Txt("BrandTitle").Text=(useTheme?WidgetOptions.Name(o.Styles[part]):zoom?PartName(part):L.T("Расстановка","Arrangement"))+"  ·  "+Label(m);
    Btn("UseStyle").Content=zoom?L.T("Готово","Done"):L.T("Применить","Apply");
    Btn("BeforeStyle").Content=L.T("Сейчас","Current");
    Btn("AfterStyle").Content=L.T("Новый вид","Preview");
-   Txt("StyleHint").Text=zoom?L.T("Увеличенный фрагмент. Размер на рабочем столе не изменится.","Detail only. Desktop size stays the same."):
+   Txt("StyleHint").Text=useTheme?L.T("У всех виджетов изменятся стиль, вид, размер и позиция. Можно отменить.","Changes style, format, size and position for all widgets. Undo available."):
+    zoom?L.T("Увеличенный фрагмент. Размер на рабочем столе не изменится.","Detail only. Desktop size stays the same."):
     L.T("Изменятся позиции и, если нужно, размеры. Можно отменить.","Positions and sizes may change. You can undo this.");
    Compare(false);Btn("UseStyle").Focus();
   }
@@ -93,18 +95,10 @@ namespace Duo {
    var arrange=Btn("Arrange");arrange.Width=compact?141:238;
    EditorCommand(arrange,"\uE80A",compact?L.T("Расставить","Arrange"):title,title);
    EditorCommand(Btn("ExpandEditor"),fullPreview?"\uE73F":"\uE740","",fullPreview?L.T("Вернуть панель (Esc)","Restore panel (Esc)"):L.T("Расширить предпросмотр","Expand preview"));
-   UpdateStyleButton(compact);
   }
   string StyleTitle(){
    return part==0?L.T("Стили часов","Clock styles"):part==1?L.T("Стили календаря","Calendar styles"):
     part==2?L.T("Стили солнца","Sun styles"):L.T("Стили намазов","Prayer styles");
-  }
-  void UpdateStyleButton(bool compact){
-   var title=StyleTitle();
-   var skin=Btn("SkinPicker");
-   var id=selected.Options.Styles[part];
-   skin.Width=compact?161:Math.Max(222,Math.Min(290,Get<Grid>("Root").ActualWidth-720));
-   EditorCommand(skin,"\uE790",compact?L.T("Стили","Styles")+" · "+id+"/15":title+" · "+id+L.T(" из 15"," of 15"),title+" · "+WidgetOptions.Name(id));
   }
   void TogglePanel(FrameworkElement panel,FrameworkElement other){
    other.Visibility=Visibility.Collapsed;
@@ -119,12 +113,13 @@ namespace Duo {
    Click("UndoPlace",UndoPlacement);
    Click("EditorWall",()=>{if(editing&&!showStyles&&selected!=null)Single(selected.Monitor);});
    Click("Arrange",()=>ShowArrangement(false));
+   Click("ThemeLayout",()=>ShowArrangement(false,true));
    Click("ZoomPart",()=>ShowArrangement(true));
    Click("ResetSize",()=>Modify(o=>o.Scale[part]=WidgetOptions.Normal));
-   Click("SameStyle",()=>Modify(o=>{o.Style=o.Styles[part];AvoidClockOverlap(o);}));
+   Click("SameStyle",()=>Modify(o=>{o.Style=o.Styles[part];AvoidStyleOverlap(o);}));
    Click("PrevSkin",()=>ShiftStyle(-1));
    Click("NextSkin",()=>ShiftStyle(1));
-   Click("SkinPicker",()=>Styles(true));
+   Click("StylesButton",()=>Styles(true));
    widgets=new WidgetStore(profile);
    widgetTimer.Tick+=(s,e)=>TickWidgets();
    Click("WidgetBack",BackFromWidgets);
@@ -133,7 +128,6 @@ namespace Duo {
     if(showStyles&&candidate==null)GalleryColumns();
    };
    Click("WidgetsButton",()=>EditWidgets(!editing));
-   Click("StylesButton",()=>Styles(true));
    Click("UseStyle",AcceptStyle);
    Click("BeforeStyle",()=>Compare(true));
    Click("AfterStyle",()=>Compare(false));
@@ -163,20 +157,20 @@ namespace Duo {
   void ShiftStyle(int delta){
    Modify(o=>{
     o.Styles[part]=(o.Styles[part]-1+WidgetOptions.StyleCount+delta)%WidgetOptions.StyleCount+1;
-    AvoidClockOverlap(o);
+    AvoidStyleOverlap(o);
    });
   }
   void BackFromWidgets(){
    if(townTile!=null){CloseTown();return;}
    if(arranging||zooming){Styles(false);return;}
    if(candidate!=null){Styles(true);return;}
-   if(showStyles){Styles(false);Btn(fullPreview?"SkinPicker":"StylesButton").Focus();return;}
+   if(showStyles){ReturnFromStyles();return;}
    if(fullPreview){fullPreview=false;EditorLayout();return;}
    EditWidgets(false);
   }
   void EditWidgets(bool open){
    if(open&&(tiles.Count==0||NeedsSetup||SettingsOpen))return;
-   fullPreview=false;CloseDetails();editing=open;Styles(false);
+   fullPreview=partExpanded=inspectingOff=false;CloseDetails();editing=open;Styles(false);
    Btn("WidgetsButton").Focus();
   }
   void RefreshEditor(){
@@ -184,7 +178,7 @@ namespace Duo {
    if(!tiles.Contains(selected)){
     var id=selected==null?null:selected.Monitor.Id;
     selected=tiles.FirstOrDefault(t=>t.Monitor.Id==id)??tiles.FirstOrDefault();
-    showStyles=zooming=arranging=false;candidate=null;
+    showStyles=zooming=arranging=themePreview=false;candidate=null;
    }
    if(selected==null){editing=fullPreview=showStyles=false;candidate=null;}
    bool gallery=showStyles&&candidate==null;
@@ -235,16 +229,17 @@ namespace Duo {
    ArrangeTiles();
    if(!editing||showStyles)return;
    BuildInspector();
-   Choose(selected,part,inspectingOff);
+   Choose(selected,part,inspectingOff,partExpanded);
   }
   void CloseDetails(){
    Get<DockPanel>("PositionPanel").Visibility=Visibility.Collapsed;
    Get<StackPanel>("ColorPanel").Visibility=Visibility.Collapsed;
   }
-  void Choose(Tile t,int index,bool inspect=false){
+  void Choose(Tile t,int index,bool inspect=false,bool expand=true){
    inspectingOff=inspect;
+   partExpanded=expand;
    bool change=selected!=t;
-   if(change||part!=index)CloseDetails();
+   if(!expand||change||part!=index)CloseDetails();
    selected=t;part=index;
    if(change)ArrangeTiles();
    if(!inspect&&!t.Options.Enabled(part)){
@@ -290,7 +285,7 @@ namespace Duo {
   void BindWidgets(Tile t){
    t.Options=widgets.Get(t.Monitor);
    t.Frame.Children.Add(t.Overlay);t.Frame.Children.Add(t.Outline);
-   t.Overlay.MouseLeftButtonDown+=(s,e)=>{if(editing)Choose(t,part);};
+   t.Overlay.MouseLeftButtonDown+=(s,e)=>{if(editing)Choose(t,part,inspectingOff,partExpanded);};
    for(int i=0;i<WidgetOptions.Parts;i++){
     int index=i;
     var face=t.Faces[i]=new WidgetFace();
@@ -370,8 +365,8 @@ namespace Duo {
   }
   static string PartName(int index){return index==0?L.T("Часы","Clock"):index==1?L.T("Календарь","Calendar"):index==2?L.T("Солнце","Sun"):L.T("Намазы","Prayers");}
   void TogglePart(int index,bool on){
-   if(part!=index)CloseDetails();
-   inspectingOff=true;part=index;
+   if(!partExpanded)part=index;
+   inspectingOff=true;
    Modify(o=>{if(index==0)o.Clock=on;
     else if(index==1)o.Calendar=on;
     else if(index==2)o.Sun=on;
@@ -394,7 +389,7 @@ namespace Duo {
     shape.SetBinding(System.Windows.Shapes.Shape.StrokeProperty,new System.Windows.Data.Binding("(TextElement.Foreground)"){Source=content});
     content.Children.Add(shape);
     content.Children.Add(new TextBlock{Text=Label(m),VerticalAlignment=VerticalAlignment.Center});
-    var b=Command("Screen"+tile.Number,Label(m)+" · "+m,content,()=>Choose(tile,part));
+    var b=Command("Screen"+tile.Number,Label(m)+" · "+m,content,()=>Choose(tile,part,inspect:partExpanded,expand:partExpanded));
     b.SetResourceReference(Button.StyleProperty,"Quiet");
     b.Height=36;b.Width=tiles.Count>2?104:130;b.Padding=new Thickness(0);tabs.Children.Add(b);
    }
@@ -411,8 +406,8 @@ namespace Duo {
    Btn("PrevSkin").ToolTip=L.T("Предыдущий стиль","Previous style");
    Btn("NextSkin").ToolTip=L.T("Следующий стиль","Next style");
    foreach(string key in new[]{"PrevSkin","NextSkin","ResetSize","SameStyle","ColorButton"})AutomationProperties.SetName(Btn(key),(string)Btn(key).ToolTip);
-   Txt("StyleLabel").Text=L.T("Стиль виджета","Widget style");
-   Btn("StylesButton").ToolTip=L.T("Выбрать один из 15 стилей","Explore 15 styles");
+   Txt("StyleLabel").Text=L.T("Стиль","Style");
+   Btn("StylesButton").ToolTip=L.T("Открыть все 15 стилей","Open all 15 styles");
    Box("Seconds").Content=L.T("Показывать секунды","Show seconds");
    Txt("ColorLabel").Text=L.T("Цвет виджета","Widget color");
    var rows=Get<StackPanel>("PartRows");rows.Children.Clear();
@@ -427,7 +422,7 @@ namespace Duo {
     AutomationProperties.SetName(toggle,name);
     DockPanel.SetDock(toggle,Dock.Right);row.Children.Add(toggle);
     var edit=parts[i]=Command("Part"+i,name,name,()=>{
-     Choose(selected,index,true);
+     Choose(selected,index,inspect:true,expand:!partExpanded||part!=index);
     });
     edit.SetResourceReference(Button.StyleProperty,"Quiet");
     var content=new DockPanel{Width=211};
@@ -438,7 +433,7 @@ namespace Duo {
     labels.Children.Add(rowStyles[i]=Text("",13,"Muted"));content.Children.Add(labels);
     edit.Content=content;edit.Height=58;edit.Padding=new Thickness(1);
     edit.PreviewKeyDown+=(s,e)=>{
-     if(index!=part||(index==2&&selected.Options.Docked)||!selected.Options.Enabled(index))return;
+     if(!partExpanded||index!=part||(index==2&&selected.Options.Docked)||!selected.Options.Enabled(index))return;
      int dx=e.Key==Key.Left?-1:e.Key==Key.Right?1:0;
      int dy=e.Key==Key.Up?-1:e.Key==Key.Down?1:0;
      if(dx==0&&dy==0)return;
@@ -571,7 +566,7 @@ namespace Duo {
    var group=Get<UniformGrid>(name);group.Children.Clear();
    for(int i=0;i<labels.Length;i++){
     int index=i;
-    var b=Command(name+i,labels[i],labels[i],()=>Modify(n=>{change(n,index);if(part==0)AvoidClockOverlap(n);else FreeSlot(n,part);}));
+    var b=Command(name+i,labels[i],labels[i],()=>Modify(n=>{change(n,index);if(part==0)AvoidStyleOverlap(n);else FreeSlot(n,part);}));
     b.SetResourceReference(Button.StyleProperty,"Quiet");b.Padding=new Thickness(1);b.Margin=new Thickness(1);b.Height=34;b.FontSize=13;group.Children.Add(b);
    }
   }
@@ -607,35 +602,39 @@ namespace Duo {
     var tabs=Get<StackPanel>("ScreenTabs");Mark(tabs,tiles.IndexOf(t));
     ((Button)tabs.Children[tiles.IndexOf(t)]).BringIntoView();
     var rows=Get<StackPanel>("PartRows");var controls=Get<StackPanel>("PartControls");
-    bool expanded=rows.Children.IndexOf(controls)!=part+1;
-    if(expanded){CloseDetails();rows.Children.Remove(controls);rows.Children.Insert(part+1,controls);}
+    bool movePanel=rows.Children.IndexOf(controls)!=part+1;
+    bool reveal=partExpanded&&(movePanel||controls.Visibility!=Visibility.Visible);
+    if(movePanel){CloseDetails();rows.Children.Remove(controls);rows.Children.Insert(part+1,controls);}
+    controls.Visibility=VisibleIf(partExpanded);
     int style=o.Styles[part];
     Txt("StyleName").Text=WidgetOptions.Name(style);
-    Txt("StyleNumber").Text=style.ToString("00");
-    Get<Border>("StyleSwatch").Background=WidgetFace.StyleSample(style);
-    UpdateStyleButton(Btn("Arrange").Width<200);
     Btn("SameStyle").IsEnabled=o.Styles.Any(id=>id!=style);
-    AutomationProperties.SetName(Btn("StylesButton"),Txt("StyleLabel").Text+" "+Txt("StyleName").Text);
+    AutomationProperties.SetName(Btn("StylesButton"),StyleTitle()+" · "+Txt("StyleName").Text+" · "+Btn("StylesButton").ToolTip);
     for(int i=0;i<WidgetOptions.Parts;i++){
      bool on=o.Enabled(i);
      enabledParts[i].IsChecked=on;
-     rowNames[i].SetResourceReference(TextBlock.ForegroundProperty,i==part?"Accent":"Ink");
-     parts[i].Height=part==1?(i==part?48:60):(i==part?42:48);
-     var help=L.T("Настроить","Edit");
+     bool open=partExpanded&&i==part;
+     rowNames[i].SetResourceReference(TextBlock.ForegroundProperty,open?"Accent":"Ink");
+     parts[i].Height=open?(part==1?48:42):(!partExpanded||part==1?60:48);
+     var help=open?L.T("Свернуть","Collapse"):L.T("Настроить","Edit");
      rowNames[i].Text=PartName(i)+(i==0&&on&&o.Depth&&t.Faces[0].Hidden?L.T(" · скрыты"," · hidden"):"");
-     chevrons[i].Text=i==part?"\uE70D":"\uE76C";
+     chevrons[i].Text=open?"\uE70D":"\uE76C";
      rowStyles[i].Text=o.Styles[i].ToString("00")+"  "+WidgetOptions.Name(o.Styles[i]);
-     rowStyles[i].Visibility=VisibleIf(i!=part);
+     rowStyles[i].Visibility=VisibleIf(!open);
      parts[i].ToolTip=help+" "+PartName(i).ToLowerInvariant();
      AutomationProperties.SetName(parts[i],(string)parts[i].ToolTip);
     }
-    controls.Visibility=Visibility.Visible;
 
     Get<UniformGrid>("ClockModes").Visibility=VisibleIf(part==0);
     Mark(Get<UniformGrid>("ClockModes"),o.Analog?1:0);
     Btn("ZoomPart").IsEnabled=!inspectOff&&!t.Faces[part].Hidden;
     Btn("UndoPlace").IsEnabled=t.Undo!=null;
     Btn("Arrange").IsEnabled=count>1;
+    var layoutButton=Btn("ThemeLayout");
+    layoutButton.Visibility=VisibleIf(partExpanded&&style!=ThemeLayouts.SolarPath);
+    layoutButton.IsEnabled=o.Any;
+    EditorCommand(layoutButton,"\uE8A9",L.T("Макет темы","Theme layout"),
+     L.T("Посмотреть макет «"+WidgetOptions.Name(style)+"» для всех виджетов экрана","Preview "+WidgetOptions.Name(style)+" for all widgets on this display"));
     Txt("EnableHelp").Text=L.T("Включите виджет переключателем справа.","Use the switch to enable the widget.");
     Txt("EnableHelp").Visibility=VisibleIf(inspectOff);
     string description=part==2?L.T("Восход и закат","Sunrise and sunset"):part==3?L.T("Время намазов","Prayer times"):part==1?L.T("Вид календаря","Calendar view"):o.Analog?L.T("Стрелочные часы","Analog clock"):L.T("Формат времени","Time format");
@@ -677,7 +676,7 @@ namespace Duo {
     else EditorCommand(Btn("PositionButton"),"\uE80A",L.T("Положение","Position"),L.T("Положение виджета","Widget position"));
     if(inspectOff)Get<DockPanel>("PositionPanel").Visibility=Visibility.Collapsed;
     UpdatePlacement();
-    if(expanded){
+    if(reveal){
      var scroll=Get<ScrollViewer>("InspectorScroll");
      scroll.UpdateLayout();
      scroll.ScrollToVerticalOffset(Math.Max(0,parts[part].TranslatePoint(new Point(),rows).Y-3));

@@ -53,6 +53,10 @@
     <Compile Include="..\..\src\DuoWall\Core\Horizon.cs"><Link>App\Core\Horizon.cs</Link></Compile>
     <Compile Include="..\..\src\DuoWall\Services\DesktopMenu.cs"><Link>App\Services\DesktopMenu.cs</Link></Compile>
     <Compile Include="..\..\src\DuoWall\WidgetFace.cs"><Link>App\WidgetFace.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\ThemeArt.cs"><Link>App\ThemeArt.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\ThemeClocks.cs"><Link>App\ThemeClocks.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\ThemeDetails.cs"><Link>App\ThemeDetails.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Core\ThemeLayouts.cs"><Link>App\Core\ThemeLayouts.cs</Link></Compile>
     <EmbeddedResource Include="..\..\src\DuoWall\Core\Dagestan.txt"><LogicalName>Dagestan.txt</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="..\..\src\DuoWall\Core\Places.txt"><LogicalName>Places.txt</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="..\..\src\DuoWall\Core\Schedules.txt"><LogicalName>Schedules.txt</LogicalName></EmbeddedResource>

@@ -317,33 +317,15 @@
       <TextBlock x:Name="ScreenDimensions" Style="{StaticResource Detail}" VerticalAlignment="Center" Margin="0,0,10,0"/>
       <TextBlock x:Name="DragHint" FontSize="13" TextAlignment="Right" VerticalAlignment="Center" TextWrapping="Wrap"/>
      </DockPanel>
-     <Grid x:Name="EditActions" Grid.Row="1" Margin="0,16,0,0">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <Button x:Name="Arrange" Style="{StaticResource EditorAction}" Height="44"/>
-      <Button x:Name="PrevSkin" Grid.Column="2" Style="{StaticResource EditorAction}" Width="42" Height="44" Padding="0" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Accent}" Content="&#xE76B;"/>
-      <Button x:Name="SkinPicker" Grid.Column="3" Style="{StaticResource EditorAction}" Height="44" Margin="7,0"/>
-      <Button x:Name="NextSkin" Grid.Column="4" Style="{StaticResource EditorAction}" Width="42" Height="44" Padding="0" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Accent}" Content="&#xE76C;"/>
-     </Grid>
+     <Button x:Name="Arrange" Grid.Row="1" HorizontalAlignment="Left" Margin="0,16,0,0" Style="{StaticResource EditorAction}" Height="44"/>
+     <Button x:Name="ThemeLayout" Grid.Row="1" HorizontalAlignment="Right" Margin="0,16,0,0" Style="{StaticResource EditorAction}" Height="44" Visibility="Collapsed"/>
     </Grid>
     <Border x:Name="Inspector" Grid.RowSpan="2" Width="340" Margin="0,0,24,0" CornerRadius="15" Background="{DynamicResource Paper}" BorderThickness="1" BorderBrush="{DynamicResource Edge}" Visibility="Collapsed">
      <ScrollViewer x:Name="InspectorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,6">
       <StackPanel x:Name="WidgetControls" Margin="17,0">
        <StackPanel x:Name="PartRows">
-        <StackPanel x:Name="PartControls" Margin="0,4,0,10">
-       <Button x:Name="StylesButton" Height="64" Background="{DynamicResource Tint}" Style="{StaticResource Quiet}" Padding="4,0">
-        <Grid Width="266">
-         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-         <Border x:Name="StyleSwatch" Width="44" Height="44" CornerRadius="7">
-          <TextBlock x:Name="StyleNumber" FontFamily="Georgia" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" FontWeight="Bold"/>
-         </Border>
-         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
-          <TextBlock x:Name="StyleLabel" FontSize="13" FontWeight="Normal" Foreground="{DynamicResource Accent}"/>
-          <TextBlock x:Name="StyleName" FontSize="15" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-         </StackPanel>
-         <TextBlock Grid.Column="2" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Text="&#xE76C;"/>
-        </Grid>
-       </Button>
-       <TextBlock x:Name="EnableHelp" Style="{StaticResource Detail}" Margin="2,12,0,0"/>
+        <StackPanel x:Name="PartControls" Margin="0,0,0,10">
+        <TextBlock x:Name="EnableHelp" Style="{StaticResource Detail}" Margin="2,12,0,0"/>
         <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2" Margin="0,10,0,0" Visibility="{Binding Visibility, ElementName=ClockModes}"><UniformGrid x:Name="ClockModes" Rows="1"/></Border>
         <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2" Margin="0,10,0,0" Visibility="{Binding Visibility, ElementName=TimeModes}"><UniformGrid x:Name="TimeModes" Rows="1"/></Border>
         <Border Background="{DynamicResource Well}" CornerRadius="9" Padding="2" Margin="0,10,0,0" Visibility="{Binding Visibility, ElementName=DateModes}"><UniformGrid x:Name="DateModes" Rows="1"/></Border>
@@ -370,6 +352,19 @@
         </DockPanel>
         <Slider x:Name="WidgetSize" Minimum="0" Maximum="25" SmallChange="1" IsMoveToPointEnabled="True" TickFrequency="1" IsSnapToTickEnabled="True" LargeChange="1" Style="{StaticResource SizeSlider}"/>
         <DockPanel><TextBlock Text="150 %" DockPanel.Dock="Right" Style="{StaticResource Detail}"/><TextBlock Text="25 %" Style="{StaticResource Detail}"/></DockPanel>
+        <TextBlock x:Name="StyleLabel" Margin="0,6,0,2" FontWeight="SemiBold"/>
+        <Border Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Outline}" BorderThickness="1" CornerRadius="9">
+         <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="1"/><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+          <Button x:Name="PrevSkin" Style="{StaticResource Quiet}" Height="38" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Accent}" Content="&#xE76B;"/>
+          <Border Grid.Column="1" Margin="0,7" Background="{DynamicResource Edge}"/>
+          <Button x:Name="StylesButton" Grid.Column="2" Style="{StaticResource Quiet}" Height="38" Padding="4,0" HorizontalContentAlignment="Stretch">
+           <TextBlock x:Name="StyleName" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </Button>
+          <Border Grid.Column="3" Margin="0,7" Background="{DynamicResource Edge}"/>
+          <Button x:Name="NextSkin" Grid.Column="4" Style="{StaticResource Quiet}" Height="38" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Accent}" Content="&#xE76C;"/>
+         </Grid>
+        </Border>
         <Grid Margin="0,8,0,0">
          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
          <Button x:Name="PositionButton" Padding="2,0" Style="{StaticResource EditorAction}"/>
@@ -401,7 +396,7 @@
        <Button x:Name="AfterStyle"/>
       </StackPanel>
       <StackPanel>
-      <TextBlock x:Name="StyleHint" Margin="4,0,10,0" Style="{StaticResource Detail}" VerticalAlignment="Center"/>
+      <TextBlock x:Name="StyleHint" TextWrapping="Wrap" Margin="4,0,10,0" Style="{StaticResource Detail}" VerticalAlignment="Center"/>
       </StackPanel>
      </DockPanel>
     </Grid>

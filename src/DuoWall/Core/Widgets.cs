@@ -13,8 +13,8 @@ namespace Duo {
   internal static readonly int[] Sizes=Enumerable.Range(0,26).Select(i=>25+5*i).ToArray();
   static readonly int[] LegacyScale={7,10,13,15,18,21,25,25};
   static readonly int[] Formats={1,2,2,0,0,1,1,0,2,1,1,1,1,2,2};
-  static readonly string[] Ru={"Высота","Лесной ход","Полярное сияние","Тихое утро","Орбита","Дюны","Золотой час","Над облаками","Золотая арка","Линия недели","Солнечный путь","От руки","Лесная хроника","Кофейня","Северное стекло"};
-  static readonly string[] En={"Altitude","Forest time","Aurora","Quiet morning","Orbit","Dunes","Golden hour","Above the clouds","Golden arch","Weekline","Solar path","Handwritten","Forest chronicle","Coffee house","Northern glass"};
+  static readonly string[] Ru={"Высота","Швейцарская сетка","Перекидные часы","Киото","Блик","Кольца","Золотой час","Атлас","Михраб","Масштаб","Солнечный путь","Этюд","Гербарий","Панорама","Лёд"};
+  static readonly string[] En={"Altitude","Swiss grid","Flip clock","Kyoto","Glint","Rings","Golden hour","Atlas","Mihrab","Scale","Solar path","Etude","Herbarium","Panorama","Ice"};
   internal int Format=1;
   internal int[] Styles={1,1,1,1},Colors=new int[Parts];
   internal int Style{get{return Styles[0];}set{for(int i=0;i<Parts;i++)Styles[i]=value;}}
@@ -55,13 +55,7 @@ namespace Duo {
     Position[1]=new Point(.5,tall?.61:Style==5?.76:.64);
    }
   }
-  internal Size Natural(int part){
-   if(part==2)return new Size(224,SunMode==2?100:SunMode==1?65:46);
-   if(part==3)return new Size(224,PrayerMode==2?198:PrayerMode==1?76:80);
-   if(part==1)return new Size(224,Format==2?198:Format==1?100:52);
-   if(Analog||Style==5)return new Size(172,172);
-   return new Size(224,Style==6?168:Style==9?148:Style==7||Style==11||Style==12?128:108);
-  }
+  internal Size Natural(int part){return ThemeLayouts.Measure(this,part);}
   // Coordinates are normalized centers, independent of resolution, DPI and preview size.
   internal Rect Bounds(int part,double w,double h,WidgetLight sample=null,bool fit=false){
    var size=Natural(part);
@@ -69,6 +63,10 @@ namespace Duo {
    double scale=Math.Min(k,Math.Min(w,h)/410*Sizes[Scale[part]]/100.0);
    double a=size.Width*scale,b=size.Height*scale;
    var pos=Position[part];
+   if(part==1&&ThemeLayouts.ArchPair(this,w,h)){
+    var topPanel=Bounds(0,w,h);
+    return new Rect(topPanel.Left,topPanel.Bottom,a,b);
+   }
    if(part==2&&Docked){
     var clock=Bounds(0,w,h,sample,fit);
     double top=clock.Bottom+b+4<=h?clock.Bottom+3:Math.Max(0,clock.Top-b-3);
@@ -91,7 +89,8 @@ namespace Duo {
     a.Inflate(gap,gap);
     for(int j=i+1;j<Parts;j++)if(Enabled(j)){
      if(i==0&&j==2&&Docked)continue;
-     if(a.IntersectsWith(Bounds(j,w,h,light,fit)))mask|=(1<<i)|(1<<j);
+     var other=Bounds(j,w,h,light,fit);
+     if(a.IntersectsWith(other)&&!(i==0&&ThemeLayouts.Nested(this,j,a,other,w,h)))mask|=(1<<i)|(1<<j);
     }
    }
    return mask;

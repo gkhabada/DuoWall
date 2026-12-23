@@ -9,9 +9,10 @@ namespace Duo {
   void Prayers(int id){
    var place=DayTimes.Get(opt.City);
    DateTime t=place.Local(now);
+   double maxWidth=id==ThemeLayouts.SolarPath?206:Math.Min(206,opt.Natural(3).Width-22);
    if(!place.Covers(t)){
-    Label(place.Name,0,-12,12,fg,Bold,192);
-    Label(L.T("Нет данных на эту дату","No data for this date"),0,10,13,accent,Bold,202);
+    Label(place.Name,0,-12,12,fg,Bold,Math.Min(192,maxWidth));
+    Label(L.T("Нет данных на эту дату","No data for this date"),0,10,13,accent,Bold,Math.Min(202,maxWidth));
     return;
    }
    var names=culture==Russian?RuPrayer:EnPrayer;
@@ -27,13 +28,20 @@ namespace Duo {
    var font=classic?Serif:Bold;
    string remaining=wait<0?warning:(wait>=60?wait/60+L.T(" ч "," h "):"")+wait%60+L.T(" мин"," min");
    if(opt.PrayerMode==0){
-    Label(place.Name,0,-23,11,fg,Plain);
-    if(invalid){Label(warning,0,6,14,accent,Bold);return;}
+    if(id!=ThemeLayouts.SolarPath&&!invalid){
+     NextPrayer(id,place.Name,names[next%5],DayTimes.Time(due)+(due>=1440&&next==4?"+":""),remaining);return;
+    }
+    Label(place.Name,0,-23,11,fg,Plain,maxWidth);
+    if(invalid){Label(warning,0,6,14,accent,Bold,maxWidth);return;}
     Label(names[next%5]+"   "+DayTimes.Time(due)+(due>=1440&&next==4?"+":""),0,0,24,fg,font);
     Label(L.T("через ","in ")+remaining,0,24,13,accent,Bold);return;
    }
    bool row=opt.PrayerMode==1;
-   Label(invalid?warning:carry?names[4]+"  "+DayTimes.Time(due)+"  ·  "+remaining:next==5?L.T("Завтра · Фаджр ","Tomorrow · Fajr ")+DayTimes.Time(place.Prayer(t.AddDays(1),0)):row?place.Name:names[next]+L.T(" через "," in ")+remaining,0,row?-23:-74,row?11:14,invalid?accent:fg,font);
+   string title=invalid?warning:carry?names[4]+"  "+DayTimes.Time(due)+"  ·  "+remaining:next==5?L.T("Завтра · Фаджр ","Tomorrow · Fajr ")+DayTimes.Time(place.Prayer(t.AddDays(1),0)):row?place.Name:names[next]+L.T(" через "," in ")+remaining;
+   if(id!=ThemeLayouts.SolarPath&&!row){
+    ThemeList(id,title,place.Name,names,place,t,invalid||carry?-1:next);return;
+   }
+   Label(title,0,row?-23:-74,row?11:14,invalid?accent:fg,font);
    if(!row){
     if(!invalid&&next!=5)Label(place.Name,0,-89,10,fg,Plain);
     Line(-88,-56,88,-56,accent,.7);
@@ -62,12 +70,13 @@ namespace Duo {
    int rise,set;
    double progress=SunProgress(out rise,out set);
    if(set==rise||set-rise==1440){
-    Label(set==rise?L.T("Полярная ночь","Polar night"):L.T("Полярный день","Midnight sun"),0,0,15,fg,Bold);return;
+    Label(set==rise?L.T("Полярная ночь","Polar night"):L.T("Полярный день","Midnight sun"),0,0,15,fg,Bold,Math.Min(206,opt.Natural(2).Width-16));return;
    }
    string up=DayTimes.Time((rise+1440)%1440)+(rise<0?"−":"");
    string down=DayTimes.Time(set)+(set>=1440?"+":"");
+   if(id!=ThemeLayouts.SolarPath){ThemeSun(id,up,down,progress,set-rise);return;}
    int mode=opt.SunMode;
-   var font=id==4||id==9||id==13||id==2?Serif:id==6?Heavy:id==12?Script:Bold;
+   var font=Bold;
    double y=mode==0?0:mode==1?10:29;
    if(mode==0){
     Label(L.T("Восход","Sunrise")+"  "+up,-50,y,13,fg,font,93);

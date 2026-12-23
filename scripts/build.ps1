@@ -9,7 +9,7 @@ $dest=[IO.Directory]::CreateDirectory($OutDir).FullName
 if((Get-Item -LiteralPath $dest -Force).Attributes -band 1024){throw 'Use a local output directory.'}
 Push-Location (Join-Path $root 'src\DuoWall')
 try{
- $files=@('Actions.cs','Brand.cs','Folders.cs','Keys.cs','Language.cs','Monitors.cs','Pause.cs','Playback.cs','Program.cs','WidgetEditor.cs','WidgetHost.cs','WidgetFace.cs','DayFaces.cs','Core\DayTimes.cs','Core\Horizon.cs','Services\DesktopMenu.cs','WidgetStyles.cs','Core\Widgets.cs','Window.cs','Core\Board.cs','Core\Library.cs','Core\Palette.cs','Services\Desktop.cs','Services\Motion.cs','Services\Recovery.cs')
+ $files=@('Actions.cs','Brand.cs','Folders.cs','Keys.cs','Language.cs','Monitors.cs','Pause.cs','Playback.cs','Program.cs','WidgetEditor.cs','WidgetHost.cs','WidgetFace.cs','ThemeArt.cs','ThemeClocks.cs','ThemeDetails.cs','Core\ThemeLayouts.cs','DayFaces.cs','Core\DayTimes.cs','Core\Horizon.cs','Services\DesktopMenu.cs','WidgetStyles.cs','Core\Widgets.cs','Window.cs','Core\Board.cs','Core\Library.cs','Core\Palette.cs','Services\Desktop.cs','Services\Motion.cs','Services\Recovery.cs')
  $entry=@('/target:winexe','/main:Duo.Program')
  $name='DuoWall.exe'
  if($Tests){

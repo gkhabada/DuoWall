@@ -521,7 +521,7 @@ namespace Duo {
      var sz=opts.Natural(i);
      face.Set(opts,i,portrait,new DateTime(2026,12,21,12,48,0,DateTimeKind.Utc));
      face.Measure(sz);face.Arrange(new Rect(sz));
-     var image=new RenderTargetBitmap(224,200,96,96,PixelFormats.Pbgra32);
+     var image=new RenderTargetBitmap((int)sz.Width,(int)sz.Height,96,96,PixelFormats.Pbgra32);
      image.Render(face);
      Assert(WidgetOptions.Parse(opts.Encode()).Encode()==opts.Encode(),"new option round trip");
      for(int size=0;size<8;size++){
@@ -533,7 +533,81 @@ namespace Duo {
    }
    Console.WriteLine("6.1: all 27 calendars, sunrise, leap dates, depth, migration and 15 styles OK. Flagged prayer entries: "+missing);
   }
+  // Optional contact sheets use the real faces and geometry on a synthetic backdrop.
+  static void ThemeSheet(string dir,bool tall){
+   int w=tall?480:960,h=tall?854:540,cols=tall?5:3;
+   var sheet=new Canvas{Width=w*cols,Height=h*(15/cols),Background=Brushes.Black};
+   for(int id=1;id<=15;id++){
+    var tile=new Canvas{Width=w-3,Height=h-3,ClipToBounds=true,
+     Background=new LinearGradientBrush(Color.FromRgb(65,84,108),Color.FromRgb(14,32,45),90)};
+    Canvas.SetLeft(tile,w*((id-1)%cols));Canvas.SetTop(tile,h*((id-1)/cols));sheet.Children.Add(tile);
+    var all=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,Style=id,Format=2,SunMode=2,PrayerMode=2};
+    var plan=id==11?all.Balanced(w,h,null,false):ThemeLayouts.Preview(all,id,w,h,null,false);
+    var name=new TextBlock{Text=id.ToString("00")+"  "+WidgetOptions.Name(id),FontSize=17,Foreground=Brushes.White,Margin=new Thickness(9,5,0,0)};
+    tile.Children.Add(name);
+    for(int i=0;i<4;i++){
+     var r=plan.Bounds(i,w,h);
+     var face=new WidgetFace{Width=r.Width,Height=r.Height};
+     face.Set(plan,i,false,new DateTime(2026,12,23,15,48,0),null,i<2&&ThemeLayouts.ArchPair(plan,w,h));
+     Canvas.SetLeft(face,r.Left);Canvas.SetTop(face,r.Top);tile.Children.Add(face);
+    }
+   }
+   sheet.Measure(new Size(sheet.Width,sheet.Height));sheet.Arrange(new Rect(0,0,sheet.Width,sheet.Height));
+   var bmp=new RenderTargetBitmap((int)sheet.Width/2,(int)sheet.Height/2,48,48,PixelFormats.Pbgra32);
+   bmp.Render(sheet);
+   var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+   using(var output=File.Open(Path.Combine(dir,tall?"themes-tall.png":"themes-wide.png"),FileMode.CreateNew))png.Save(output);
+  }
+  static void CheckThemeLayouts(){
+   var source=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,Seconds=true,Twelve=true};
+   source.Styles=new[]{2,5,11,14};
+   var original=source.Encode();
+   var solar=source.Copy();solar.Style=11;
+   Assert(ThemeLayouts.Preview(solar,11,1920,1080,null,false)==null,"no replacement for Solar Path");
+   Assert(solar.Natural(0)==new Size(224,128),"solar digital size");
+   solar.Analog=true;
+   Assert(solar.Natural(0)==new Size(172,172),"solar analog size");
+   for(int mode=0;mode<3;mode++){
+    solar.Format=solar.SunMode=solar.PrayerMode=mode;
+    Assert(solar.Natural(1)==new Size(224,new[]{52,100,198}[mode])&&
+     solar.Natural(2)==new Size(224,new[]{46,65,100}[mode])&&
+     solar.Natural(3)==new Size(224,new[]{80,76,198}[mode]),"solar sizes "+mode);
+   }
+   for(int id=1;id<=WidgetOptions.StyleCount;id++)foreach(bool tall in new[]{true,false}){
+    int w=tall?1080:1920,h=tall?1920:1080;
+    var plan=id==11?solar:ThemeLayouts.Preview(source,id,w,h,null,false);
+    Assert(source.Encode()==original&&plan!=null&&plan.Styles.All(x=>x==id),"theme preview "+id);
+    Assert(plan.Clock&&plan.Calendar&&plan.Sun&&plan.Prayers&&plan.Twelve&&plan.Seconds,"options lost");
+    if(id!=11){
+     var saved=WidgetOptions.Parse(plan.Encode());
+     Assert(saved!=null&&saved.Encode()==plan.Encode()&&saved.Conflicts(w,h,null,false)==0,"composition "+id);
+     if(id==9){
+      Assert(ThemeLayouts.ArchPair(saved,w,h)&&saved.Bounds(0,w,h).Bottom==saved.Bounds(1,w,h).Top,"arch seam");
+      var free=saved.Copy();free.Position[1]=new Point(.75,.56);
+      Assert(!ThemeLayouts.ArchPair(free,w,h),"arch did not separate");
+     }
+     if(id==7){
+      Assert(saved.Bounds(2,w,h).Width>w*(tall?.75:.60),"golden arc too narrow");
+      var bad=saved.Copy();bad.Position[0]=bad.Position[2];
+      Assert((bad.Conflicts(w,h,null,false)&5)==5,"arc obscured by clock");
+     }
+     Assert(saved.Analog==(id==2||id==8||id==13||id==14),"clock composition "+id);
+    }
+    for(int i=0;i<WidgetOptions.Parts;i++){
+     var face=new WidgetFace();
+     var sz=plan.Natural(i);
+     face.Set(plan,i,tall,new DateTime(2026,12,23,15,48,36),null,i<2&&ThemeLayouts.ArchPair(plan,w,h));
+     face.Measure(sz);face.Arrange(new Rect(sz));
+     var image=new RenderTargetBitmap((int)sz.Width,(int)sz.Height,96,96,PixelFormats.Pbgra32);
+     image.Render(face);
+     var pixels=new int[image.PixelWidth*image.PixelHeight];
+     image.CopyPixels(pixels,image.PixelWidth*4,0);
+     Assert(pixels.Any(p=>p!=0),"empty theme "+id+" widget "+i);
+    }
+   }
+  }
   void CheckLayout620(){
+   CheckThemeLayouts();
    int checkedSets=0;
    foreach(bool tall in new[]{true,false})for(int id=1;id<=15;id++)
    foreach(int sun in new[]{0,1,2})foreach(int prayer in new[]{0,1,2}){
@@ -559,12 +633,38 @@ namespace Duo {
    Assert(single.Position[0]==fixedClock&&single.Conflicts(1920,1080,null,false)==0,"free slot moved existing clock");
    Console.WriteLine("6.2: "+checkedSets+" four-widget layouts OK");
   }
+  void CheckWidgetAccordion(){
+   var saved=selected.Options.Encode();
+   var controls=Get<StackPanel>("PartControls");
+   var rows=Get<StackPanel>("PartRows");
+   Action<int> click=i=>parts[i].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Action<int> check=index=>{
+    Assert(controls.Visibility==VisibleIf(index>=0),"widget panel visibility "+index);
+    if(index>=0)Assert(part==index&&rows.Children.IndexOf(controls)==index+1,"widget panel location "+index);
+    for(int i=0;i<WidgetOptions.Parts;i++){
+     Assert(rowStyles[i].Visibility==VisibleIf(i!=index),"widget subtitle "+i);
+     Assert(chevrons[i].Text==(i==index?"\uE70D":"\uE76C"),"widget arrow "+i);
+    }
+   };
+   check(-1);
+   for(int i=0;i<WidgetOptions.Parts;i++){
+    click(i);check(i);click(i);check(-1);
+   }
+   click(0);click(1);check(1);
+   Btn("ColorButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   click(1);check(-1);
+   Assert(Get<StackPanel>("ColorPanel").Visibility==Visibility.Collapsed,"palette left open");
+   Styles(true);BackFromWidgets();check(-1);
+   click(3);EditWidgets(false);EditWidgets(true);check(-1);
+   Assert(selected.Options.Encode()==saved,"opening widget settings changed options");
+  }
   void CheckStyleLayout(){
    var t=selected;var m=t.Monitor;var initial=t.Options.Copy();
    Action<Button> press=button=>button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Action<int> inspect=id=>{
     press(Btn("StylesButton"));
     var cards=Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards");
+    Assert(showStyles&&cards.Children.Count==WidgetOptions.StyleCount&&Txt("GalleryTitle").Text==StyleTitle(),"style name opens widget gallery");
     press((Button)cards.Children[id-1]);
    };
    Func<int> visible=()=>((Canvas)Get<Viewbox>("StylePreview").Child).Children.OfType<WidgetFace>().Count(f=>!f.Hidden);
@@ -583,19 +683,29 @@ namespace Duo {
    press(parts[0]);Get<Slider>("WidgetSize").Value=25;
    var old=t.Options.Copy();
    Assert(old.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"clear initial layout");
-   inspect(5);
+   Assert(Btn("ThemeLayout").Visibility==Visibility.Visible,"missing theme layout");
+   press(Btn("ThemeLayout"));
+   Assert(themePreview&&arranging&&visible()==2&&old.Encode()==t.Options.Encode(),"layout preview changed options");
+   BackFromWidgets();
+   Assert(!themePreview&&!showStyles&&old.Encode()==t.Options.Encode(),"cancel layout");
+   press(Btn("ThemeLayout"));
+   var layoutPreview=candidate.Encode();
+   press(Btn("UseStyle"));
+   Assert(t.Options.Encode()==layoutPreview&&!t.Options.Prayers&&!t.Options.Sun,"apply layout");
+   UndoPlacement();Assert(t.Options.Encode()==old.Encode(),"undo theme layout");
+   inspect(6);
    var planned=candidate.Encode();
-   Capture("orbit-layout");
-   Assert(candidate.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"Orbit covers calendar");
+   Capture("rings-layout");
+   Assert(candidate.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"Rings cover calendar");
    Assert(candidate.Position.Skip(2).SequenceEqual(old.Position.Skip(2))&&candidate.Scale.SequenceEqual(old.Scale),"unrelated positions or sizes changed");
    press(Btn("BeforeStyle"));press(Btn("AfterStyle"));
    Assert(new WidgetStore(profile).Get(m).Encode()==old.Encode(),"comparison wrote profile");
    press(Btn("UseStyle"));
    Assert(t.Options.Encode()==planned&&new WidgetStore(profile).Get(m).Encode()==planned,"preview differs from saved layout");
    UndoPlacement();Assert(t.Options.Encode()==old.Encode(),"undo moved clock");
-   ShiftStyle(4);Assert(t.Options.Encode()==planned,"quick style collision");UndoPlacement();
-   Modify(o=>o.Styles[1]=5);Choose(t,1);press(Btn("SameStyle"));
-   Assert(t.Options.Style==5&&t.Options.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"style all collision");
+   ShiftStyle(5);Assert(t.Options.Encode()==planned,"quick style collision");UndoPlacement();
+   Modify(o=>o.Styles[1]=6);Choose(t,1);press(Btn("SameStyle"));
+   Assert(t.Options.Style==6&&t.Options.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"style all collision");
    Modify(o=>{o.Preset(1,false);o.Calendar=true;o.Position[1]=o.Position[0];});
    Choose(t,0);var manual=t.Options.Copy();
    inspect(5);
@@ -632,9 +742,24 @@ namespace Duo {
     Choose(t,i,true);var baseline=t.Options.Copy();
     for(int id=1;id<=15;id++){
      var current=StyleChoice(id);var expected=baseline.Copy();expected.Styles[i]=id;
+     if(!current.Position.SequenceEqual(baseline.Position)){
+      var m=t.Monitor;
+      Assert(expected.Conflicts(m.W,m.H,t.Light,opt.Fit)!=0&&current.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"unexpected style reposition");
+      expected.Position=current.Position;
+     }
      Assert(current.Encode()==expected.Encode()&&t.Options.Encode()==baseline.Encode(),"style isolation");
      Assert(WidgetOptions.Parse(current.Encode()).Encode()==current.Encode(),"style round trip");
     }
+    var picker=Btn("StylesButton");
+    var panel=Get<StackPanel>("PartControls");
+    window.UpdateLayout();
+    Assert(picker.IsVisible&&picker.TranslatePoint(new Point(),panel).Y>=slider.TranslatePoint(new Point(0,slider.ActualHeight),panel).Y&&
+     picker.TranslatePoint(new Point(0,picker.ActualHeight),panel).Y<=Btn("PositionButton").TranslatePoint(new Point(),panel).Y,"style picker placement "+i);
+    Assert(baseline.Styles[i]==1&&Txt("StyleName").Text==WidgetOptions.Name(1),"initial style name "+i);
+    Btn("PrevSkin").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Assert(t.Options.Styles[i]==WidgetOptions.StyleCount&&Txt("StyleName").Text==WidgetOptions.Name(WidgetOptions.StyleCount),"previous wraps "+i);
+    Btn("NextSkin").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Assert(t.Options.Encode()==baseline.Encode()&&Txt("StyleName").Text==WidgetOptions.Name(1),"next wraps without changing other widgets "+i);
     ShiftStyle(i+1);
     slider.Value=slider.Minimum;Assert(WidgetOptions.Sizes[t.Options.Scale[i]]==25,"min size");
     slider.Value=slider.Maximum;Assert(WidgetOptions.Sizes[t.Options.Scale[i]]==150,"max size");
@@ -692,7 +817,7 @@ namespace Duo {
    ((Button)tabs.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Choose(tiles[0],1);
    Assert(selected.Options.Encode()==saved,"editor controls changed profile");
    Radio("Theme1").IsChecked=true;Capture("editor-light");
-   click("SkinPicker");Capture("editor-styles");
+   click("StylesButton");Capture("editor-styles");
    Assert(Get<Grid>("Gallery").IsVisible&&Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards").Columns==5,"style gallery");
    click("GalleryClose");Assert(!showStyles&&Get<Grid>("Viewer").IsEnabled,"return from gallery");
    Radio("Theme2").IsChecked=true;
@@ -728,10 +853,10 @@ namespace Duo {
   }
   void Editor610(){
    var before=selected.Options.Copy();
-   TogglePart(3,true);Modify(o=>{o.PrayerMode=2;o.Calendar=false;o.City=0;o.Position[3]=new Point(.5,.64);});
+   TogglePart(3,true);Choose(selected,3);Modify(o=>{o.PrayerMode=2;o.Calendar=false;o.City=0;o.Position[3]=new Point(.5,.64);});
    Capture("prayer-61");Picker630();
    Assert(part==3&&selected.Options.Prayers,"prayer toggle");
-   TogglePart(2,true);Modify(o=>{o.SunMode=2;o.Prayers=false;o.Position[2]=new Point(.5,.59);});
+   TogglePart(2,true);Choose(selected,2);Modify(o=>{o.SunMode=2;o.Prayers=false;o.Position[2]=new Point(.5,.59);});
    Capture("solar-61");
    Assert(part==2&&selected.Options.Sun&&tiles[0].Options.Sun==false,"independent sun");
    var modes=Get<System.Windows.Controls.Primitives.UniformGrid>("SunModes");
@@ -801,7 +926,8 @@ namespace Duo {
    Assert(!widgetTimer.IsEnabled&&!tiles.Any(t=>t.Options.Any),"widgets opt-in");
    Btn("WidgetsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Assert(editing&&!showStyles,"open editor");
-   Capture("widgets-start");CheckLayout620();
+   Capture("widgets-start");CheckWidgetAccordion();CheckLayout620();
+   parts[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Assert(Get<StackPanel>("PartControls").Visibility==Visibility.Visible,"options when disabled");
    Btn("StylesButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    var cards=Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards");
@@ -809,7 +935,10 @@ namespace Duo {
    Assert(showStyles&&candidate!=null&&!selected.Options.Any,"style preview saved prematurely");
    Btn("UseStyle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Assert(!showStyles&&!tiles[0].Options.Any,"style enabled hidden widgets");
-   TogglePart(1,true);TogglePart(0,true);
+   TogglePart(1,true);
+   Assert(part==0&&Get<StackPanel>("PartControls").IsVisible,"switch moved open settings");
+   parts[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));TogglePart(0,true);
+   Assert(Get<StackPanel>("PartControls").Visibility==Visibility.Collapsed&&tiles[0].Options.Clock,"switch opened settings");
    CheckStyleLayout();CheckPartStyles();
    Pump(60);var previousToggle=enabledParts[0];
    var slider=Get<Slider>("WidgetSize");
@@ -906,7 +1035,7 @@ namespace Duo {
    Assert(Get<StackPanel>("ScreenTabs").Children.Count==3,"missing third display");
    var toolbar=Get<DockPanel>("ScreenBar");
    Assert(Btn("UndoPlace").TranslatePoint(new Point(),toolbar).X>=Box("EditorTransition").TranslatePoint(new Point(Box("EditorTransition").ActualWidth,0),toolbar).X,"compact editor toolbar overlap");
-   Btn("SkinPicker").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(40);
+   Btn("StylesButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(40);
    Assert(Get<ScrollViewer>("StyleList").IsVisible&&Get<ScrollViewer>("StyleList").ViewportHeight>120,"small style picker");
    BackFromWidgets();
    string original=selected.Options.Encode();
@@ -1391,6 +1520,10 @@ namespace Duo {
    var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
    string dir=args.Length>0?args[0]:Directory.CreateDirectory(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"run-"+Guid.NewGuid().ToString("N"))).FullName;
 
+   if(args.Length==2&&args[1]=="--themes"){
+    L.Select(2);ThemeSheet(dir,false);ThemeSheet(dir,true);CheckThemeLayouts();
+    Console.WriteLine("Themes PASS "+checks);return 0;
+   }
    CheckStartupCleanup();CheckBadOverrides(dir);
    var p=new Program(dir,true);app.MainWindow=p.window;p.FirstRun();p.Pictures();p.Widgets600();p.Effects520();p.Exercise();
    p.FinishTest();Console.WriteLine("PASS "+checks);return 0;
