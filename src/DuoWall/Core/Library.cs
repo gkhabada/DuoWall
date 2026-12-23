@@ -419,24 +419,24 @@ namespace Duo {
 
   bool? nextTall;
   bool pairInterrupted;
-  public bool? NextScreen(bool wideConnected,bool tallConnected){
-   if(!options.Alternate)return null;
+  public bool? NextScreen(bool wideConnected,bool tallConnected,bool single=false){
+   if(!single&&!options.Alternate)return null;
    bool wide=wideConnected&&Wide.Length>1,tall=tallConnected&&Tall.Length>1;
    if(!wide&&!tall)return null;
    if(!wide||!tall)return tall;
    return nextTall;
   }
-  public void AdvanceTimer(bool wideConnected,bool tallConnected){
+  public void AdvanceTimer(bool wideConnected,bool tallConnected,bool single=false){
    // Ordered playback keeps its legacy combination sequence. A manual
    // change can interrupt it, requiring a replacement on one side.
-   if(!options.Alternate){
+   if(!single&&!options.Alternate){
     var previous=Current;
     Step(false,pairInterrupted);
     // A replacement may already be the last remaining pair in a block.
     if(Current==previous&&(Wide.Length>1||Tall.Length>1))Step(false);
     return;
    }
-   var target=NextScreen(wideConnected,tallConnected);
+   var target=NextScreen(wideConnected,tallConnected,single);
    if(!target.HasValue)return;
    var before=Current;
    Single(target.Value);

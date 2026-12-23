@@ -93,7 +93,7 @@ namespace Duo {
   void IntervalHint(bool error){
    var hint=Txt("Delay");
    hint.Text=error?L.T("Введите от 1 до 1 440 минут. Сейчас установлено ","Enter 1 to 1,440 minutes. Currently ")+opt.Minutes+L.T(" мин."," min."):L.T("Текущий интервал — ","Current interval — ")+opt.Minutes+L.T(" мин"," min");
-   if(!error&&lib!=null&&opt.Alternate&&layout.Count>1){
+   if(!error&&lib!=null&&!layoutMismatch&&opt.Alternate&&layout.Count>1){
     int count=lib.Movable;
     hint.Text=count==0?L.T("Для смены по очереди добавьте ещё фото.","Add another photo to switch one at a time."):
      count==1?L.T("Смена на одном доступном экране каждые ","One available display changes every ")+opt.Minutes+L.T(" мин."," min."):
@@ -108,6 +108,7 @@ namespace Duo {
    foreach(int m in new[]{5,15,30,60}){
     foreach(string id in new[]{"M","Quick"}){
      var b=Btn(id+m);
+     b.SetResourceReference(Button.BorderBrushProperty,m==opt.Minutes?"Accent":"Outline");
      b.SetResourceReference(Button.BackgroundProperty,m==opt.Minutes?"Tint":"Control");
      b.SetResourceReference(Button.ForegroundProperty,m==opt.Minutes?"Accent":"Ink");
     }
@@ -135,13 +136,14 @@ namespace Duo {
    // Explicitly selecting the current interval also restarts the countdown.
    if(running&&!waitingApply)Schedule();
    Update();DefaultStatus();
+   if(running&&!waitingApply&&hold==null)Status(L.T("Отсчёт начат заново. Интервал — ","Timer restarted. Interval — ")+minutes+L.T(" мин."," min."));
   }
   void PlaybackStatus(){
    countdown.Stop();
    if(!Visible)return;
    string text,color;
    if(!running){
-    text=desktop.Captured?L.T("Показ приостановлен","Paused"):L.T("Показ выключен","Slideshow off");
+    text=desktop.Captured?L.T("Показ приостановлен","Paused"):L.T("Только предпросмотр","Preview only");
     color=desktop.Captured?"Paused":"Muted";
    }else if(hold!=null){
     text=L.T("Автопауза — ","Auto-pause — ")+hold;color="Paused";

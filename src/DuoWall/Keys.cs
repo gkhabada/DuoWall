@@ -19,8 +19,14 @@ namespace Duo {
     button.Content=captureKey==i?L.T("Введите сочетание…","Press a shortcut…"):Describe(opt.Keys[i])+(opt.Keys[i]!=0&&!activeKeys[i]&&!testing?L.T(" • занято"," • in use"):"");
    }
   }
+  void RunPendingShortcut(){
+   int i=pendingShortcut;CancelShortcut();
+   if(i==5){Guard(MenuAdvance);return;}
+   if(!quit&&i>=0&&captureKey<0&&activeKeys[i]&&!Asleep)Guard(()=>ChangeByShortcut(i));
+  }
   void SetupKeys(){
    Click("Hot",()=>{
+    StopDemo();
     Get<ScrollViewer>("Prefs").Visibility=Visibility.Collapsed;
     Get<ScrollViewer>("KeysPane").Visibility=Visibility.Visible;KeyLabels();
     Status(L.T("Сочетания работают во всех приложениях, пока работает DuoWall.","These shortcuts work in any app while DuoWall is running."));
@@ -33,6 +39,11 @@ namespace Duo {
    window.Deactivated+=(s,e)=>{if(captureKey>=0){captureKey=-1;KeyLabels();}};
    window.PreviewKeyDown+=(s,e)=>{
     if(captureKey<0){
+     if(e.Key==Key.Escape&&editing&&!e.IsRepeat){
+      e.Handled=true;
+      BackFromWidgets();
+      return;
+     }
      if(e.Key==Key.Escape&&SettingsOpen&&!e.IsRepeat){
       e.Handled=true;
       Guard(()=>{
@@ -74,9 +85,24 @@ namespace Duo {
   void ReleaseKeys(){
    for(int i=0;i<5;i++)if(activeKeys[i])UnregisterHotKey(handle,Hotkey+i);
   }
+  // A repeated shortcut must not tear down the transition that just started.
+  // Keep the latest request, without blocking the message pump or queuing decodes.
+  int pendingShortcut=-1;
+  void CancelShortcut(){
+   pendingShortcut=-1;
+  }
   void HandleKey(int index){
    if(captureKey>=0||!activeKeys[index])return;
-   if(index==4)Play();else if(index<2)Step(index==1);else Single(index==3);
+   CancelShortcut();
+   if(index==4){Play();return;}
+   if(motion!=null&&motion.Active&&opt.Motion!=Transition.Off){
+    pendingShortcut=index;
+    return;
+   }
+   ChangeByShortcut(index);
+  }
+  void ChangeByShortcut(int index){
+   if(index<2)Step(index==1);else Single(index==3);
   }
  }
 }

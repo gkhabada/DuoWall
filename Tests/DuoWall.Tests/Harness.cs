@@ -285,7 +285,449 @@ namespace Duo {
    Assert(shown.Contains(renamed),"renamed file not in rotation");
    Console.WriteLine("5.2: palette, shared, deferred and mixed display queues OK");
   }
+  void SendShortcut(int index){
+   bool handled=false;
+   activeKeys[index]=true;
+   OnMessage(IntPtr.Zero,0x312,new IntPtr(Hotkey+index),IntPtr.Zero,ref handled);
+   Assert(handled,"WM_HOTKEY ignored");
+  }
+  void WidgetSafetyChecks(WidgetLight white,WidgetLight black){
+   var margin=new Rect(0,0,10,5);
+   Assert(black.Bright(margin,100,1000,true,WidgetLight.Matte(0xffffff)),"white Windows margin");
+   Assert(!white.Bright(margin,100,1000,true,WidgetLight.Matte(0)),"black Windows margin");
+   Assert(!FitsWidget(2400,2200)&&FitsWidget(1000,2200),"widget size limit");
+   string dir=Directory.CreateDirectory(Path.Combine(profile,"widget-read")).FullName;
+   var file=Path.Combine(dir,"widgets-v61.txt");
+   var a=M("saved-a",0,0);var b=M("saved-b",1920,0);
+   var store=new WidgetStore(dir);
+   store.Save(a,new WidgetOptions{Clock=true,Style=4});
+   store.Save(b,new WidgetOptions{Calendar=true,Format=2});
+   var original=File.ReadAllText(file);
+   using(var lockedFile=File.Open(file,FileMode.Open,FileAccess.Read,FileShare.None)){
+    store=new WidgetStore(dir);Assert(store.Damaged,"locked profile");
+   }
+   bool rejected=false;
+   try{store.Save(a,new WidgetOptions());}catch(IOException){rejected=true;}
+   Assert(rejected&&original==File.ReadAllText(file),"unreadable file overwritten");
+   Assert(store.Recover()&&store.Get(a).Style==4,"settings not recovered");
+   store.Save(a,new WidgetOptions{Style=3});
+   Assert(new WidgetStore(dir).Get(b).Calendar,"second display lost");
+   var malformed=Directory.CreateDirectory(Path.Combine(profile,"invalid-widgets")).FullName;
+   var invalidFile=Path.Combine(malformed,"widgets-v6.txt");
+   File.WriteAllText(invalidFile,original+"invalid");
+   store=new WidgetStore(malformed);rejected=false;
+   try{store.Recover();}catch(IOException){rejected=true;}
+   Assert(store.Damaged&&rejected&&File.ReadAllText(invalidFile)==original+"invalid","damaged profile overwritten");
+  }
+  void Widgets610(){
+   var start=new DateTime(2026,1,1);
+   int missing=0;
+   for(int city=0;city<DayTimes.Count;city++){
+    var place=DayTimes.Get(city);
+    for(int i=0;i<365;i++){
+     var day=start.AddDays(i);
+     int rise,set;
+     place.Solar(day,out rise,out set);
+     Assert(rise>180&&rise<500&&set>920&&set<1300&&rise<set,"solar range "+i);
+     int prev=-1;
+     for(int k=0;k<5;k++){
+      int at=place.Prayer(day,k);
+      if(at<0){missing++;Assert(city!=0,"missing Khunzakh");continue;}
+      Assert(at>prev&&at<1440,"prayer order "+city);
+      prev=at;
+      Assert(place.Prayer(new DateTime(2028,day.Month,day.Day),k)==at,"leap shift");
+     }
+    }
+   }
+   var town=DayTimes.Get(0);
+   int wait;
+   Assert(missing>0&&town.Prayer(new DateTime(2028,2,29),0)==-1&&town.Next(new DateTime(2028,2,28,23,59,0),out wait)<0,"missing date");
+   Assert(town.Prayer(new DateTime(2026,12,21),3)==987&&town.Prayer(start,0)==344,"Hunzah data");
+   Assert(town.Next(start.AddMinutes(343),out wait)==0&&wait==1,"one minute to dawn");
+   Assert(town.Next(start.AddMinutes(344),out wait)==1,"sunrise counted as prayer");
+   Assert(town.Next(start.AddMinutes(-1),out wait)==5&&wait==345,"year boundary");
+   Assert(DayTimes.Get(1).Next(new DateTime(2026,4,1),out wait)==-1,"suspicious dawn shown");
+   var old=WidgetOptions.Parse("1,1,1,0,0,1,1,1,3,1,0,0,0,0");
+   Assert(old!=null&&!old.Sun&&!old.Depth&&!old.Prayers&&old.Scale.Length==4,"legacy widget parser");
+   var home=Directory.CreateDirectory(Path.Combine(profile,"legacy-widget")).FullName;
+   var legacy=Path.Combine(home,"widgets-v6.txt");var mon=M("old",0,0);
+   string line=mon.Key+"|1,1,1,1,0,1,1,1,3,1,0,0,0,0";
+   File.WriteAllText(legacy,line);
+   var store=new WidgetStore(home);
+   var saved=store.Get(mon);Assert(saved.Clock&&saved.Twelve&&!store.Damaged,"legacy migration");
+   saved.Sun=saved.Prayers=saved.Depth=true;saved.City=26;store.Save(mon,saved);
+   Assert(File.ReadAllText(legacy)==line&&new WidgetStore(home).Get(mon).Encode()==saved.Encode(),"migration changed original");
+   Assert(WidgetOptions.Parse(saved.Encode()+",0")==null,"unknown widget fields");
+   var gray=new byte[320*180];int viable=0;
+   for(int x=0;x<320;x++)for(int y=0;y<180;y++)gray[y*320+x]=(byte)(y<80+Math.Abs(x-160)*.15?224:50);
+   var ridge=Horizon.Detect(BitmapSource.Create(320,180,96,96,PixelFormats.Gray8,null,gray,320));
+   Assert(ridge!=null&&Horizon.Detect(Swatch(0xffffff))==null,"ridge classification");
+   for(int y=0;y<120;y++)if(ridge.Mask(new Rect(60,y,200,64),new Size(224,108),320,180,false)!=null)viable++;
+   Assert(viable>0&&viable<20,"unreadable clock allowed");
+   var landscape=BitmapSource.Create(320,180,96,96,PixelFormats.Gray8,null,gray,320);
+   var sample=new WidgetLight(landscape,true);
+   var depth=new WidgetOptions{Clock=true,Depth=true,Sun=true};
+   var box=depth.Bounds(0,320,180,sample,false);
+   var effect=new WidgetFace();
+   effect.Configure(depth,0,sample,box,320,180,false,0);
+   Assert(!effect.Hidden&&box.Top>0&&depth.Bounds(2,320,180,sample,false).Top>=box.Bottom,"skyline snap");
+   effect.Configure(depth,0,null,box,320,180,false,0);
+   Assert(effect.Hidden,"unusable skyline showed clock");
+   new Random(331).NextBytes(gray);
+   Assert(Horizon.Detect(BitmapSource.Create(320,180,96,96,PixelFormats.Gray8,null,gray,320))==null,"noise detected as skyline");
+   Array.Clear(gray,0,gray.Length);
+   Assert(Horizon.Detect(BitmapSource.Create(320,180,96,96,PixelFormats.Gray8,null,gray,320))==null,"flat photo");
+   const string exe=@"C:\Test User\DuoWall.exe";
+   var kind=Microsoft.Win32.RegistryValueKind.String;
+   Assert(DesktopMenu.Matches("\""+exe+"\" /next",kind,exe)&&!DesktopMenu.Matches(exe+" /next",kind,exe)&&!DesktopMenu.Matches(DesktopMenu.Command(exe)+" /extra",kind,exe),"menu ownership");
+   bool invalid=false;try{DesktopMenu.Command("%TEMP%\\DuoWall.exe");}catch(IOException){invalid=true;}
+   Assert(invalid,"shell expansion");
+   for(int id=1;id<=15;id++)foreach(bool portrait in new[]{true,false})for(int mode=0;mode<3;mode++){
+    var opts=new WidgetOptions{Sun=true,Prayers=true,Clock=true,SunMode=mode,PrayerMode=mode};
+    opts.Preset(id,portrait);
+    for(int i=2;i<4;i++){
+     var face=new WidgetFace();
+     var sz=opts.Natural(i);
+     face.Set(opts,i,portrait,new DateTime(2026,12,21,12,48,0,DateTimeKind.Utc));
+     face.Measure(sz);face.Arrange(new Rect(sz));
+     var image=new RenderTargetBitmap(224,200,96,96,PixelFormats.Pbgra32);
+     image.Render(face);
+     Assert(WidgetOptions.Parse(opts.Encode()).Encode()==opts.Encode(),"new option round trip");
+     for(int size=0;size<8;size++){
+      opts.Scale[i]=size;
+      double w=portrait?300:640,h=portrait?640:300;
+      Assert(new Rect(0,0,w,h).Contains(opts.Bounds(i,w,h)),"new widget outside");
+     }
+    }
+   }
+   Console.WriteLine("6.1: all 27 calendars, sunrise, leap dates, depth, migration and 15 styles OK. Flagged prayer entries: "+missing);
+  }
+  void CheckLayout620(){
+   int checkedSets=0;
+   foreach(bool tall in new[]{true,false})for(int id=1;id<=15;id++)
+   foreach(int sun in new[]{0,1,2})foreach(int prayer in new[]{0,1,2}){
+    var o=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,SunMode=sun,PrayerMode=prayer};
+    int w=tall?1080:1920,h=tall?1920:1080;
+    o.Preset(id,tall);
+    if(tall)o.Position[3]=new Point(.5,.84);
+    var original=o.Encode();
+    var result=o.Balanced(w,h,null,false);
+    Assert(result!=null&&original==o.Encode(),"invalid layout preview");
+    var saved=WidgetOptions.Parse(result.Encode());
+    Assert(saved!=null&&saved.Conflicts(w,h,null,false)==0,"overlap "+id+" "+tall+" "+sun+" "+prayer);
+    for(int i=0;i<4;i++){
+     Rect rect=saved.Bounds(i,w,h);Assert(new Rect(0,0,w,h).Contains(rect),"off screen");
+     for(int j=0;j<i;j++)Assert(!rect.IntersectsWith(saved.Bounds(j,w,h)),"pair collision");
+    }
+    checkedSets++;
+   }
+   var single=new WidgetOptions{Clock=true,Calendar=true};
+   single.Position[1]=single.Position[0];
+   var fixedClock=single.Position[0];
+   single.FindFree(1,1920,1080,null,false);
+   Assert(single.Position[0]==fixedClock&&single.Conflicts(1920,1080,null,false)==0,"free slot moved existing clock");
+   Console.WriteLine("6.2: "+checkedSets+" four-widget layouts OK");
+  }
+  void CheckEditor620(){
+   var t=selected;var m=t.Monitor;var old=t.Options.Copy();
+   parts[3].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(!t.Options.Prayers&&part==3,"inspection toggled widget");
+   TogglePart(3,true);TogglePart(2,true);
+   Modify(o=>{o.SunMode=2;o.PrayerMode=2;o.Format=2;o.Position[3]=o.Position[2]=new Point(.5,.82);});
+   var stored=t.Options.Encode();
+   Assert(t.Options.Conflicts(m.W,m.H,t.Light,opt.Fit)!=0,"collision fixture");
+   ShowArrangement(false);
+   Assert(candidate!=null&&candidate.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"arrange preview");
+   BackFromWidgets();
+   Assert(!showStyles&&new WidgetStore(profile).Get(m).Encode()==stored,"cancel layout saved");
+   ShowArrangement(false);AcceptStyle();
+   Assert(selected==t&&t.Options.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"arrange not applied");
+   Capture("layout-620");
+   Choose(t,3);ShowArrangement(true);Capture("zoom-620");AcceptStyle();
+   UndoPlacement();Assert(t.Options.Encode()==stored&&t.Undo==null,"undo after zoom");
+   Styles(true);InspectStyle(2);Box("KeepPosition").IsChecked=true;
+   Box("KeepPosition").RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+   Assert(candidate.Position.SequenceEqual(t.Options.Position)&&candidate.Scale.SequenceEqual(t.Options.Scale),"style changed geometry");
+   BackFromWidgets();BackFromWidgets();
+   Modify(o=>{o.CopyGeometry(old);o.Sun=old.Sun;o.Prayers=old.Prayers;o.PrayerMode=old.PrayerMode;o.SunMode=old.SunMode;o.Format=old.Format;});
+   Choose(t,0);
+   Assert(old.Encode()==t.Options.Encode(),"fixture restore");
+  }
+  void Editor610(){
+   var before=selected.Options.Copy();
+   TogglePart(3,true);Modify(o=>{o.PrayerMode=2;o.Calendar=false;o.City=0;o.Position[3]=new Point(.5,.64);});
+   Capture("prayer-61");
+   Assert(part==3&&selected.Options.Prayers,"prayer toggle");
+   TogglePart(2,true);Modify(o=>{o.SunMode=2;o.Prayers=false;o.Position[2]=new Point(.5,.59);});
+   Capture("solar-61");
+   Assert(part==2&&selected.Options.Sun&&tiles[0].Options.Sun==false,"independent sun");
+   var modes=Get<System.Windows.Controls.Primitives.UniformGrid>("SunModes");
+   for(int i=0;i<3;i++){
+    ((Button)modes.Children[i]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Assert(selected.Options.SunMode==i&&selected.Options.Docked==(i==0),"sun modes");
+   }
+   Assert(new WidgetStore(profile).Get(selected.Monitor).SunMode==2,"persist sun");
+   TogglePart(3,true);TogglePart(0,false);TogglePart(2,false);
+   Assert(selected.Options.Any&&selected.Options.First==3&&selected.Handles[3].IsVisible,"standalone prayers");
+   TogglePart(0,true);
+   Choose(selected,0);Modify(o=>o.Depth=true);Pump(30);
+   Assert(selected.Light.Checked,"skyline not analyzed");
+   Modify(o=>{o.Depth=false;o.Sun=false;o.Prayers=false;o.Calendar=before.Calendar;o.Position=before.Position;});
+  }
+  void Menu610(){
+   var before=lib.Current;
+   MenuAdvance();Assert(lib.Current.Same(before),"menu changed while stopped");
+   bool save=opt.Alternate;
+   opt.Alternate=false;running=true;
+   locked=true;MenuAdvance();locked=false;Assert(lib.Current.Same(before),"locked menu");
+   MenuAdvance();Wait();
+   Assert(!opt.Alternate&&layout.Count(m=>lib.Current.At(m)!=before.At(m))==1,"menu failed to change one");
+   var middle=lib.Current;opt.Alternate=true;
+   var target=lib.NextScreen();
+   Assert(target!=null&&middle.At(target)==before.At(target),"wrong timer continuation");
+   MenuAdvance();Wait();
+   Assert(lib.Current.At(target)!=middle.At(target)&&layout.Count(m=>lib.Current.At(m)!=middle.At(m))==1,"menu second");
+   opt.Alternate=save;running=false;timer.Stop();StopMotion();
+  }
+  void Widgets600(){
+   Widgets610();
+   var white=new WidgetLight(Swatch(0xffffff));var black=new WidgetLight(Swatch(0x000000));
+   var area=new Rect(5,5,50,50);
+   Assert(white.Bright(area,100,100,false)&&!black.Bright(area,100,100,false),"automatic contrast");
+   Assert(WidgetOptions.Parse("0,0,0,0,0,0,0,0,0,0,0,0,0,0")==null,"invalid style");
+   Assert(WidgetOptions.Parse("1,1,1,0,0,1,1,1,8,1,0,0,0,0")==null,"invalid size");
+   string bad=Directory.CreateDirectory(Path.Combine(profile,"bad-widgets")).FullName;
+   File.WriteAllText(Path.Combine(bad,"widgets-v6.txt"),new string('X',33000));
+   Assert(new WidgetStore(bad).Damaged,"oversize");
+   WidgetSafetyChecks(white,black);
+   foreach(bool tall in new[]{true,false})for(int id=1;id<=15;id++)for(int format=0;format<3;format++){
+    var o=new WidgetOptions{Clock=true,Calendar=true,Seconds=true,Twelve=true};
+    o.Preset(id,tall);o.Format=format;
+    double w=tall?240:456,h=tall?456:240;
+    for(int p=0;p<2;p++){
+     double prior=0;
+     for(int size=0;size<8;size++){
+      o.Scale[p]=size;
+      var r=o.Bounds(p,w,h);
+      Assert(r.Width>prior&&new Rect(0,0,w,h).Contains(r),"widget bounds "+id);
+      prior=r.Width;
+      var pos=WidgetOptions.Center(-200,2000,w,h,r.Size,true);
+      Assert(pos.X>0&&pos.Y<1,"drag clamp");
+      o.Position[p]=pos;
+      Assert(WidgetOptions.Parse(o.Encode()).Encode()==o.Encode(),"settings");
+     }
+     var face=new WidgetFace();
+     foreach(var day in new[]{new DateTime(2024,2,29,23,59,59),new DateTime(2026,3,31),new DateTime(2027,1,1)}){
+      face.Set(o,p,tall,day);face.Measure(o.Natural(p));face.Arrange(new Rect(o.Natural(p)));
+      face.Tick(day.AddSeconds(1));face.UpdateLayout();
+     }
+    }
+   }
+   Radio("Lang2").IsChecked=true;ShowSettings(false);
+   LayoutShot("empty-widgets",1280,865,2,new[]{M("widget-left",0,0),M("widget-right",1920,-420,true)},4,1);
+   Assert(!widgetTimer.IsEnabled&&!tiles.Any(t=>t.Options.Any),"widgets opt-in");
+   Btn("WidgetsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(editing&&!showStyles,"open editor");
+   Capture("widgets-start");CheckLayout620();
+   Assert(Get<StackPanel>("PartControls").Visibility==Visibility.Collapsed,"options when disabled");
+   Btn("StylesButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   var cards=Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards");
+   ((Button)cards.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(showStyles&&candidate!=null&&!selected.Options.Any,"style preview saved prematurely");
+   Btn("UseStyle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(!showStyles&&tiles[0].Options.Clock&&tiles[0].Options.Calendar,"preset activation");
+   Pump(60);var previousToggle=enabledParts[0];
+   var slider=Get<Slider>("WidgetSize");
+   slider.Value=5;
+   Assert(slider==Get<Slider>("WidgetSize")&&previousToggle==enabledParts[0]&&previousToggle.IsLoaded,"controls rebuilt");
+   Assert(tiles[0].Options.Scale[0]==5&&tiles[0].Options.Scale[1]==3,"independent sizes");
+   Modify(o=>{o.Position[0]=new Point(.68,.27);o.Format=0;});
+   var stored=selected.Options.Encode();
+   Styles(true);InspectStyle(1);AcceptStyle();
+   Assert(selected.Options.Encode()==stored,"same style lost settings");
+   Styles(true);InspectStyle(2);Compare(true);Compare(false);Capture("widgets-compare");
+   BackFromWidgets();BackFromWidgets();
+   Assert(!showStyles&&new WidgetStore(profile).Get(selected.Monitor).Encode()==stored,"cancel comparison wrote settings");
+   Modify(o=>{o.Scale[0]=3;o.Position[0]=new Point(.68,.27);});
+   ((Button)Get<System.Windows.Controls.Primitives.UniformGrid>("Placement").Children[4]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(tiles[0].Options.Position[0].X==.5,"center");
+   var toggle=enabledParts[0];
+   toggle.IsChecked=false;toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(!tiles[0].Options.Clock&&tiles[0].Options.Calendar,"calendar only");
+   Modify(o=>{o.Clock=true;o.Preset(1,false);});
+   Choose(tiles[1],1);Modify(o=>{o.Clock=o.Calendar=true;o.Preset(15,true);o.Seconds=true;});
+   Choose(tiles[0],0);Capture("widgets-clock");Styles(true);Capture("widgets-gallery");
+   Assert(Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards").Children.Count==15,"gallery");
+   Styles(false);Choose(tiles[1],1);
+   Assert(part==1,"lost calendar on screen change");
+   Assert(widgetTimer.IsEnabled&&widgetTimer.Interval.TotalMilliseconds<=1015,"seconds");
+   Assert(new WidgetStore(profile).Get(layout[0]).Style==1&&new WidgetStore(profile).Get(layout[1]).Style==15,"independent styles");
+   Modify(o=>{o.Seconds=false;o.Animate=false;o.Scale[1]=1;});
+   Radio("Theme1").IsChecked=true;Capture("widgets-date");Editor610();
+   window.Width=845;window.Height=565;Capture("widgets-small");CheckEditor620();
+   Btn("WidgetsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(!editing&&!showStyles&&Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards").Children.Count==0,"close editor");
+   window.Width=1180;window.Height=820;
+   locked=true;TickWidgets();Assert(!widgetTimer.IsEnabled,"locked clock");locked=false;TickWidgets();
+   Radio("Effect1").IsChecked=true;opt.Quiet=opt.Battery=false;
+   var priorPair=lib.Current;
+   SendShortcut(0);Wait();
+   Assert(!lib.Current.Same(priorPair)&&motion!=null&&motion.Active,"hotkey did not animate");
+   var current=lib.Current;
+   // The desktop layer can already be visible while Preview is awaiting the hand-off.
+   loading=true;
+   SendShortcut(3);
+   Assert(lib.Current.Same(current)&&pendingShortcut==3,"shortcut cut off the desktop transition during loading");
+   running=true;MenuAdvance();
+   Assert(lib.Current.Same(current)&&pendingShortcut==5,"menu did not wait for desktop hand-off");
+   running=false;loading=false;
+   SendShortcut(1);
+   Assert(lib.Current.Same(current)&&pendingShortcut==1,"repeated shortcut interrupted fade");
+   Pump(1420);Wait();
+   Assert(lib.Current.Same(priorPair)&&pendingShortcut<0,"previous shortcut");
+   StopMotion();SendShortcut(2);Wait();
+   Assert(motion.Active&&lib.Current.At(layout[1])==priorPair.At(layout[1]),"landscape hotkey");
+   StopMotion();SendShortcut(3);Wait();Assert(motion.Active,"portrait hotkey");
+   Radio("Effect4").IsChecked=true;SendShortcut(0);Wait();Assert(motion==null,"disabled motion");Menu610();
+   window.Hide();Unload();running=true;Radio("Effect1").IsChecked=true;
+   SendShortcut(0);Wait();
+   Assert(motion!=null&&!motion.Active&&displayed==null&&!widgetTimer.IsEnabled,"hidden hotkey skipped transition planning or leaked preview");
+   running=false;timer.Stop();StopMotion();Array.Clear(activeKeys,0,5);
+   window.Show();Preview(false,false);Wait();
+   Assert(widgetTimer.IsEnabled,"visible after hide");
+   ShowSettings(true);Radio("Lang1").IsChecked=true;ShowSettings(false);
+   Assert(Btn("WidgetsButton").Content.ToString()=="Widgets","English widgets");
+   EditWidgets(true);Styles(true);Capture("widgets-en");
+   Btn("WidgetBack").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(editing&&!showStyles,"back from gallery");
+   EditWidgets(false);
+   CheckEditorScreens();
+   Console.WriteLine("6.0: sizes, dates, rendering, settings, display isolation, hotkeys and cleanup OK");
+  }
+  void CheckEditorScreens(){
+   Radio("Lang2").IsChecked=true;ShowSettings(false);
+   var a=M("ux1",0,0);var b=M("ux2",1920,0);var c=M("ux3",3840,-420,true);
+   LayoutShot("ux-three",845,565,1,new[]{a,b,c},1,2,4);
+   EditWidgets(true);Choose(tiles[1],0);Modify(o=>o.Clock=true);Pump(50);
+   Assert(tiles.Count(t=>t.Frame.IsVisible)==1&&selected.Frame.IsVisible,"editor zoom");
+   Assert(selected.Badge!=null&&!selected.Badge.IsHitTestVisible&&!selected.Badge.IsVisible,"badge intercept");
+   Box("Fit").IsChecked=true;Box("Fit").RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+   Styles(true);InspectStyle(3);
+   var preview=(Canvas)Get<Viewbox>("StylePreview").Child;
+   var picture=(Image)preview.Children[0];
+   Assert(picture.Source==tiles[1].Image.Source&&picture.Source!=tiles[0].Image.Source&&picture.Stretch==Stretch.Uniform,"wrong preview");
+   BackFromWidgets();BackFromWidgets();
+   Choose(tiles[2],1);Modify(o=>{o.Calendar=true;o.Format=0;o.Scale[1]=0;});
+   var placements=Get<System.Windows.Controls.Primitives.UniformGrid>("Placement");
+   for(int i=0;i<9;i++){
+    ((Button)placements.Children[i]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Pump(15);
+    Assert((selected.Options.Position[1]-Anchor(selected.Options,i)).Length<.002,"anchor "+i);
+    var box=selected.Handles[1];var pt=box.TranslatePoint(new Point(box.ActualWidth/2,box.ActualHeight/2),selected.Frame);
+    var hit=selected.Frame.InputHitTest(pt) as DependencyObject;
+    Assert(hit==box||(hit!=null&&box.IsAncestorOf(hit)),"drag target "+i);
+   }
+   Capture("widgets-three");
+   string original=selected.Options.Encode();
+   for(int id=1;id<=15;id++){
+    Styles(true);InspectStyle(id);Compare(true);Compare(false);
+    BackFromWidgets();BackFromWidgets();
+    Assert(!showStyles&&candidate==null&&selected.Options.Encode()==original&&part==1,"preview changed settings "+id);
+    Assert(Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards").Children.Count==0&&Get<Viewbox>("StylePreview").Child==null,"preview retained "+id);
+   }
+   EditWidgets(false);Pump(60);
+   Assert(tiles.All(t=>t.Frame.IsVisible),"main map lost");
+   Box("Fit").IsChecked=false;Box("Fit").RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+   ShowSettings(true);Radio("Effect1").IsChecked=true;
+   window.Width=1020;window.Height=878;
+   Get<ScrollViewer>("Prefs").ScrollToHome();Pump(50);
+   var prior=lib.Current;PlayDemo();Assert(demo!=null&&demo.Active&&demo.Screens==0&&lib.Current.Same(prior),"live transition side effects");
+   Pump(60);
+   Capture("widgets-settings");
+   Assert(Txt("Delay").Text.IndexOf("3 экран",StringComparison.Ordinal)<0||layout.Count==3,"stale display count");
+   JumpTo(5);Pump(110);
+   Assert(Get<ScrollViewer>("Prefs").VerticalOffset>0,"jump to about");
+   Capture("folders-620");
+   JumpTo(0);Pump(100);
+   Assert(Get<ScrollViewer>("Prefs").VerticalOffset<2,"jump home");
+   Btn("DemoZoom").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   JumpTo(2);Capture("demo-620");
+   Btn("DemoZoom").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Btn("Hot").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(Get<ScrollViewer>("KeysPane").IsVisible,"shortcut page unavailable");
+   Btn("KeysBack").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(Get<ScrollViewer>("Prefs").IsVisible,"return to settings");
+   ShowSettings(false);
+   Assert(demo==null&&Get<Image>("DemoImage").Source==null,"demo leak");
+   appliedPhotos=lib.Current;shellLights[b.Id]=new WidgetLight(Swatch(0xffffff));
+   running=false;SetLayout(new List<MonitorInfo>{M("ux2",0,0,true),M("new",1080,0)});
+   Assert(appliedPhotos!=null&&appliedPhotos.At(layout[0])==prior.At(b)&&appliedPhotos.At(layout[1])==null,"paused layout lost");
+   Assert(shellLights.Count==1&&shellLights.ContainsKey(b.Id),"lost matte");
+   ReleaseWidgets();Radio("Lang1").IsChecked=true;ShowSettings(false);
+  }
+  static byte LayerAlpha(Grid layer){
+   layer.Measure(new Size(160,90));layer.Arrange(new Rect(0,0,160,90));layer.UpdateLayout();
+   var bitmap=new RenderTargetBitmap(160,90,96,96,PixelFormats.Pbgra32);
+   bitmap.Render(layer);
+   var pixels=new byte[160*90*4];bitmap.CopyPixels(pixels,640,0);
+   long sum=0;
+   for(int i=3;i<pixels.Length;i+=4)sum+=pixels[i];
+   return (byte)(sum/(160*90));
+  }
+  void DesktopTransitions(){
+   string dir=Fixtures(profile,"motion",1,3);
+   var first=M("deleted",-1920,0);first.Wallpaper=Path.Combine(dir,"gone.bmp");
+   var second=M("blocked",0,0,true);second.Wallpaper=null;
+   var third=M("cache",1080,0);third.Wallpaper=Path.Combine(profile,"old","cache.bmp");
+   var same=M("same",3000,0);same.Wallpaper=Path.Combine(dir,"photo1.bmp");
+   var all=new[]{first,second,third,same};
+   var selection=new Selection(all,m=>m==third?Path.Combine(dir,"photo3.bmp"):same.Wallpaper);
+   var area=new RectNative{Left=-1920,Right=4920,Bottom=1920};
+   var effects=new List<WallpaperMotion>();
+   var tasks=new List<System.Threading.Tasks.Task<bool>>();
+   var layers=new List<Grid>();
+   try{
+    foreach(var mode in new[]{Transition.Fade,Transition.Zoom,Transition.Drift,Transition.Wave,Transition.Bloom}){
+     var fx=new WallpaperMotion(mode,mode==Transition.Drift);effects.Add(fx);
+     fx.Prepare(all,selection,0,area);fx.Decode();
+     var seen=new List<string>();
+     fx.AttachFrames((m,layer)=>{
+      seen.Add(m.Id);
+      if(m==second)throw new InvalidOperationException("test: surface unavailable");
+      if(m==first)layers.Add(layer);
+     });
+     Assert(seen.SequenceEqual(new[]{"deleted","blocked","cache"})&&fx.Active,"old wallpaper or failed display blocked transition");
+     Assert(layers.Last().Children.Count==1&&LayerAlpha(layers.Last())==0,"incoming layer obscured old desktop");
+    }
+    foreach(var fx in effects)tasks.Add(fx.RevealDesktop());
+    // Sampling once at a wall-clock deadline can miss a frame under CPU load.
+    var seenFrame=new bool[effects.Count];
+    var elapsed=Stopwatch.StartNew();
+    while(elapsed.ElapsedMilliseconds<1450&&tasks.Any(t=>!t.IsCompleted)){
+     Pump(65);
+     for(int i=0;i<effects.Count;i++)if(!tasks[i].IsCompleted&&!seenFrame[i]){
+      int alpha=LayerAlpha(layers[i]);
+      seenFrame[i]=alpha>5&&alpha<250;
+     }
+    }
+    for(int i=0;i<effects.Count;i++)Assert(seenFrame[i],"missing intermediate frame "+i);
+    for(int i=0;i<effects.Count;i++){
+     Assert(tasks[i].IsCompleted&&tasks[i].Result&&effects[i].Active&&LayerAlpha(layers[i])>=254,"incomplete hand-off "+i);
+     effects[i].Play();
+    }
+    Pump(310);
+    Assert(effects.All(x=>!x.Active),"desktop layer cleanup");
+   }finally{foreach(var fx in effects)fx.Dispose();}
+   using(var fx=new WallpaperMotion(Transition.Wave,false)){
+    fx.Prepare(all,selection,0,area);fx.Decode();fx.AttachFrames((m,layer)=>{});
+    var pending=fx.RevealDesktop();
+    fx.Dispose();
+    Assert(!fx.Active&&pending.IsCompleted&&!pending.Result,"cancelled reveal blocked the decoder");
+   }
+   Console.WriteLine("Desktop transitions: five intermediate frames, hand-off, cancellation, display isolation OK");
+  }
   void Effects520(){
+   DesktopTransitions();
    var picker=new TransitionPicker();
    var last=Transition.Off;
    var seen=new HashSet<Transition>();
@@ -311,6 +753,11 @@ namespace Duo {
      Assert(restored.Motion==kind,"effect setting not persisted");
      if(kind!=Transition.Random)Assert(picker.Pick(kind)==kind,"fixed effect");
     }
+    Get<ScrollViewer>("Prefs").ScrollToEnd();Capture("about-"+lang);
+    Assert(Txt("AboutAuthor").Text==(lang==2?"Автор — gkhabada":"Author — gkhabada"),"author localization");
+    Assert(Txt("AboutVersion").Text.Contains("© 2026 DuoWall contributors"),"copyright notice");
+    Assert(Input("AboutSite").IsReadOnly&&Input("AboutSite").Text=="gkhabada.ru","author website");
+    Assert(Input("AboutGitHub").IsReadOnly&&Input("AboutGitHub").Text=="github.com/gkhabada","author GitHub");
     Get<ScrollViewer>("Prefs").ScrollToHome();Capture("effects-"+lang);
     Assert(Radio("Theme0").ActualWidth>(lang==2?112:60),"clipped theme text after language switch");
    }
@@ -500,7 +947,7 @@ namespace Duo {
    ShowSettings(false);
   }
   void FinishTest(){
-   quit=true;timer.Stop();StopWatch();countdown.Stop();StopMotion();window.Close();icon.Dispose();
+   quit=true;ReleaseWidgets();timer.Stop();StopWatch();countdown.Stop();StopMotion();window.Close();icon.Dispose();
   }
   static void CheckStartupCleanup(){
    const string local=@"C:\Test User\Local";
@@ -547,7 +994,7 @@ namespace Duo {
    string dir=args.Length>0?args[0]:Directory.CreateDirectory(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"run-"+Guid.NewGuid().ToString("N"))).FullName;
 
    CheckStartupCleanup();CheckBadOverrides(dir);
-   var p=new Program(dir,true);app.MainWindow=p.window;p.FirstRun();p.Pictures();p.Effects520();p.Exercise();
+   var p=new Program(dir,true);app.MainWindow=p.window;p.FirstRun();p.Pictures();p.Widgets600();p.Effects520();p.Exercise();
    p.FinishTest();Console.WriteLine("PASS "+checks);return 0;
   }
  }

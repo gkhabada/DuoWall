@@ -8,7 +8,7 @@ if($LASTEXITCODE){throw "Tests failed. See $here\results.txt"}
 if($CollectScreens){
  $dest=Join-Path (Split-Path -Parent $PSScriptRoot) 'docs\screenshots'
  [void][IO.Directory]::CreateDirectory($dest)
- foreach($name in 'three','stacked','actual','portrait','wide','single','welcome','three-ru'){
+ foreach($name in 'three','stacked','actual','portrait','wide','single','welcome','three-ru','widgets-clock','widgets-gallery','widgets-date','widgets-en','widgets-compare','widgets-settings','prayer-61','solar-61'){
   Copy-Item -LiteralPath "$here\$name.png" -Destination $dest
  }
  $assets=Join-Path (Split-Path -Parent $PSScriptRoot) 'docs\assets'

@@ -1,7 +1,8 @@
-name: Package Windows builds
+name: Package and release DuoWall
 on:
   workflow_dispatch:
   push:
+    branches: [master]
     tags: ['v*']
 
 permissions:
@@ -9,8 +10,14 @@ permissions:
 
 jobs:
   package:
+    if: >-
+      github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' ||
+      (github.repository == 'gkhabada/DuoWall' && github.actor == 'gkhabada' &&
+      github.event.head_commit.message == 'Release DuoWall 6.2.0')
     runs-on: windows-2022
     timeout-minutes: 15
+    outputs:
+      artifact: ${{ steps.bundle.outputs.name }}
     defaults:
       run:
         shell: powershell
@@ -23,16 +30,83 @@ jobs:
       - name: Run isolated tests
         run: .\scripts\test.ps1
       - name: Build installer and portable archive
+        id: bundle
         run: |
-          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne 'v5.2.0') {
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne 'v6.2.0') {
             throw 'The tag does not match the installer version.'
           }
           .\scripts\release.ps1
-      - name: Save build output for review
+          Copy-Item -LiteralPath docs\releases\6.2.0.md -Destination artifacts\release\6.2.0\notes.md
+          "name=DuoWall-6.2.0-win-x64-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+      - name: Save tested packages
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: DuoWall-5.2.0-win-x64
-          path: artifacts/release/5.2.0/*
+          name: ${{ steps.bundle.outputs.name }}
+          path: artifacts/release/6.2.0/*
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+
+  publish:
+    needs: package
+    if: >-
+      github.event_name == 'push' && github.repository == 'gkhabada/DuoWall' &&
+      github.ref == 'refs/heads/master' && github.actor == 'gkhabada' &&
+      github.event.head_commit.message == 'Release DuoWall 6.2.0'
+    concurrency:
+      group: duowall-release-6-2-0
+      cancel-in-progress: false
+    runs-on: windows-2022
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      # No checkout or execution of the downloaded binaries in this job.
+      - name: Check both downloads and publish v6.2.0
+        shell: powershell
+        env:
+          GH_REPO: gkhabada/DuoWall
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ needs.package.outputs.artifact }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Invoke-ReleaseCli {
+            & gh @args
+            if ($LASTEXITCODE -ne 0) { throw "GitHub CLI failed ($LASTEXITCODE)." }
+          }
+          Invoke-ReleaseCli run download $env:GITHUB_RUN_ID --name $env:BUNDLE --dir packages
+          Set-Location -LiteralPath packages
+          $tag = 'v6.2.0'
+          $msi = 'DuoWall-6.2.0-win-x64.msi'
+          $zip = 'DuoWall-6.2.0-win-x64-portable.zip'
+          $sums = 'SHA256SUMS.txt'
+          $files = @(Get-ChildItem -Force)
+          if ($files.Count -ne 4 -or ($files | Where-Object { $_.PSIsContainer -or $_.Length -eq 0 -or ($_.Attributes -band 1024) })) {
+            throw 'Unexpected release contents.'
+          }
+          $lines = @(Get-Content -LiteralPath $sums)
+          $expected = foreach ($file in $msi, $zip) {
+            (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $file
+          }
+          if ($lines.Count -ne 2 -or ($lines -join '|') -cne ($expected -join '|') -or !(Test-Path -LiteralPath notes.md -PathType Leaf)) {
+            throw 'Missing notes or incorrect checksums.'
+          }
+          $head = Invoke-ReleaseCli api "repos/$env:GH_REPO/git/ref/heads/master" --jq '.object.sha'
+          if ($head -cne $env:GITHUB_SHA) { throw 'master moved since the build.' }
+          $refs = Invoke-ReleaseCli api "repos/$env:GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref'
+          $existing = Invoke-ReleaseCli release list --limit 100 --json tagName --jq '.[].tagName'
+          if ($refs -contains "refs/tags/$tag" -or $existing -contains $tag) {
+            throw 'Release or tag already exists. Review it manually.'
+          }
+          Invoke-ReleaseCli release create $tag --target $env:GITHUB_SHA --title 'DuoWall 6.2.0' --notes-file notes.md $msi $zip $sums
+          $result = (Invoke-ReleaseCli api "repos/$env:GH_REPO/releases/tags/$tag") -join [Environment]::NewLine | ConvertFrom-Json
+          $published = Invoke-ReleaseCli api "repos/$env:GH_REPO/git/ref/tags/$tag" --jq '.object.sha'
+          if ($published -cne $env:GITHUB_SHA -or $result.draft -or $result.prerelease -or $result.assets.Count -ne 3) {
+            throw 'Check the published release and tag.'
+          }
+          foreach ($file in $msi, $zip, $sums) {
+            $asset = @($result.assets | Where-Object { $_.name -ceq $file })
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($asset.Count -ne 1 -or $asset[0].digest -cne "sha256:$hash") { throw "Check published file $file." }
+          }

@@ -46,6 +46,16 @@
     <Compile Include="Pause.cs" />
     <Compile Include="Playback.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="WidgetEditor.cs" />
+    <Compile Include="WidgetHost.cs" />
+    <Compile Include="DayFaces.cs" />
+    <Compile Include="Core\DayTimes.cs" />
+    <Compile Include="Core\Horizon.cs" />
+    <Compile Include="Services\DesktopMenu.cs" />
+    <Compile Include="WidgetFace.cs" />
+    <EmbeddedResource Include="Core\Dagestan.txt"><LogicalName>Dagestan.txt</LogicalName></EmbeddedResource>
+    <Compile Include="WidgetStyles.cs" />
+    <Compile Include="Core\Widgets.cs" />
     <Compile Include="Services\Recovery.cs" />
     <Compile Include="Window.cs" />
     <Compile Include="Language.cs" />

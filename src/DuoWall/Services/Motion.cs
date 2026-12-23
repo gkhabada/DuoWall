@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -29,14 +30,74 @@ namespace Duo {
   }
  }
 
+ class DesktopPlane {
+  // Only use the raised desktop layout with separate icon and wallpaper planes.
+  // Never create a top-level overlay, or ask Explorer to change its window tree.
+  [DllImport("user32.dll")]static extern IntPtr GetShellWindow();
+  [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
+  [DllImport("user32.dll")]static extern uint GetWindowLong(IntPtr hwnd,int index);
+  [DllImport("user32.dll")]static extern IntPtr GetParent(IntPtr hwnd);
+  [DllImport("user32.dll")]static extern bool GetWindowRect(IntPtr hwnd,out RectNative r);
+  [DllImport("user32.dll")]static extern bool SetWindowPos(IntPtr hwnd,IntPtr after,int x,int y,int width,int height,int flags);
+  const uint NoRedirection=0x00200000,Layered=0x00080000;
+  IntPtr shell,icons,list;
+  protected RectNative bounds;
+  internal bool FindDesktop(){
+   list=IntPtr.Zero;
+   shell=GetShellWindow();
+   if(shell==IntPtr.Zero||(GetWindowLong(shell,-20)&NoRedirection)==0||!GetWindowRect(shell,out bounds))return false;
+   icons=FindWindowEx(shell,IntPtr.Zero,"SHELLDLL_DefView",null);
+   if(icons==IntPtr.Zero||(GetWindowLong(icons,-20)&Layered)==0||
+          FindWindowEx(shell,icons,"WorkerW",null)==IntPtr.Zero)return false;
+   // The layered shell view can paint an opaque wallpaper over its siblings.
+   // Both widget and transition surfaces must sit behind the icon list.
+   {
+    var child=FindWindowEx(icons,IntPtr.Zero,"SysListView32",null);
+    RectNative client;
+    if(child!=IntPtr.Zero&&GetWindowRect(icons,out client)&&
+       client.Left==bounds.Left&&client.Top==bounds.Top&&client.Right==bounds.Right&&client.Bottom==bounds.Bottom)
+     list=child;
+   }
+   return true;
+  }
+  internal bool Valid(){
+   return shell!=IntPtr.Zero&&GetShellWindow()==shell&&GetParent(icons)==shell&&
+    FindWindowEx(shell,icons,"WorkerW",null)!=IntPtr.Zero&&
+    (list==IntPtr.Zero||FindWindowEx(icons,IntPtr.Zero,"SysListView32",null)==list);
+  }
+  internal HwndSource Place(int left,int top,int width,int height,Visual visual){
+   if(!Valid()||left<bounds.Left||top<bounds.Top||width<=0||height<=0||
+      left+width>bounds.Right||top+height>bounds.Bottom)throw new InvalidOperationException();
+   int x=left-bounds.Left,y=top-bounds.Top;
+   bool nested=list!=IntPtr.Zero;
+   var parent=nested?icons:shell;
+   var after=nested?list:icons;
+   var view=new HwndSource(new HwndSourceParameters("DuoWall",width,height){
+    ParentWindow=parent,PositionX=x,PositionY=y,
+    WindowStyle=nested?0x48000000:0x4C000000, // a full-size list clips the whole sibling
+    ExtendedWindowStyle=0x080000A0, // NOACTIVATE | TOOLWINDOW | TRANSPARENT
+    UsesPerPixelTransparency=true
+   });
+   try{
+    if(GetParent(view.Handle)!=parent||(GetWindowLong(view.Handle,-20)&Layered)==0)throw new InvalidOperationException();
+    view.SizeToContent=SizeToContent.Manual;view.RootVisual=visual;
+    RectNative r;
+    if(!Valid()||!SetWindowPos(view.Handle,after,x,y,width,height,0x0050)||
+       !GetWindowRect(view.Handle,out r)||r.Left!=left||r.Top!=top||r.Right-r.Left!=width||r.Bottom-r.Top!=height)
+     throw new InvalidOperationException();
+    return view;
+   }catch{view.Dispose();throw;}
+  }
+ }
+
  // A short-lived composition for the screens that actually change. No desktop
  // capture, input hooks, permanent background window or shell modifications.
- sealed class WallpaperMotion : IDisposable {
+ sealed class WallpaperMotion : DesktopPlane, IDisposable {
   const int Duration=1080;
   sealed class Frame {
    internal MonitorInfo Monitor;
    internal string Next;
-   internal BitmapSource Before,After;
+   internal BitmapSource After;
   }
   readonly List<Frame> frames=new List<Frame>();
   readonly List<HwndSource> windows=new List<HwndSource>();
@@ -56,89 +117,59 @@ namespace Duo {
    return SystemParameters.ClientAreaAnimation&&!SystemParameters.HighContrast&&!Forms.SystemInformation.TerminalServerSession;
   }
 
-  // Only use the raised desktop layout with separate icon and wallpaper planes.
-  // Never create a top-level overlay, or ask Explorer to change its window tree.
-  [DllImport("user32.dll")]static extern IntPtr GetShellWindow();
-  [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
-  [DllImport("user32.dll")]static extern uint GetWindowLong(IntPtr hwnd,int index);
-  [DllImport("user32.dll")]static extern IntPtr GetParent(IntPtr hwnd);
-  [DllImport("user32.dll")]static extern bool GetWindowRect(IntPtr hwnd,out RectNative r);
-  [DllImport("user32.dll")]static extern bool SetWindowPos(IntPtr hwnd,IntPtr after,int x,int y,int width,int height,int flags);
-  const uint NoRedirection=0x00200000,Layered=0x00080000;
-  IntPtr shell,icons;
-  RectNative bounds;
-  bool FindDesktop(){
-   shell=GetShellWindow();
-   if(shell==IntPtr.Zero||(GetWindowLong(shell,-20)&NoRedirection)==0||!GetWindowRect(shell,out bounds))return false;
-   icons=FindWindowEx(shell,IntPtr.Zero,"SHELLDLL_DefView",null);
-   return icons!=IntPtr.Zero&&(GetWindowLong(icons,-20)&Layered)!=0&&
-          FindWindowEx(shell,icons,"WorkerW",null)!=IntPtr.Zero;
-  }
   internal void Plan(Desktop desktop,Selection target){
    try{
-    if(!FindDesktop()||desktop.WallpaperPosition!=(fit?2:4))return;
-    uint rgb=desktop.Background;
+    if(!FindDesktop())return;
+    Prepare(desktop.Read(),target,desktop.Background,bounds);
+   }catch(Exception){frames.Clear();}
+  }
+  internal void Prepare(IEnumerable<MonitorInfo> monitors,Selection target,uint rgb,RectNative area){
+   frames.Clear();
+   try{
     background=Color.FromRgb((byte)rgb,(byte)(rgb>>8),(byte)(rgb>>16));
     long budget=9000000;
-    foreach(var m in desktop.Read()){
+    foreach(var m in monitors){
      var next=target.At(m);
-     if(next==null||string.IsNullOrEmpty(m.Wallpaper)||String.Equals(next,m.Wallpaper,StringComparison.OrdinalIgnoreCase))continue;
-     // Only read an old image in the same local collection as the new one.
-     if(!String.Equals(System.IO.Path.GetDirectoryName(m.Wallpaper),System.IO.Path.GetDirectoryName(next),StringComparison.OrdinalIgnoreCase))continue;
-     if(m.W>4096||m.H>4096||m.X<bounds.Left||m.Y<bounds.Top||m.X+m.W>bounds.Right||m.Y+m.H>bounds.Bottom)continue;
-     budget-=(long)m.W*m.H;
-     if(budget<0)break;
+     if(string.IsNullOrEmpty(next)||String.Equals(next,m.Wallpaper,StringComparison.OrdinalIgnoreCase))continue;
+     if(m.W<=0||m.H<=0||m.W>4096||m.H>4096||m.X<area.Left||m.Y<area.Top||
+        (long)m.X+m.W>area.Right||(long)m.Y+m.H>area.Bottom)continue;
+     long pixels=(long)m.W*m.H;
+     if(pixels>budget)continue;
+     budget-=pixels;
      frames.Add(new Frame{Monitor=m,Next=next});
     }
    }catch(Exception){frames.Clear();}
   }
-  // Run on the existing single decoder worker. A missing former file must
-  // never prevent Windows from receiving a valid new wallpaper.
+  // Explorer keeps the outgoing frame until the reveal completes. Never
+  // open an old path reported by the shell, even in the same collection.
   internal void Decode(){
    foreach(var f in frames){
     try{
-     f.Before=Local.Decode(f.Monitor.Wallpaper,f.Monitor.W,null,f.Monitor.H);
      f.After=Local.Decode(f.Next,f.Monitor.W,null,f.Monitor.H);
-    }catch(Exception){f.Before=f.After=null;}
+    }catch(Exception){f.After=null;}
    }
   }
   Grid Compose(ImageSource before,ImageSource after,Brush matte){
    var stretch=fit?Stretch.Uniform:Stretch.UniformToFill;
    var pair=new Grid{ClipToBounds=true,IsHitTestVisible=false};
-   foreach(var picture in new[]{before,after}){
-    var plane=new Border{Background=matte,Child=new Image{Source=picture,Stretch=stretch}};
-    pair.Children.Add(plane);
-   }
-   pair.Children[1].Opacity=0;
+   if(before!=null)pair.Children.Add(new Border{Background=matte,Child=new Image{Source=before,Stretch=stretch}});
+   pair.Children.Add(new Border{Background=matte,Child=new Image{Source=after,Stretch=stretch},Opacity=0});
    return pair;
   }
   internal void ShowDesktop(){
-   if(frames.Count==0)return;
+   AttachFrames((m,layer)=>windows.Add(Place(m.X,m.Y,m.W,m.H,layer)));
+  }
+  internal void AttachFrames(Action<MonitorInfo,Grid> place){
    try{
-    if(GetShellWindow()!=shell||GetParent(icons)!=shell||FindWindowEx(shell,icons,"WorkerW",null)==IntPtr.Zero)return;
     foreach(var f in frames){
-     if(f.Before==null||f.After==null)continue;
-     var m=f.Monitor;
-     int x=m.X-bounds.Left,y=m.Y-bounds.Top;
-     var settings=new HwndSourceParameters("DuoWall",m.W,m.H){
-      ParentWindow=shell,PositionX=x,PositionY=y,
-      WindowStyle=0x4C000000, // WS_CHILD | WS_DISABLED | WS_CLIPSIBLINGS
-      ExtendedWindowStyle=0x080000A0, // NOACTIVATE | TOOLWINDOW | TRANSPARENT
-      UsesPerPixelTransparency=true
-     };
-     var view=new HwndSource(settings);
-     windows.Add(view);
-     if(GetParent(view.Handle)!=shell||(GetWindowLong(view.Handle,-20)&Layered)==0)throw new InvalidOperationException();
-     var layer=Compose(f.Before,f.After,new SolidColorBrush(background));
-     view.SizeToContent=SizeToContent.Manual;
-     view.RootVisual=layer;
-     if(!SetWindowPos(view.Handle,icons,x,y,m.W,m.H,0x0050))throw new InvalidOperationException(); // show without activation
-     RectNative r;
-     if(!GetWindowRect(view.Handle,out r)||r.Left!=m.X||r.Top!=m.Y||r.Right-r.Left!=m.W||r.Bottom-r.Top!=m.H)throw new InvalidOperationException();
-     layers.Add(layer);
+     if(f.After==null)continue;
+     try{
+      var layer=Compose(null,f.After,new SolidColorBrush(background));
+      place(f.Monitor,layer);
+      layers.Add(layer);
+     }catch(Exception){ /* Keep successful displays if one surface is unavailable. */ }
     }
-   }catch(Exception){Dispose();}
-   finally{frames.Clear();}
+   }finally{frames.Clear();}
   }
   internal void Preview(Grid host,ImageSource before,ImageSource after){
    if(before==null||after==null)return;
@@ -149,20 +180,22 @@ namespace Duo {
   static DoubleAnimation Ease(double from,double to){
    return new DoubleAnimation(from,to,TimeSpan.FromMilliseconds(Duration)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseInOut}};
   }
-  static void Animate(Grid layer,Transition kind){
-   var incoming=layer.Children[1];
+  static void Animate(Grid layer,Transition kind,EventHandler completed=null){
+   var incoming=layer.Children[layer.Children.Count-1];
+   var opacity=Ease(0,1);
+   if(completed!=null)opacity.Completed+=completed;
    if(kind==Transition.Bloom){
     // A soft ellipse expands from the centre. Radius .75 covers the
     // corners of the normalized rectangle even in portrait orientation.
     var iris=new RadialGradientBrush(Colors.White,Colors.Transparent){RadiusX=.75,RadiusY=.75};
     iris.GradientStops[0].BeginAnimation(GradientStop.OffsetProperty,Ease(-.8,1));
     iris.GradientStops[1].BeginAnimation(GradientStop.OffsetProperty,Ease(0,1.8));
-    incoming.OpacityMask=iris;incoming.Opacity=1;
+    incoming.OpacityMask=iris;opacity.From=1;
    }else if(kind==Transition.Wave){
     var mask=new LinearGradientBrush(Colors.White,Colors.Transparent,new Point(0,.35),new Point(1,.65));
-    mask.GradientStops[0].BeginAnimation(GradientStop.OffsetProperty,Ease(-1.25,1));
-    mask.GradientStops[1].BeginAnimation(GradientStop.OffsetProperty,Ease(0,2.25));
-    incoming.OpacityMask=mask;incoming.Opacity=1;
+    mask.GradientStops[0].BeginAnimation(GradientStop.OffsetProperty,Ease(-1.4,1.15));
+    mask.GradientStops[1].BeginAnimation(GradientStop.OffsetProperty,Ease(-.15,2.4));
+    incoming.OpacityMask=mask;opacity.From=1;
    }else{
     if(kind==Transition.Drift){
      // An off-centre scale gives a gentle lateral drift without exposing
@@ -173,23 +206,39 @@ namespace Duo {
      drift.BeginAnimation(ScaleTransform.ScaleYProperty,Ease(1.032,1));
     }else if(kind==Transition.Zoom){
      var zoom=new ScaleTransform();
-     layer.Children[0].RenderTransformOrigin=new Point(.5,.5);layer.Children[0].RenderTransform=zoom;
-     zoom.BeginAnimation(ScaleTransform.ScaleXProperty,Ease(1,1.035));
-     zoom.BeginAnimation(ScaleTransform.ScaleYProperty,Ease(1,1.035));
+     incoming.RenderTransformOrigin=new Point(.5,.5);incoming.RenderTransform=zoom;
+     zoom.BeginAnimation(ScaleTransform.ScaleXProperty,Ease(1.055,1));
+     zoom.BeginAnimation(ScaleTransform.ScaleYProperty,Ease(1.055,1));
     }
-    incoming.BeginAnimation(UIElement.OpacityProperty,Ease(0,1));
    }
+   incoming.BeginAnimation(UIElement.OpacityProperty,opacity);
+  }
+  internal event Action Finished;
+  TaskCompletionSource<bool> reveal;
+  // Animate over the real, unchanged wallpaper. Commit only after the WPF
+  // clock reaches the final frame. A stalled renderer must not block playback.
+  internal Task<bool> RevealDesktop(){
+   var ready=reveal=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+   if(!Active||effect==Transition.Off){Dispose();return ready.Task;}
+   try{
+    Animate(layers[0],effect,(s,e)=>ready.TrySetResult(true));
+    for(int i=1;i<layers.Count;i++)Animate(layers[i],effect);
+    cleanup.Interval=TimeSpan.FromMilliseconds(Duration+600);cleanup.Start();
+   }catch(Exception){Dispose();}
+   return ready.Task;
   }
   internal void Play(){
    if(!Active||effect==Transition.Off){Dispose();return;}
    try{
+    cleanup.Stop();
+    int delay=reveal==null?Duration:0;
     foreach(var layer in layers){
-     Animate(layer,effect);
-     // Feather the hand-off to the shell's final resampled frame.
-     var end=new DoubleAnimation(1,0,TimeSpan.FromMilliseconds(170)){BeginTime=TimeSpan.FromMilliseconds(Duration)};
+     if(reveal==null)Animate(layer,effect);
+     // Hold the final image briefly while Explorer updates its own surface.
+     var end=new DoubleAnimation(1,0,TimeSpan.FromMilliseconds(170)){BeginTime=TimeSpan.FromMilliseconds(delay+50)};
      layer.BeginAnimation(UIElement.OpacityProperty,end);
     }
-    cleanup.Interval=TimeSpan.FromMilliseconds(Duration+220);cleanup.Start();
+    cleanup.Interval=TimeSpan.FromMilliseconds(delay+240);cleanup.Start();
    }catch(Exception){Dispose();}
   }
   public void Dispose(){
@@ -200,6 +249,8 @@ namespace Duo {
     try{view.Dispose();}catch(Exception){}
    }
    windows.Clear();
+   if(reveal!=null)reveal.TrySetResult(false);
+   var done=Finished;Finished=null;if(done!=null)done();
   }
  }
 }

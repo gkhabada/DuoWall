@@ -19,6 +19,7 @@ namespace Duo {
    try{
     string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
      Environment.SpecialFolderOption.DoNotVerify);
+    if(!String.IsNullOrEmpty(local))DesktopMenu.Remove(Path.Combine(local,"Programs","DuoWall","DuoWall.exe"));
     using(var key=Registry.CurrentUser.OpenSubKey(RunKey,true)){
      if(key==null)return 0;
      var value=key.GetValue(Name,null,RegistryValueOptions.DoNotExpandEnvironmentNames);

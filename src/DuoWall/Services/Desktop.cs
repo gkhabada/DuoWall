@@ -76,11 +76,12 @@ namespace Duo {
    }
    original=monitors;
   }
-  public void Apply(Selection target,bool fit){
+  public bool Apply(Selection target,bool fit,List<MonitorInfo> expected){
    var monitors=Read();
+   if(!SameLayout(expected,monitors))return false;
    foreach(var m in monitors){
     var file=target.At(m);
-    if(file==null)return; // A display notification will rebuild this selection.
+    if(file==null)return false; // A display notification will rebuild this selection.
     if(!File.Exists(file))throw new IOException(L.T("Файл обоев недоступен.","Wallpaper file unavailable."));
    }
    Capture();
@@ -98,6 +99,7 @@ namespace Duo {
      if(file!=null&&!string.Equals(file,m.Wallpaper,StringComparison.OrdinalIgnoreCase))api.SetWallpaper(m.Id,file);
     }
    }catch{Restore();throw;}
+   return true;
   }
   public void Restore(){
    if(!Captured)return;

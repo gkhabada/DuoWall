@@ -13,6 +13,13 @@ namespace Duo {
  partial class Program {
   sealed class Tile {
    internal MonitorInfo Monitor;
+   internal WidgetOptions Options,Undo;
+   internal WidgetLight Light;
+   internal Canvas Overlay=new Canvas{Background=Brushes.Transparent};
+   internal Border[] Handles=new Border[WidgetOptions.Parts];
+   internal WidgetFace[] Faces=new WidgetFace[WidgetOptions.Parts];
+   internal Border Badge;
+   internal Border Outline=new Border{BorderThickness=new Thickness(2),CornerRadius=new CornerRadius(10),IsHitTestVisible=false};
    internal Grid Frame,Photo;
    internal Image Image;
    internal Button Change,Folder,Auto;
@@ -23,7 +30,7 @@ namespace Duo {
   List<MonitorInfo> layout=new List<MonitorInfo>();
   Dictionary<string,string> overrides=new Dictionary<string,string>();
   string OverrideFile{get{return Path.Combine(profile,"monitors-v5.txt");}}
-  static bool ValidMonitorKey(string key){
+  internal static bool ValidMonitorKey(string key){
    if(key.Length!=35)return false;
    for(int i=0;i<key.Length;i++)
     if(i%3==2 ? key[i]!='-' : !Uri.IsHexDigit(key[i]))return false;
@@ -91,7 +98,7 @@ namespace Duo {
   bool SetLayout(List<MonitorInfo> monitors){
    if(monitors.Count==0||Desktop.SameLayout(layout,monitors))return false;
    layout=monitors.OrderBy(m=>m.X).ThenBy(m=>m.Y).ThenBy(m=>m.Key).ToList();
-   ++layoutRevision;++ticket;loading=false;StopMotion();Unload();
+   ++layoutRevision;++ticket;loading=false;StopMotion();Unload();RetainWidgets();
    BuildTiles();return true;
   }
   void ReloadLayout(){
@@ -144,8 +151,11 @@ namespace Duo {
     t.Frame.SetResourceReference(Panel.BackgroundProperty,"Outline");
     var empty=Text(L.T("Выберите папку","Choose a folder"),14,"Muted");empty.HorizontalAlignment=HorizontalAlignment.Center;
     t.Photo.Children.Add(empty);t.Photo.Children.Add(t.Image);
-    t.Frame.Children.Add(t.Photo);
-    if(layout.Count>1)t.Frame.Children.Add(Badge(num,true));
+    t.Frame.Children.Add(t.Photo);BindWidgets(t);
+    if(layout.Count>1){
+     t.Badge=Badge(num,true);t.Badge.IsHitTestVisible=false;
+     t.Frame.Children.Add(t.Badge);
+    }
     DropZone(t.Frame,m);
     t.Frame.ContextMenu=FileMenu(()=>lib==null?null:lib.Current.At(m),m);
     map.Children.Add(t.Frame);
@@ -163,17 +173,27 @@ namespace Duo {
     var labels=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,6,0)};
     t.Name=Text("",16,"Ink",true);labels.Children.Add(t.Name);
     var info=Text(m.ToString(),13,"Muted");info.Margin=new Thickness(0,3,0,0);labels.Children.Add(info);
+    t.Name.ContextMenu=FileMenu(()=>lib==null?null:lib.Current.At(m),m);
+    Action emphasize=()=>{
+     if(editing)return;
+     bool on=row.IsMouseOver||row.IsKeyboardFocusWithin||t.Frame.IsMouseOver;
+     t.Outline.BorderBrush=on?(Brush)window.FindResource("Accent"):null;
+     t.Name.SetResourceReference(TextBlock.ForegroundProperty,on?"Accent":"Ink");
+    };
+    row.MouseEnter+=(s,e)=>emphasize();row.MouseLeave+=(s,e)=>emphasize();
+    row.IsKeyboardFocusWithinChanged+=(s,e)=>emphasize();
+    t.Frame.MouseEnter+=(s,e)=>emphasize();t.Frame.MouseLeave+=(s,e)=>emphasize();
     row.Children.Add(labels);tools.Children.Add(row);
     var pref=new DockPanel{Margin=new Thickness(0,9,0,0)};
     var pick=Command("Choose"+num,Label(m)+L.T(" · Выбрать свою папку"," · Choose custom folder"),L.T("Выбрать…","Browse…"),()=>PickMonitor(m));
     pick.SetBinding(Button.IsEnabledProperty,new System.Windows.Data.Binding("IsEnabled"){Source=t.Folder});
     DockPanel.SetDock(pick,Dock.Right);pref.Children.Add(pick);
-    t.Auto=Command("Auto"+num,L.T("Использовать папку по ориентации","Choose folder by orientation"),L.T("Авто","Auto"),()=>OverrideFolder(m,null));
+    t.Auto=Command("Auto"+num,L.T("Использовать папку по ориентации","Choose folder by orientation"),L.T("По ориентации","Use orientation"),()=>OverrideFolder(m,null));
     t.Auto.Margin=new Thickness(8,0,8,0);DockPanel.SetDock(t.Auto,Dock.Right);pref.Children.Add(t.Auto);
     var screen=Text(Label(m),14,"Ink",true);screen.Width=91;pref.Children.Add(screen);
     t.PathLabel=Text("",14,"Muted");pref.Children.Add(t.PathLabel);settings.Children.Add(pref);
    }
-   ArrangeTools();ArrangeTiles();RefreshTray();
+   RefreshEditor();ArrangeTools();ArrangeTiles();RefreshTray();TickWidgets();
   }
   void ArrangeTools(){
    var tools=Get<UniformGrid>("MonitorTools");
@@ -190,19 +210,25 @@ namespace Duo {
   void ArrangeTiles(){
    var area=Get<Canvas>("Map");
    if(tiles.Count==0||area.ActualWidth<1||area.ActualHeight<1)return;
-   int x=layout.Min(m=>m.X),y=layout.Min(m=>m.Y);
-   double w=layout.Max(m=>m.X+m.W)-x,h=layout.Max(m=>m.Y+m.H)-y;
+   var screens=editing&&selected!=null?new List<MonitorInfo>{selected.Monitor}:layout;
+   int x=screens.Min(m=>m.X),y=screens.Min(m=>m.Y);
+   double w=screens.Max(m=>m.X+m.W)-x,h=screens.Max(m=>m.Y+m.H)-y;
    double scale=Math.Min(area.ActualWidth/w,area.ActualHeight/h);
-   double gap=tiles.Count==1?0:Math.Min(14,scale*layout.Min(m=>Math.Min(m.W,m.H))*.08);
+   double gap=screens.Count==1?0:Math.Min(14,scale*layout.Min(m=>Math.Min(m.W,m.H))*.08);
    foreach(var t in tiles){
+    t.Frame.Visibility=editing&&selected!=t?Visibility.Collapsed:Visibility.Visible;
+    if(t.Badge!=null)t.Badge.Visibility=editing?Visibility.Collapsed:Visibility.Visible;
+    if(t.Frame.Visibility==Visibility.Collapsed)continue;
     var m=t.Monitor;
     double fit=scale-gap/Math.Min(m.W,m.H);
     double width=Math.Max(1,m.W*fit),height=Math.Max(1,m.H*fit);
     t.Frame.Width=width;t.Frame.Height=height;
     Canvas.SetLeft(t.Frame,(area.ActualWidth-w*scale+m.W*scale-width)/2+(m.X-x)*scale);
     Canvas.SetTop(t.Frame,(area.ActualHeight-h*scale+m.H*scale-height)/2+(m.Y-y)*scale);
+    PositionWidgets(t);
     t.Frame.Clip=new RectangleGeometry(new Rect(0,0,width,height),10,10);
    }
+   UpdatePlacement();
   }
   void UpdateTiles(){
    bool changing=layoutMismatch;
@@ -210,14 +236,16 @@ namespace Duo {
     var m=t.Monitor;var slot=lib==null||changing?null:lib.Find(m);
     string file=slot==null?null:slot.File;
     bool custom=overrides.ContainsKey(m.Key);
-    string folder=ScreenBoard.Folder(m,opt.Wide,opt.Tall,overrides);
-    t.PathLabel.Text=(custom?L.T("Своя","Custom"):L.T("Авто","Auto"))+"  ·  "+folder;t.PathLabel.ToolTip=folder;
+    string folder=ScreenBoard.Folder(m,opt.Wide,opt.Tall,overrides)??"";
+    string source=custom?L.T("Своя","Custom"):m.Tall?L.T("Авто · вертикаль","Auto · portrait"):L.T("Авто · горизонталь","Auto · landscape");
+    t.PathLabel.Text=source+"  ·  "+(folder.Length>39?"…"+folder.Substring(folder.Length-38):folder);t.PathLabel.ToolTip=folder;
+    t.Auto.Visibility=VisibleIf(custom);
     t.Auto.IsEnabled=custom&&!folderBusy;
     t.Folder.IsEnabled=!NeedsSetup&&!folderBusy&&!importing;
     t.Folder.ToolTip=(custom?L.T("Своя папка","Custom folder"):L.T("Авто","Auto"))+"  ·  "+folder+L.T("\nВыбрать папку для этого экрана","\nChoose a folder for this display");
     t.Change.IsEnabled=!PlaybackBlocked&&slot!=null&&lib.Complete&&slot.CanChange&&layout.Count>1;
     t.Change.Visibility=layout.Count==1?Visibility.Collapsed:Visibility.Visible;
-    t.Name.Text=Scene.Title(file);t.Name.ToolTip=t.Name.Text;
+    t.Name.Text=Scene.Title(file);t.Name.ToolTip=t.Name.Text+L.T("\nПравая кнопка — действия с фото","\nRight-click for photo actions");
     t.Image.Stretch=opt.Fit?Stretch.Uniform:Stretch.UniformToFill;
     t.Frame.ToolTip=Label(m)+"  ·  "+m+"\n"+t.Name.Text;
    }
@@ -225,6 +253,12 @@ namespace Duo {
     (lib.Skipped>0?L.T("     ·     Пропущено — ","     ·     Skipped — ")+lib.Skipped:"");
   }
   Forms.ContextMenuStrip trayMenu;
+  Forms.ToolStripItem trayPlay,trayExit;
+  void SyncTrayLabels(){
+   if(trayPlay==null)return;
+   trayPlay.Text=running?L.T("Пауза","Pause"):desktop.Captured?L.T("Продолжить","Resume"):L.T("Запустить","Start");
+   trayExit.Text=desktop.Captured?L.T("Выйти и вернуть прежний фон","Exit and restore wallpaper"):L.T("Выход","Exit");
+  }
   void RefreshTray(){
    if(trayMenu==null)return;
    while(trayMenu.Items.Count>0)trayMenu.Items[0].Dispose();
@@ -234,8 +268,8 @@ namespace Duo {
    if(layout.Count>1)foreach(var m in layout){
     trayMenu.Items.Add(L.T("Сменить · ","Change · ")+Label(m)+" · "+m,null,(s,e)=>Guard(()=>Single(m)));
    }
-   trayMenu.Items.Add(L.T("Пуск / пауза","Start / pause"),null,(s,e)=>Guard(Play));
-   trayMenu.Items.Add(L.T("Выход","Exit"),null,(s,e)=>Guard(Exit));
+   trayPlay=trayMenu.Items.Add("",null,(s,e)=>Guard(Play));
+   trayExit=trayMenu.Items.Add("",null,(s,e)=>Guard(Exit));SyncTrayLabels();
   }
  }
 }

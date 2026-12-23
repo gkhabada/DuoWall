@@ -344,10 +344,10 @@ namespace Duo {
    if(pair!=null){pair.Remix();FromPair();return;}
    Rebase();Choose(false);
   }
-  internal MonitorInfo NextScreen(){
-   if(!options.Alternate||!Complete)return null;
+  internal MonitorInfo NextScreen(bool single=false){
+   if((!single&&!options.Alternate)||!Complete)return null;
    if(pair!=null){
-    bool? tall=pair.NextScreen(true,true);
+    bool? tall=pair.NextScreen(true,true,single);
     return tall.HasValue?Slots.First(s=>s.Monitor.Tall==tall).Monitor:null;
    }
    for(int i=0;i<Slots.Length;i++){
@@ -356,11 +356,11 @@ namespace Duo {
    }
    return null;
   }
-  internal void AdvanceTimer(){
+  internal void AdvanceTimer(bool single=false){
    if(!Complete)return;
-   if(pair!=null){pair.AdvanceTimer(true,true);FromPair();return;}
-   if(!options.Alternate){Step(false);return;}
-   var m=NextScreen();
+   if(pair!=null){pair.AdvanceTimer(true,true,single);FromPair();return;}
+   if(!single&&!options.Alternate){Step(false);return;}
+   var m=NextScreen(single);
    if(m==null)return;
    Single(m);turn=(Array.FindIndex(Slots,s=>s.Monitor.Id==m.Id)+1)%Slots.Length;
   }

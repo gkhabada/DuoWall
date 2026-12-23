@@ -1,18 +1,28 @@
-DuoWall 5.2.0  |  Windows x64  |  .NET Framework 4.8
+DuoWall 6.2.0  |  Windows x64  |  .NET Framework 4.8
 
 Open DuoWall.exe, choose a local folder and check the preview. Click Start to
 apply the wallpapers. In Settings you can assign separate folders for landscape
 and portrait displays or pick a custom folder for any one display.
 
 Shuffle keeps a separate queue for each display. In Settings you can match
-colors across screens or choose a transition. Drift and Bloom are new in 5.2.
+colors across screens or choose a transition.
 Choose Off to use the standard Windows behavior.
+
+Open Widgets, choose a display and turn on Clock or Calendar. Drag the widgets
+in the preview. Widget style offers 15 presets. Start the slideshow to see them
+behind the icons on supported Windows desktops. If Windows has no separate
+icon layer, widgets remain in the preview. Shortcuts use the selected effect.
+
+Sun and Prayers share the selected Dagestan location (UTC+3). Check missing
+times with the local Muftiate. Skyline mode hides the clock on unsuitable photos.
+The optional desktop menu command advances one display during playback.
+Disable the command before moving or removing a portable copy.
 
 Closing the window keeps the slideshow running. Use Exit in the tray menu
 before updating, uninstalling or moving DuoWall. Exit restores the previous
 Windows background when available. Disable startup before moving or removing
 the portable folder. MSI setup checks for .NET Framework 4.8 or later offline.
-Full MSI removal attempts to clear only the installed copy's startup entry.
+Full MSI removal attempts to clear matching startup and desktop menu entries.
 
 DuoWall works offline. Your settings and history stay in %LOCALAPPDATA%\DuoWall
 or the existing DvaVida profile. Uninstalling keeps the profile and your photos.

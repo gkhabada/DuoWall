@@ -1,6 +1,6 @@
 # Privacy policy
 
-**DuoWall 5.1.0 · Windows MSI and portable ZIP**
+**DuoWall 6.2.0 · Windows MSI and portable ZIP**
 
 DuoWall runs offline. It does not send your photos, filenames, settings or usage data to the developer, GitHub, SignPath or an analytics service. It has no sign-in, telemetry, automatic crash uploader, remote wallpaper feed or update check.
 
@@ -13,12 +13,15 @@ DuoWall runs offline. It does not send your photos, filenames, settings or usage
 | Add photos or drop files | DuoWall copies accepted files into the selected collection. Copies can retain embedded metadata such as location. Removing the app leaves these copies in place. |
 | Pause and shortcuts | Depending on settings, DuoWall checks power and session state and the foreground window's class and bounds to detect full-screen activity. It registers configured hotkeys with Windows. |
 | Change and restore wallpapers | Starting the show changes Windows desktop settings. DuoWall saves recovery information and tries to restore the previous background on exit. Windows may cache wallpaper images. Closing the window keeps the app in the tray. |
+| Desktop widgets | Optional clocks and calendars use the system time. Automatic contrast samples a small copy of your chosen wallpaper in memory. DuoWall checks the Explorer window hierarchy to place widgets behind icons. It does not capture the desktop. |
+| Desktop menu | Opting in registers a command and the executable path under the current user's DesktopBackground shell key. Turn it off before moving the portable copy. |
 | Export settings | The text file can contain local paths, preferences and hotkeys. It contains no photos. Keep it private. |
 
 ## Storage and retention
 
 Both editions use `%LOCALAPPDATA%\DuoWall`. When this folder is absent, DuoWall may reuse a compatible `%LOCALAPPDATA%\DvaVida` profile. The portable edition can share state with an installed copy.
 
+- `widgets-v61.txt` stores hashed display identifiers, widget settings and your manual choice of location. The app reads `widgets-v6.txt` as a fallback until the first change. It does not query location services. The prayer tables ship with the application. Horizon detection uses a reduced image in memory. The settings export excludes these device-specific preferences.
 - `preferences-v4.txt`, `language.txt` and `monitors-v5.txt` store preferences, language, folder paths and display assignments.
 - `queue-v4-*.txt`, `queue-v5-*.txt` and `colors-v2.txt` can contain queue history, identifiers and cached image analysis.
 - `desktop-v4.txt` can contain paths, display identifiers and Windows background settings needed for restoration. It can remain if restoration is incomplete.

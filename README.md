@@ -23,20 +23,20 @@ The demo uses illustrations and simulated display layouts. Wallpaper collections
 
 ## Get started
 
-Choose a file under **Assets** in [DuoWall 5.1.0](https://github.com/gkhabada/DuoWall/releases/tag/v5.1.0) or [build from source](#build-from-source).
+Choose a file under **Assets** in [DuoWall 6.2.0](https://github.com/gkhabada/DuoWall/releases/tag/v6.2.0) or [build from source](#build-from-source).
 
 | Package | What to do |
 | --- | --- |
-| `DuoWall-5.1.0-win-x64.msi` | Install for your account and open DuoWall from Start. |
-| `DuoWall-5.1.0-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
+| `DuoWall-6.2.0-win-x64.msi` | Install for your account and open DuoWall from Start. |
+| `DuoWall-6.2.0-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
 
-**DuoWall 5.1.0 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-5.1.0-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
+**DuoWall 6.2.0 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.2.0-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
 
 [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
 1. Click **Choose folder** on the [welcome screen](docs/screenshots/welcome.png). Choose a local folder with JPEG, PNG or BMP files. Put them directly in that folder.
 2. Check the preview. In **Settings → Photo folders**, choose folders by orientation or override the choice for an individual display. Use Windows **Extend** mode for independent backgrounds.
-3. Pick an interval and click **Start**. Closing the window keeps the slideshow running. Choose **Exit** in the tray to quit and restore the previous background when available.
+3. Pick an interval and click **Start**. Closing the window keeps the slideshow running. The tray exit command restores the previous background when available.
 
 ## Make it yours
 
@@ -48,7 +48,30 @@ Choose a file under **Assets** in [DuoWall 5.1.0](https://github.com/gkhabada/Du
 | Stay focused | Pause for full-screen video, games or battery use. Choose a transition or switch effects off. Smooth transitions depend on Windows desktop support. |
 | Change your setup | Rotate, add or disconnect a display. Automatic folders follow orientation. An override stays with its monitor. |
 
-### In development · 5.2.0
+### New in 6.2.0
+
+- **Go to section** jumps to any of six settings groups. **Done** returns to the main window. While paused, new photos stay in preview until you resume.
+- Widget names open the controls. Use the switches to enable widgets. **Zoom in** enlarges the selected detail in the editor only.
+- **Arrange** previews a layout for the selected display. It may reduce sizes to avoid collisions. **Apply** saves it, **Undo** reverts the last geometry change in the current session. Manual overlaps remain possible and are highlighted.
+
+- **Prayers** shows the next prayer, a row or a list. Choose a location on each display. Khunzakh is the first choice. The 27 local tables use Dagestan time (UTC+3). Verify dates and missing entries with the [Muftiate](https://muftiyatrd.ru/vremya-namaza). See [data coverage](docs/Dagestan.md).
+- **Sun** can follow the clock or use an independent progress line or arc. Estimates ignore terrain. Both widgets share the selected location. The regular clock uses your PC's local time.
+- **Behind the horizon** is experimental. DuoWall looks for a continuous skyline and hides the clock on unsuitable photos. Move the outline in the preview or disable the effect to keep the clock visible.
+- **Settings → System** can add a per-user desktop menu command. In Windows 11 choose **Show more options**. During playback it advances one eligible display at a time using the timer's rotation. When stopped, it opens DuoWall. Disable the command before moving the portable folder.
+
+[Prayer times](docs/screenshots/prayer-61.png) · [Sunrise and sunset](docs/screenshots/solar-61.png) · [Style gallery](docs/screenshots/widgets-en.png) · [Clock editor](docs/screenshots/widgets-clock.png) · [Calendar editor](docs/screenshots/widgets-date.png) · [Compare styles](docs/screenshots/widgets-compare.png) · [Transitions](docs/screenshots/widgets-settings.png)
+
+### Set up widgets
+
+1. Open **Widgets**, select a display and enable the clock, calendar, sun or prayer times. The editor enlarges the selected display.
+2. Drag a widget or choose one of nine positions. To fine-tune its position, tab to the selected widget button and use the arrow keys. Each widget has its own size. Color and animation apply to all widgets on that display.
+3. Open **Widget style** and try one of 15 presets. Switch between **Current** and **Preview** before applying a style. Press Esc to go back without saving. Select **Keep positions and sizes** to retain your placement. A different style can change the calendar format. Choosing the current style keeps your adjustments.
+
+In Settings, select **Preview wallpaper transition** to try an effect in a thumbnail without changing the wallpaper or queue.
+
+Start the slideshow to put widgets behind desktop icons. They stay on the desktop during a manual pause. Restoring the Windows background or exiting removes them. If Explorer lacks separate wallpaper and icon layers, only the preview is available. Widgets start disabled and never appear over app windows.
+
+The appearance effect is optional for each display. Wallpaper shortcuts use the selected transition, including from the tray. During a transition, only the last additional shortcut is kept. Windows animation settings and slideshow pause conditions still apply.
 
 - Turn on **Match colors and brightness** to consider the other displays together. DuoWall compares dominant colors, brightness, saturation and warmth. For near-grey photos, brightness matters most. The option starts off on new profiles. Existing preferences are preserved.
 - In shuffle mode, individual changes and group changes draw from the same queue for each display. A photo in use on another display may have to wait. If no unused choice is free, DuoWall can reuse a photo and prioritize the postponed ones when they become available.
@@ -56,7 +79,7 @@ Choose a file under **Assets** in [DuoWall 5.1.0](https://github.com/gkhabada/Du
 
 ## Moving to another PC
 
-Export settings, copy your photos separately, then import the settings on the new PC. Review the folder paths before applying. DuoWall asks for replacements if a folder is missing. Reassign monitor-specific folders on the new machine. Startup remains a local choice.
+Export settings, copy your photos separately, then import the settings on the new PC. Review the folder paths before applying. DuoWall asks for replacements if a folder is missing. Configure display-specific folders and widgets on the new machine. Startup remains a local choice.
 
 Both packages use `%LOCALAPPDATA%\DuoWall` for local state, or an existing `DvaVida` profile for compatibility. Exported settings contain local paths. Keep them private. See [Security and privacy](SECURITY.md).
 
@@ -74,6 +97,8 @@ Use 64-bit Windows PowerShell from the repository root with .NET Framework 4.8 i
 .\scripts\release.ps1
 ```
 
-Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\5.2.0`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
+Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.2.0`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
 
 [Contributing and release checks](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) © 2026 DuoWall contributors
+
+Prayer tables come from the [Muftiate of the Republic of Dagestan](https://muftiyatrd.ru/vremya-namaza). The MIT license covers DuoWall code and grants no rights to third-party schedules. The source does not specify a year. Verify missing times and leap days with the source. [Data notes](docs/Dagestan.md)

@@ -1,11 +1,11 @@
 # Code signing policy
 
-**DuoWall 5.1.0 is unsigned.** This includes the Windows installer and the programs inside the MSI and portable ZIP. DuoWall has no active signing arrangement with SignPath Foundation.
+**DuoWall 6.2.0 is unsigned.** This includes the Windows installer and the programs inside the MSI and portable ZIP. DuoWall has no active signing arrangement with SignPath Foundation.
 
 ## Check a download
 
-1. Open the [official release](https://github.com/gkhabada/DuoWall/releases/tag/v5.1.0) and download the package and `SHA256SUMS.txt` from the same release.
-2. Run `Get-FileHash .\DuoWall-5.1.0-win-x64.msi -Algorithm SHA256` in PowerShell. For the portable edition, use the ZIP filename.
+1. Open the [official release](https://github.com/gkhabada/DuoWall/releases/tag/v6.2.0) and download the package and `SHA256SUMS.txt` from the same release.
+2. Run `Get-FileHash .\DuoWall-6.2.0-win-x64.msi -Algorithm SHA256` in PowerShell. For the portable edition, use the ZIP filename.
 3. Compare the entire hash with the entry for that filename. If it differs, do not run the file. Follow the [security reporting instructions](SECURITY.md#reporting-a-problem).
 
 A matching checksum helps detect a damaged or different download. Someone who can replace both files could also change the checksum. It cannot prove who published the build.

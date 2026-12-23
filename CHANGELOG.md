@@ -1,6 +1,26 @@
 # Changelog
 
-## 5.2.0 · Unreleased
+## 6.2.0
+
+- Preview collision-free widget arrangements, inspect details, undo placement and keep custom geometry when changing styles.
+- Add settings navigation, clearer playback and tray actions, fit and transition previews, and more legible calendar, daylight and prayer labels.
+- Place transitions and widgets behind the icon list on compatible raised desktops. Keep the existing desktop fallback.
+
+### 6.1.0 · Included in 6.2.0
+
+- Add local prayer schedules for 27 Dagestan locations and separate sunrise and sunset estimates, including linked and standalone layouts for all 15 styles.
+- Add experimental skyline clipping that hides the clock when there is no suitable edge.
+- Add an optional per-user desktop menu command to advance one screen using the existing rotation. Preserve the 6.0 widget file on migration.
+
+### 6.0.0 · Included in 6.2.0
+
+- Add 15 offline widget presets with independent clock and calendar controls per display, preview dragging, regional contrast and optional fade-in.
+- Use small, non-interactive windows behind desktop icons on compatible Explorer layouts. Keep preview support on other desktops.
+- Compare styles on the selected display, position widgets with nine anchors or arrow keys and try transitions in Settings without advancing the slideshow.
+- Keep widgets on connected displays during a paused layout change and protect unreadable widget settings from accidental overwrite.
+- Finish the current transition before processing the last repeated wallpaper shortcut.
+
+### 5.2.0 · Included in 6.2.0
 
 - Match hue, saturation, warmth and brightness across displays using the existing local color cache. Matching is optional and disabled on first use.
 - Share shuffle progress across timer and button changes on each display. Prioritize skipped images when shared folders become less constrained.

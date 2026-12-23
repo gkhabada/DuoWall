@@ -49,7 +49,7 @@ namespace Duo {
    Txt("Status").Text=text;Txt("Status").ToolTip=text;
   }
   void Fail(Exception e){
-   StopMotion();timer.Stop();running=false;++ticket;loading=false;
+   ReleaseWidgets();StopMotion();timer.Stop();running=false;++ticket;loading=false;
    Update();Status(L.T("Показ остановлен. ","Slideshow stopped. ")+e.GetBaseException().Message,true);
    if(!window.IsVisible&&!testing&&tray!=null)tray.ShowBalloonTip(4500,"DuoWall",L.T("Откройте настройки, чтобы проверить папки и изображения.","Open settings to check the folders and photos."),Forms.ToolTipIcon.Warning);
   }
@@ -77,17 +77,54 @@ namespace Duo {
   }
   bool Visible{get{return window.IsVisible&&window.WindowState!=WindowState.Minimized;}}
   bool SettingsOpen{get{return Get<Grid>("Viewer").Visibility!=Visibility.Visible;}}
+  void JumpTo(int index){
+   var prefs=Get<ScrollViewer>("Prefs");
+   var target=Get<Border>("Group"+index);
+   prefs.UpdateLayout();
+   prefs.ScrollToVerticalOffset(target.TranslatePoint(new Point(),(UIElement)prefs.Content).Y);
+  }
+  void SectionMenu(){
+   if(Get<ScrollViewer>("Prefs").Visibility!=Visibility.Visible)ShowSettings(true);
+   var menu=new ContextMenu{PlacementTarget=Btn("Jump"),Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom};
+   string[] ids={"LocAppearance","LocWallpaperRotation","LocTransition","LocPhotoFolders","LocSystemAlt","LocAbout"};
+   for(int i=0;i<ids.Length;i++){
+    int index=i;
+    var link=new MenuItem{Header=window.FindResource(ids[i]),Padding=new Thickness(9,6,9,6)};
+    link.Click+=(s,e)=>JumpTo(index);menu.Items.Add(link);
+   }
+   menu.IsOpen=true;
+  }
+  bool demoLarge;
+  void ShowFitSample(){
+   var sample=Get<Image>("FitSample");
+   if(sample.Source==null)sample.Source=SampleScene(true);
+   sample.Stretch=opt.Fit?Stretch.Uniform:Stretch.UniformToFill;
+   Txt("FitCaption").Text=opt.Fit?L.T("Вписать · возможны поля","Fit · may show margins"):L.T("Заполнить · края обрезаются","Fill · edges may be cropped");
+   Btn("DemoZoom").Content=demoLarge?L.T("Меньше","Smaller"):L.T("Крупнее","Larger");
+  }
   void ShowSettings(bool open){
+   if(open&&editing)EditWidgets(false);
+   StopDemo();
+   Txt("BrandTitle").Text=open?L.T("Настройки","Settings"):"DuoWall";
    captureKey=-1;KeyLabels();
    if(!open&&lib!=null&&!folderBusy)FillPaths(opt);
    Get<Grid>("Viewer").Visibility=open?Visibility.Collapsed:Visibility.Visible;
    Get<ScrollViewer>("Prefs").Visibility=open?Visibility.Visible:Visibility.Collapsed;
    Get<ScrollViewer>("KeysPane").Visibility=Visibility.Collapsed;
    var button=Btn("SettingsButton");
-   Txt("SettingsIcon").Text=open?"\uE711":"\uE713";
+   Btn("Jump").Visibility=VisibleIf(open);
+   Btn("Jump").Content=L.T("Перейти к разделу  ▾","Go to section  ▾");
+   button.Width=open?88:40;
+   var glyph=Txt("SettingsIcon");
+   glyph.FontFamily=open?window.FontFamily:new FontFamily("Segoe MDL2 Assets");
+   glyph.FontSize=open?14:19;
+   glyph.Text=open?L.T("Готово","Done"):"\uE713";
    string label=open?L.T("Закрыть настройки","Close settings"):L.T("Настройки","Settings");
    button.ToolTip=open?label+" (Esc)":label;
    System.Windows.Automation.AutomationProperties.SetName(button,label);
+   Btn("WidgetsButton").Visibility=open?Visibility.Collapsed:Visibility.Visible;
+   TickWidgets();
+   if(open)RefreshDemo();
    if(open&&Input("Minutes").Text==opt.Minutes.ToString())IntervalHint(false);
    if(lib!=null)DefaultStatus();
   }
@@ -98,7 +135,10 @@ namespace Duo {
   }
   void Unload(){
    displayed=null;
+   if(showStyles)Styles(false);
+   StopDemo();TickWidgets();
    foreach(var tile in tiles)tile.Image.Source=null;
+   if(editing)UpdateWidgetArt();
   }
   int hideGeneration;
   void Hide(){
@@ -114,8 +154,10 @@ namespace Duo {
   void Update(){
    Get<Border>("Welcome").Visibility=NeedsSetup?Visibility.Visible:Visibility.Collapsed;
    for(int i=0;i<3;i++)Radio("Lang"+i).IsEnabled=!loading&&!folderBusy&&!importing;
+   Btn("WidgetsButton").IsEnabled=!NeedsSetup&&tiles.Count>0;
    Btn("StartFolder").IsEnabled=!folderBusy&&!picking;
    if(tray!=null){
+    SyncTrayLabels();
     var caption="DuoWall — "+(running?hold!=null?hold:L.T("показ включён","slideshow on"):desktop.Captured?L.T("пауза","paused"):L.T("предпросмотр","preview"));
     if(tray.Text!=caption)tray.Text=caption;
     if(!Visible)return;
@@ -145,6 +187,12 @@ namespace Duo {
    if(!SettingsOpen&&(lib==null||!lib.Any)){
     Status(L.T("Выберите папку или перетащите фото на нужный экран.","Choose a folder or drop photos onto a display."));return;
    }
+   if(!SettingsOpen&&WidgetWarning())return;
+   if(widgets.Damaged){Status(WidgetReadError,true);return;}
+   if(!SettingsOpen&&!editing&&!running&&!NeedsSetup&&lib!=null&&lib.Complete){
+    Status(desktop.Captured?L.T("Выбранные фото появятся на рабочем столе после нажатия «Продолжить».","Click Resume to put the selected photos on your desktop."):
+     L.T("Чтобы установить выбранные обои и включить автосмену, нажмите «Запустить».","Click Start to apply these wallpapers and start the slideshow."));return;
+   }
    Status("");
   }
   void Schedule(){
@@ -170,6 +218,7 @@ namespace Duo {
   WallpaperMotion motion;
   Selection displayed;
   void StopMotion(){
+   CancelShortcut();
    if(motion!=null){motion.Dispose();motion=null;}
   }
   void SetupTransitions(){
@@ -178,7 +227,7 @@ namespace Duo {
     Radio("Effect"+(int)choice).Checked+=(s,e)=>{
      if(opt.Motion==choice)return;
      var old=opt.Motion;
-     opt.Motion=choice;StopMotion();
+     opt.Motion=choice;StopMotion();StopDemo();RefreshDemo();
      try{opt.Save(config);}
      catch(Exception error){
       opt.Motion=old;Radio("Effect"+(int)old).IsChecked=true;
@@ -211,45 +260,67 @@ namespace Duo {
      var mode=opt.Motion;
      WallpaperMotion fx=null;
      if(animate&&mode!=Transition.Off&&(apply||(!running&&visible&&displayed!=null&&!displayed.Same(p)))&&
-        !Asleep&&WallpaperMotion.Allowed()){
+        !Asleep&&(testing||WallpaperMotion.Allowed())){
       fx=new WallpaperMotion(transitions.Pick(mode),opt.Fit);
       if(apply&&running&&!testing&&PauseReason()==null)fx.Plan(desktop,p);
      }
-     var widths=targets.Select(t=>!visible?0:t.Monitor.Tall?420:targets.Length==1?1150:850).ToArray();
+     UpdateMatte();
+     var sample=targets.Select(t=>visible?(t.Options.Any||editing):
+      t.Options.Any&&(appliedPhotos==null||appliedPhotos.At(t.Monitor)!=p.At(t.Monitor)||!shellLights.ContainsKey(t.Monitor.Id))).ToArray();
+     var lights=new WidgetLight[targets.Length];
+     var depth=targets.Select(t=>t.Options.Clock&&t.Options.Depth).ToArray();
+     var widths=targets.Select((t,i)=>!visible?(sample[i]?(depth[i]?384:80):0):t.Monitor.Tall?420:targets.Length==1?1150:850).ToArray();
      var images=await Task.Run(()=>{
       var result=targets.Select((t,i)=>LoadPhoto(p.At(t.Monitor),widths[i])).ToArray();
+      for(int i=0;i<result.Length;i++)if(sample[i]&&result[i]!=null)lights[i]=SampleLight(result[i],depth[i]);
       if(fx!=null)fx.Decode();
       return result;
      });
      if(version!=ticket||quit)return;
      if(opt.Motion!=mode||Asleep)fx=null;
+     bool revealing=false;
      if(fx!=null){
       motion=fx;
-      if(apply&&running&&PauseReason()==null){
-       fx.ShowDesktop();
-       // Let the old frame reach the compositor before the shell switches.
-       if(fx.Screens!=0)await Task.Delay(65);
+      if(apply&&running&&lib.Complete&&PauseReason()==null)fx.ShowDesktop();
+      if(visible&&Visible&&!SettingsOpen&&displayed!=null){
+       for(int i=0;i<targets.Length;i++){
+        var t=targets[i];
+        if(displayed.At(t.Monitor)!=p.At(t.Monitor))fx.Preview(t.Photo,t.Image.Source,images[i]);
+       }
+      }
+      if(fx.Screens!=0){
+       revealing=await fx.RevealDesktop();
        if(version!=ticket||quit){fx.Dispose();return;}
-       if(motion!=fx)fx=null;
+       if(motion!=fx||!revealing)fx=null;
       }
      }
      if(apply&&running){
       string reason=PauseReason();
       if(reason!=null){Defer(true,reason);fx=null;}
-      else{if(lib.Complete&&!testing)desktop.Apply(p,opt.Fit);Schedule();}
+      else{
+       if(lib.Complete&&!testing){
+        if(desktop.Apply(p,opt.Fit,layout))
+         Applied(p,targets,lights,animate,false);
+        else{StopMotion();fx=null;ReleaseWidgets();DisplayChanged();}
+       }
+       Schedule();
+      }
      }
      bool nowVisible=Visible;
      if(visible&&nowVisible){
       for(int i=0;i<targets.Length;i++){
        var t=targets[i];
-       if(fx!=null&&!SettingsOpen&&displayed!=null&&displayed.At(t.Monitor)!=p.At(t.Monitor))
-        fx.Preview(t.Photo,t.Image.Source,images[i]);
        t.Image.Source=images[i];
+       t.Light=lights[i];PositionWidgets(t);
+       if(animate&&t.Options.Animate&&t.Options.Any&&(displayed==null||displayed.At(t.Monitor)!=p.At(t.Monitor))&&WallpaperMotion.Allowed())
+        RevealPreview(t,fx!=null&&!revealing);
       }
       displayed=p;
      }
-     if(fx!=null)fx.Play();
-     loading=false;Update();DefaultStatus();
+     if(fx!=null){fx.Finished+=RunPendingShortcut;fx.Play();}
+     if(editing&&visible&&nowVisible)UpdateWidgetArt();
+     if(SettingsOpen&&nowVisible)RefreshDemo();
+     TickWidgets();loading=false;Update();DefaultStatus();
      if(!visible&&nowVisible)Preview(false);
     }finally{decoder.Release();}
    }catch(Exception e){
@@ -275,14 +346,14 @@ namespace Duo {
    if(lib==null||PlaybackBlocked)return;
    if(!running&&!lib.Complete){DefaultStatus();return;}
    running=!running;hold=null;waitingApply=false;
-   if(!running){timer.Stop();Preview(false);}
+   if(!running){CancelShortcut();timer.Stop();Preview(false);}
    else if(refreshing){selectionPending=true;Update();}
    else Preview(true);
   }
   void Restore(){
    selectionPending=false;
    StopMotion();bool pending=loading;
-   ++ticket;loading=false;timer.Stop();running=false;hold=null;waitingApply=false;desktop.Restore();Update();DefaultStatus();
+   ++ticket;loading=false;timer.Stop();running=false;hold=null;waitingApply=false;ReleaseWidgets();desktop.Restore();Update();DefaultStatus();
    if(pending&&window.IsVisible)Preview(false);
   }
   void Exit(){

@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Source,[Parameter(Mandatory)][string]$Output,[Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference='Stop'
-if($Version -ne '5.2.0' -or (Test-Path -LiteralPath $Output)){throw 'Invalid version or existing MSI'}
+if($Version -ne '6.2.0' -or (Test-Path -LiteralPath $Output)){throw 'Invalid version or existing MSI'}
 $Source=(Resolve-Path -LiteralPath $Source).Path
 $work=Split-Path -Parent $Source
 $cleanup=Join-Path $work 'StartupCleanup.exe'
@@ -21,7 +21,7 @@ $attributes=Join-Path $work 'StartupCleanup.AssemblyInfo.cs'
 $sourceText=@"
 using System.Reflection;
 [assembly: AssemblyTitle("DuoWall Startup Cleanup")]
-[assembly: AssemblyDescription("Removes the matching DuoWall startup entry on uninstall")]
+[assembly: AssemblyDescription("Removes matching DuoWall startup and desktop menu entries on uninstall")]
 [assembly: AssemblyCompany("DuoWall contributors")]
 [assembly: AssemblyProduct("DuoWall")]
 [assembly: AssemblyVersion("$exeVersion")]
@@ -33,7 +33,7 @@ try{
  $bytes=[Text.Encoding]::ASCII.GetBytes($sourceText)
  $stream.Write($bytes,0,$bytes.Length)
 }finally{$stream.Dispose()}
-& "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /warnaserror+ /codepage:65001 "/out:$cleanup" "$PSScriptRoot\StartupCleanup.cs" "$attributes"
+& "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /warnaserror+ /codepage:65001 "/out:$cleanup" "$PSScriptRoot\StartupCleanup.cs" "$PSScriptRoot\..\src\DuoWall\Services\DesktopMenu.cs" "$attributes"
 if($LASTEXITCODE){throw 'Startup cleanup compilation failed'}
 Assert-Product $cleanup
 $files=[ordered]@{App='DuoWall.exe';Light='Duo.ico';Dark='DuoDark.ico';License='LICENSE.txt';Readme='README.txt'}
@@ -84,7 +84,7 @@ foreach($k in $summaryValues.Keys){[void](Invoke-Msi $summary Property @($k,$sum
 Add-Table Property 'Property CHAR(72) NOT NULL,Value CHAR(0) NOT NULL LOCALIZABLE' Property
 $upgrade='{7247AE6B-4184-4240-B244-8259D2C6FC46}'
 $props=@{
- ProductName='DuoWall';ProductCode='{E8A01821-630D-47E4-8FB8-7608802B08AA}';UpgradeCode=$upgrade
+ ProductName='DuoWall';ProductCode='{C752E2B2-47B6-4882-BCE5-A50E8867D596}';UpgradeCode=$upgrade
  ProductVersion=$Version;Manufacturer='DuoWall contributors';ProductLanguage='1033'
  ARPNOMODIFY='1';ARPPRODUCTICON='Duo.ico';DefaultUIFont='Body';INSTALLLEVEL='1'
  SecureCustomProperties='PREVIOUSVERSION;NEWERVERSION'

@@ -25,12 +25,16 @@ namespace Duo {
   }
   void SetupLanguage(){
    Localize();
-   Txt("AboutVersion").Text="DuoWall 5.2.0   ·   © 2026 DuoWall contributors";
+   Txt("AboutVersion").Text="DuoWall 6.2.0   ·   © 2026 DuoWall contributors";
    Radio("Lang"+language).IsChecked=true;
    for(int i=0;i<3;i++){
     int choice=i;
     Radio("Lang"+i).Checked+=(sender,args)=>Guard(()=>SwitchLanguage(choice));
    }
+  }
+  void MenuLabels(){
+   Box("MenuNext").Content=L.T("«Следующий фон DuoWall» в классическом меню рабочего стола","Add Next DuoWall wallpaper to the classic desktop menu");
+   Txt("MenuHint").Text=L.T("Меняет по одному экрану при активном показе. В Windows 11 откройте «Показать дополнительные параметры».","Changes one display at a time during playback. In Windows 11 use Show more options.");
   }
   void SwitchLanguage(int mode){
    if(mode==language)return;
@@ -38,11 +42,18 @@ namespace Duo {
    catch{Radio("Lang"+language).IsChecked=true;throw;}
    language=mode;L.Select(mode);Localize();
    var images=tiles.Select(t=>t.Image.Source).ToArray();
-   BuildTiles();
-   for(int i=0;i<tiles.Count;i++)tiles[i].Image.Source=images[i];
+   BuildTiles();UpdateMatte();
+   for(int i=0;i<tiles.Count;i++){
+    tiles[i].Image.Source=images[i];PositionWidgets(tiles[i]);PlaceWidgets(tiles[i].Monitor,false,false);
+   }
    ShowSettings(true);UpdateInterval();Update();
   }
   void Localize(){
+   MenuLabels();
+   Txt("ChoiceLabel").Text=L.T("Как выбирать фотографии","Photo selection");
+   Txt("CustomLabel").Text=L.T("Свой интервал","Custom");
+   Txt("PauseLabel").Text=L.T("Автопауза","Automatic pause");
+   Txt("ExportHint").Text=L.T("Экспортируются общие настройки без фотографий, виджетов и привязок папок к экранам.","Export excludes photos, widgets and per-display folders.");
    window.Resources["LocOverrideNotice"]=L.T("Не удалось прочитать часть назначений экранов. Для них выбраны папки по ориентации. Проверьте папки в настройках.","Some display assignments could not be read. Those displays use folders by orientation. Check your folders in Settings.");
    window.Resources["LocRestoreWindowsBackground"]=L.T("Восстановить фон Windows?","Restore Windows background?");
    window.Resources["LocTheSlideshowWillStopWindowsWillRestoreTh"]=L.T("Показ остановится. Windows вернёт прежние обои или слайд-шоу.","The slideshow will stop. Windows will restore the previous wallpaper or slideshow.");
@@ -53,7 +64,7 @@ namespace Duo {
    window.Resources["LocChangeBoth"]=L.T("Сменить оба","Change both");
    window.Resources["LocNextWallpapersForAllDisplays"]=L.T("Следующие обои для всех экранов","Next wallpapers for all displays");
    window.Resources["LocStartANewShuffleAndClearHistory"]=L.T("Начать новый случайный порядок и очистить историю","Start a new shuffle and clear history");
-   window.Resources["LocShuffle"]=L.T("Перемешать","Shuffle");
+   window.Resources["LocShuffle"]=L.T("Перемешать заново","Reshuffle");
    window.Resources["LocChangeTheInterval"]=L.T("Изменить интервал автосмены","Change the interval");
    window.Resources["LocSlideshowInterval"]=L.T("Интервал автосмены","Slideshow interval");
    window.Resources["LocStart"]=L.T("Запустить","Start");
@@ -102,7 +113,7 @@ namespace Duo {
    window.Resources["LocMatchTheTimeOfDay"]=L.T("Подбирать обои по времени суток","Match the time of day");
    window.Resources["LocUsesBrightnessContrastAndColorsMorningSt"]=L.T("По яркости, контрасту и оттенкам самого изображения. Утро с 06:00, день с 11:00, вечер с 18:00, ночь с 23:00.","Uses brightness, contrast and colors. Morning starts at 06:00, day at 11:00, evening at 18:00 and night at 23:00.");
    window.Resources["LocMatchColorsAndBrightness"]=L.T("Сочетать фотографии по цвету и яркости","Match colors and brightness");
-   window.Resources["LocCompareUpToThreeDominantColorsPerPhotoAl"]=L.T("Учитывать оттенки, яркость, насыщенность и теплоту фотографий на других экранах. Все снимки остаются в очереди.","Consider hue, brightness, saturation and warmth on the other displays. Every photo stays in rotation.");
+   window.Resources["LocCompareUpToThreeDominantColorsPerPhotoAl"]=L.T("Подбирать разные снимки со схожими оттенками и яркостью. Все снимки остаются в очереди.","Match distinct photos by hue and brightness. Every photo stays in rotation.");
    window.Resources["LocPhotoFolders"]=L.T("Папки изображений","Photo folders");
    window.Resources["LocChooseLandscapeFolder"]=L.T("Выбрать папку горизонтального экрана","Choose landscape folder");
    window.Resources["LocBrowse"]=L.T("Выбрать…","Browse…");
@@ -122,11 +133,12 @@ namespace Duo {
    window.Resources["LocPauseForFullScreenGamesAndVideo"]=L.T("Приостанавливать смену в полноэкранных играх и видео","Pause for full-screen games and video");
    window.Resources["LocPauseOnBattery"]=L.T("Приостанавливать смену при питании от батареи","Pause on battery");
    window.Resources["LocShortcuts"]=L.T("Горячие клавиши","Shortcuts");
-   window.Resources["LocExportSettings"]=L.T("Экспорт настроек…","Export settings…");
+   window.Resources["LocExportSettings"]=L.T("Экспорт общих настроек…","Export general settings…");
    window.Resources["LocImportSettings"]=L.T("Импорт настроек…","Import settings…");
-   window.Resources["LocRestoreWindowsBackgroundAlt"]=L.T("Восстановить стандартные обои Windows","Restore Windows background");
+   window.Resources["LocRestoreWindowsBackgroundAlt"]=L.T("Вернуть прежний фон Windows","Restore Windows background");
    window.Resources["LocStopAndRestoreYourPreviousWallpaperOrWin"]=L.T("Остановить показ и вернуть прежний фон или слайд-шоу Windows","Stop and restore your previous wallpaper or Windows slideshow");
    window.Resources["LocAbout"]=L.T("О программе","About");
+   window.Resources["LocAuthor"]=L.T("Автор — gkhabada","Author — gkhabada");
    window.Resources["LocMultiMonitorWallpapersWorksOfflineMITLic"]=L.T("Для нескольких мониторов • Работает без интернета • Лицензия MIT","Multi-monitor wallpapers • Works offline • MIT license");
    window.Resources["LocBackToSettings"]=L.T("←  К настройкам","←  Back to settings");
    window.Resources["LocClickAButtonOnTheRightThenPressAShortcut"]=L.T("Нажмите кнопку справа, затем сочетание с Ctrl или Alt. Esc отменяет ввод, Delete отключает действие.","Click a button on the right, then press a shortcut with Ctrl or Alt. Esc cancels and Delete clears it.");

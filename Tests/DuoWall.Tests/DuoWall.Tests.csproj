@@ -46,6 +46,16 @@
     <Compile Include="..\..\src\DuoWall\Pause.cs"><Link>App\Pause.cs</Link></Compile>
     <Compile Include="..\..\src\DuoWall\Playback.cs"><Link>App\Playback.cs</Link></Compile>
     <Compile Include="..\..\src\DuoWall\Program.cs"><Link>App\Program.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\WidgetEditor.cs"><Link>App\WidgetEditor.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\WidgetHost.cs"><Link>App\WidgetHost.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\DayFaces.cs"><Link>App\DayFaces.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Core\DayTimes.cs"><Link>App\Core\DayTimes.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Core\Horizon.cs"><Link>App\Core\Horizon.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Services\DesktopMenu.cs"><Link>App\Services\DesktopMenu.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\WidgetFace.cs"><Link>App\WidgetFace.cs</Link></Compile>
+    <EmbeddedResource Include="..\..\src\DuoWall\Core\Dagestan.txt"><LogicalName>Dagestan.txt</LogicalName></EmbeddedResource>
+    <Compile Include="..\..\src\DuoWall\WidgetStyles.cs"><Link>App\WidgetStyles.cs</Link></Compile>
+    <Compile Include="..\..\src\DuoWall\Core\Widgets.cs"><Link>App\Core\Widgets.cs</Link></Compile>
     <Compile Include="..\..\src\DuoWall\Services\Recovery.cs"><Link>App\Services\Recovery.cs</Link></Compile>
     <Compile Include="..\..\src\DuoWall\Window.cs"><Link>App\Window.cs</Link></Compile>
     <Compile Include="..\..\src\DuoWall\Language.cs"><Link>App\Language.cs</Link></Compile>

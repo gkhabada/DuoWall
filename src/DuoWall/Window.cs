@@ -13,7 +13,7 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyProduct("DuoWall")]
 [assembly: AssemblyDescription("Offline wallpapers for multiple displays")]
 [assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("5.2.0.0")]
+[assembly: AssemblyFileVersion("6.2.0.0")]
 [assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
 
 namespace Duo {
@@ -34,10 +34,17 @@ namespace Duo {
    if(fresh)opt.Daylight=true;
    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))
     window=(Window)XamlReader.Load(stream);
-   SetupLanguage();
+   SetupLanguage();SetupWidgets();
    Click("StartFolder",()=>Pick("Wide"));
    window.MaxHeight=Math.Max(530,SystemParameters.WorkArea.Height);
    window.MaxWidth=Math.Max(815,SystemParameters.WorkArea.Width);
+   Click("Jump",SectionMenu);
+   Click("DemoZoom",()=>{
+    StopDemo();demoLarge=!demoLarge;
+    var box=Get<Border>("DemoBox");
+    box.Width=demoLarge?336:208;box.Height=box.Width*9/16;
+    RefreshDemo();
+   });
    Click("SettingsButton",()=>ShowSettings(!SettingsOpen));
    foreach(int t in new[]{0,1,2}){
     var radio=Radio("Theme"+t);radio.IsChecked=opt.Theme==t;
@@ -62,12 +69,22 @@ namespace Duo {
    SetupKeys();
    ShowSettings(false);
    Toggle("Fit",opt.Fit,b=>{
-    opt.Fit=b;Update();
+    opt.Fit=b;ShowFitSample();UpdateMatte();Update();foreach(var t in tiles)PositionWidgets(t);
     if(running)Preview(true);
    });
    if(check){Theme();return;}
    using(var reg=Registry.CurrentUser.OpenSubKey(RunKey))
     Toggle("Auto",reg!=null&&String.Equals(reg.GetValue(KeyName) as string,"\""+Exe+"\" /auto",StringComparison.OrdinalIgnoreCase),SetStartup);
+   var menuToggle=Box("MenuNext");
+   menuToggle.IsChecked=DesktopMenu.Enabled(Exe);
+   menuToggle.Click+=(s,e)=>{
+    try{
+     bool on=menuToggle.IsChecked==true;
+     if(!(on?DesktopMenu.Enable(Exe,L.T("Следующий фон DuoWall","Next DuoWall wallpaper")):DesktopMenu.Remove(Exe)))
+      Status(L.T("Команда принадлежит другой копии DuoWall.","Another DuoWall copy owns this command."),true);
+    }catch(Exception){Status(L.T("Не удалось изменить меню рабочего стола.","Could not change the desktop menu."),true);}
+    finally{menuToggle.IsChecked=DesktopMenu.Enabled(Exe);}
+   };
    handle=new WindowInteropHelper(window).EnsureHandle();
    HwndSource.FromHwnd(handle).AddHook(OnMessage);
    Theme();RegisterKeys();
@@ -86,7 +103,7 @@ namespace Duo {
     }else if(!loading&&window.IsVisible&&displayed==null){Preview(false);}
    };
    window.Closed+=(s,e)=>{
-    topology.Stop();StopMotion();countdown.Stop();StopWatch();EndSessionWatch();ReleaseKeys();
+    topology.Stop();StopDemo();ReleaseWidgets();StopMotion();countdown.Stop();StopWatch();EndSessionWatch();ReleaseKeys();
     tray.Dispose();menu.Dispose();icon.Dispose();Application.Current.Shutdown();
    };
    topology.Tick+=CheckDisplays;
@@ -108,10 +125,12 @@ namespace Duo {
    }
   }
   IntPtr OnMessage(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled){
+   if(msg==0x1E)TickWidgets();
    if(msg==0x218||msg==0x2b1)Guard(()=>SessionMessage(msg,wp,lp));
    if(msg==0x312&&wp.ToInt64()>=Hotkey&&wp.ToInt64()<Hotkey+5){Guard(()=>HandleKey(wp.ToInt32()-Hotkey));handled=true;}
    if(msg==0x1A||msg==0x31A||msg==0x7E)ScheduleThemeRefresh();
    if(msg==0x7E||msg==0x219||msg==0x218&&(wp.ToInt64()==18||wp.ToInt64()==7))DisplayChanged();
+   if(msg==0x8002&&!testing&&Box("MenuNext").IsChecked==true)Guard(MenuAdvance);
    if(msg==0x8001)window.Dispatcher.BeginInvoke(new Action(()=>Guard(Show)));
    return IntPtr.Zero;
   }
@@ -122,7 +141,12 @@ namespace Duo {
     bool owner;
     // Share instance signals and the profile with earlier versions during an upgrade.
     using(var mutex=new System.Threading.Mutex(true,@"Local\DvaVidaDesktopWallpaper",out owner)){
+     bool next=args.Length==1&&args[0]=="/next";
      if(!owner){
+      if(next){
+       using(var evt=System.Threading.EventWaitHandle.OpenExisting(DesktopMenu.Signal,System.Security.AccessControl.EventWaitHandleRights.Modify))evt.Set();
+       return 0;
+      }
       using(var signal=System.Threading.EventWaitHandle.OpenExisting(@"Local\DvaVidaShowWindow"))signal.Set();
       return 0;
      }
@@ -136,15 +160,17 @@ namespace Duo {
      }
      Directory.CreateDirectory(dir);
      var program=new Program(dir,false);app.MainWindow=program.window;
+     using(var change=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,DesktopMenu.Signal))
      using(var signal=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\DvaVidaShowWindow")){
+      var advance=System.Threading.ThreadPool.RegisterWaitForSingleObject(change,(state,timeout)=>PostMessage(program.handle,0x8002,IntPtr.Zero,IntPtr.Zero),null,-1,false);
       var wait=System.Threading.ThreadPool.RegisterWaitForSingleObject(signal,(state,timeout)=>PostMessage(program.handle,0x8001,IntPtr.Zero,IntPtr.Zero),null,-1,false);
-      app.SessionEnding+=(s,e)=>{program.StopMotion();program.quit=true;program.ticket++;try{program.desktop.Restore();}catch{}};
+      app.SessionEnding+=(s,e)=>{program.ReleaseWidgets();program.StopMotion();program.quit=true;program.ticket++;try{program.desktop.Restore();}catch{}};
       bool auto=args.Length==1&&args[0]=="/auto";
       try{program.desktop.Recover(auto);}
       catch(Exception){auto=false;MessageBox.Show(L.T("Не удалось вернуть предыдущий фон. Проверьте параметры фона Windows перед запуском показа.","Could not restore the previous wallpaper. Check Windows background settings before starting."),"DuoWall");}
       if(!auto)program.Show();
       program.Change(!File.Exists(program.config),auto,true);
-      app.Run();wait.Unregister(null);
+      app.Run();advance.Unregister(null);wait.Unregister(null);
      }
     }
     return 0;

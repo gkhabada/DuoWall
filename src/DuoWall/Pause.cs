@@ -40,6 +40,8 @@ namespace Duo {
      screenOff=Marshal.ReadInt32(data,20)==0;
     }else return;
    }else return;
+   if(Asleep)StopDemo();
+   TickWidgets();
    if(quit||!running)return;
    if(Asleep)Defer(false);
    else if(hold!=null)Wake();
@@ -76,6 +78,16 @@ namespace Duo {
    timer.Interval=waitingApply||wait.TotalSeconds<2?TimeSpan.FromSeconds(2):wait>TimeSpan.FromDays(1)?TimeSpan.FromDays(1):wait;
    due=DateTime.Now+timer.Interval;
    hold=null;timer.Start();Update();DefaultStatus();
+  }
+  void MenuAdvance(){
+   if(quit||Asleep)return;
+   if(!running){if(!testing)Show();return;}
+   if(waitingApply||folderBusy||importing||PlaybackBlocked||lib==null||!lib.Complete||PauseReason()!=null)return;
+   if(motion!=null&&motion.Active){pendingShortcut=5;return;}
+   if(loading)return;
+   var before=lib.Current;
+   lib.AdvanceTimer(true);
+   if(lib.Current!=before)CommitSelection();
   }
   void OnDue(){
    if(!running||quit)return;
