@@ -66,10 +66,10 @@ namespace Duo {
    ApplyBrand(dark,DarkPreference("SystemUsesLightTheme",appsDark));
    if(appliedDark==dark)return;
    appliedDark=dark;
-   string[] keys={"Base","Surface","Ink","Muted","Control","Rule","Accent","OnAccent","Tint","Warning","Active","Paused","Outline"};
+   string[] keys={"Base","Surface","Ink","Muted","Control","Rule","Accent","OnAccent","Tint","Warning","Active","Paused","Outline","Paper","Well","Edge","SwitchOn"};
    string[] colors=dark?
-    new[]{"151B20","202930","F4F7F9","B6C5CE","303D46","52636F","8FE0CE","0C302C","203F40","FFB7A7","5BDFB6","FFC66E","43515A"}:
-    new[]{"F8FAFC","E9EFF3","15272F","49606E","FFFFFF","9AACB6","00685D","FFFFFF","D5EFE9","A02D16","008563","BC6508","C6D3DA"};
+    new[]{"151B20","202930","F4F7F9","B6C5CE","303D46","52636F","8FE0CE","0C302C","203F40","FFB7A7","5BDFB6","FFC66E","43515A","1E2931","283842","344650","00766B"}:
+    new[]{"F8FAFC","E9EFF3","15272F","49606E","FFFFFF","9AACB6","00685D","FFFFFF","D5EFE9","A02D16","008563","BC6508","C6D3DA","FFFFFF","E8EFF4","DAE5EB","00766B"};
    for(int i=0;i<keys.Length;i++){
     var brush=new SolidColorBrush((Color)ColorConverter.ConvertFromString("#"+colors[i]));brush.Freeze();window.Resources[keys[i]]=brush;
    }

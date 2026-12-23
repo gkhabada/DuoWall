@@ -646,9 +646,47 @@ namespace Duo {
    Styles(true);Capture("analog-gallery");BackFromWidgets();
    Modify(o=>{o.RestoreEdit(prev);o.Format=2;o.Styles[1]=2;o.Prayers=true;o.City=0;o.Position[0]=new Point(.29,.32);o.Position[1]=new Point(.72,.5);o.Position[3]=new Point(.29,.61);o.Scale=new[]{11,12,10,11};});
    Choose(t,1);Capture("mixed-editor");Styles(true);Capture("calendar-gallery");BackFromWidgets();
+   CheckEditorHeader();
    Radio("Theme1").IsChecked=true;Capture("mixed-light");Radio("Theme2").IsChecked=true;
    Choose(t,0);Modify(o=>o.RestoreEdit(prev));
    Console.WriteLine("Independent styles, 25-150%, reset and undo OK");
+  }
+  void CheckEditorHeader(){
+   var saved=selected.Options.Encode();var width=window.Width;var height=window.Height;
+   var motionBefore=opt.Motion;
+   var maxW=window.MaxWidth;var maxH=window.MaxHeight;
+   window.MaxWidth=Math.Max(maxW,1136);window.MaxHeight=Math.Max(maxH,727);
+   Radio("Effect1").IsChecked=true;
+   window.Width=1136;window.Height=727;
+   var tabs=Get<StackPanel>("ScreenTabs");
+   var root=Get<Grid>("Root");
+   Action<string> click=id=>Btn(id).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Pump(60);
+   Assert(Get<Image>("Brand").IsVisible&&tabs.Children.Count==2&&Txt("WidgetCount").Text=="Включено 3 из 4","editor header");
+   Assert(Math.Abs(tabs.TranslatePoint(new Point(tabs.ActualWidth/2,0),root).X-root.ActualWidth/2)<2,"centered display switch");
+   Assert(tabs.TranslatePoint(new Point(),root).Y<Btn("EditorWall").TranslatePoint(new Point(),root).Y,"editor toolbar");
+   var paths=tabs.Children.Cast<Button>().Select(b=>((System.Windows.Shapes.Path)((StackPanel)b.Content).Children[0]).Data.Bounds).ToArray();
+   Assert(paths[0].Width>paths[0].Height&&paths[1].Width<paths[1].Height,"orientation icons");
+   click("PositionButton");Pump(30);Assert(Get<System.Windows.Controls.Primitives.UniformGrid>("Placement").IsVisible,"positions closed");
+   click("ColorButton");Pump(30);Assert(!Get<System.Windows.Controls.Primitives.UniformGrid>("Placement").IsVisible&&Get<StackPanel>("ColorChoices").IsVisible,"palette");
+   click("ColorButton");click("ExpandEditor");Pump(30);
+   Assert(!Get<Border>("Inspector").IsVisible&&Btn("EditorWall").IsVisible&&tabs.IsVisible,"expanded editor");
+   BackFromWidgets();Pump(30);
+   Assert(editing&&Get<Border>("Inspector").IsVisible,"restore editor");
+   ((Button)tabs.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(30);
+   Assert(selected==tiles[1]&&Txt("WidgetCount").Text=="Включено 0 из 4","display-specific count");
+   ((Button)tabs.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Choose(tiles[0],1);
+   Assert(selected.Options.Encode()==saved,"editor controls changed profile");
+   Radio("Theme1").IsChecked=true;Capture("editor-light");
+   click("SkinPicker");Capture("editor-styles");
+   Assert(Get<Grid>("Gallery").IsVisible&&Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards").Columns==5,"style gallery");
+   click("GalleryClose");Assert(!showStyles&&Get<Grid>("Viewer").IsEnabled,"return from gallery");
+   Radio("Theme2").IsChecked=true;
+   Choose(tiles[0],3);Modify(o=>{o.Styles[3]=9;o.PrayerMode=2;o.Position[3]=new Point(.29,.69);});Capture("editor-dark");
+   Assert(Get<ScrollViewer>("InspectorScroll").ScrollableHeight<1,"room for all four widget rows");
+   UndoPlacement();Assert(selected.Options.Encode()==saved,"restore after dark preview");
+   Radio("Effect"+(int)motionBefore).IsChecked=true;
+   window.MaxWidth=maxW;window.MaxHeight=maxH;window.Width=width;window.Height=height;Choose(tiles[0],1);Pump(50);
   }
   void CheckEditor620(){
    var t=selected;var m=t.Monitor;var old=t.Options.Copy();
@@ -851,6 +889,12 @@ namespace Duo {
     Assert(hit==box||(hit!=null&&box.IsAncestorOf(hit)),"drag target "+i);
    }
    Capture("widgets-three");
+   Assert(Get<StackPanel>("ScreenTabs").Children.Count==3,"missing third display");
+   var toolbar=Get<DockPanel>("ScreenBar");
+   Assert(Btn("UndoPlace").TranslatePoint(new Point(),toolbar).X>=Box("EditorTransition").TranslatePoint(new Point(Box("EditorTransition").ActualWidth,0),toolbar).X,"compact editor toolbar overlap");
+   Btn("SkinPicker").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump(40);
+   Assert(Get<ScrollViewer>("StyleList").IsVisible&&Get<ScrollViewer>("StyleList").ViewportHeight>120,"small style picker");
+   BackFromWidgets();
    string original=selected.Options.Encode();
    for(int id=1;id<=15;id++){
     Styles(true);InspectStyle(id);Compare(true);Compare(false);

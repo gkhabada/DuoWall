@@ -35,23 +35,39 @@ namespace Duo {
 
    candidate=null;showStyles=open&&editing;
    RefreshEditor();
-   if(showStyles){BuildGallery();Get<ScrollViewer>("StyleList").ScrollToHome();}
+   if(showStyles){
+    Txt("GalleryTitle").Text=StyleTitle();
+    Txt("GalleryHint").Text=Label(selected.Monitor)+L.T(" · Выберите стиль для сравнения. Изменится только этот виджет."," · Choose a style to compare. Only this widget changes style.");
+    var close=Btn("GalleryClose");
+    close.ToolTip=L.T("Закрыть стили (Esc)","Close styles (Esc)");
+    AutomationProperties.SetName(close,(string)close.ToolTip);
+    BuildGallery();Get<ScrollViewer>("StyleList").ScrollToHome();close.Focus();
+   }
+  }
+  void GalleryColumns(){
+   var width=Get<ScrollViewer>("StyleList").ActualWidth;
+   Get<UniformGrid>("StyleCards").Columns=width>=940?5:width>=748?4:3;
   }
   void BuildGallery(){
    var cards=Get<UniformGrid>("StyleCards");
-   cards.Children.Clear();cards.Columns=window.ActualWidth>=1140?4:3;
+   cards.Children.Clear();GalleryColumns();
    for(int i=1;i<=WidgetOptions.StyleCount;i++){
     int id=i;
     bool chosen=id==selected.Options.Styles[part];
     var o=selected.Options.Copy();o.Styles[part]=id;
-    var stack=new StackPanel();
-    stack.Children.Add(new Viewbox{Child=StyleArt(selected,o,true),Width=210,Height=118});
-    var row=new DockPanel{Margin=new Thickness(1,8,1,3)};
-    row.Children.Add(Text(i.ToString("00")+"  "+WidgetOptions.Name(i),15,chosen?"Accent":"Ink",true));
+    var stack=new StackPanel{Width=163};
+    var scene=StyleArt(selected,o,true);
+    scene.Clip=new RectangleGeometry(new Rect(0,0,scene.Width,scene.Height),11,11);
+    stack.Children.Add(new Viewbox{Child=scene,Width=163,Height=92});
+    var row=new DockPanel{Margin=new Thickness(1,7,1,1)};
+    var num=Text(i.ToString("00"),12,chosen?"Accent":"Muted");num.Margin=new Thickness(0,0,9,0);
+    row.Children.Add(num);row.Children.Add(Text(WidgetOptions.Name(i),13,chosen?"Accent":"Ink",true));
     stack.Children.Add(row);
     var button=Command("Preset"+i,WidgetOptions.Name(i)+(chosen?L.T(" · текущий"," · current"):""),stack,()=>InspectStyle(id));
-    button.Height=166;button.Padding=new Thickness(4);button.Margin=new Thickness(4);
-    Highlight(button,chosen);cards.Children.Add(button);
+    button.Height=141;button.Padding=new Thickness(3);button.Margin=new Thickness(5);
+    button.SetResourceReference(Button.StyleProperty,"EditorAction");
+    if(chosen)Highlight(button,true);
+    cards.Children.Add(button);
    }
   }
   void InspectStyle(int id){
@@ -98,14 +114,12 @@ namespace Duo {
    if(arranging){
     if(!Modify(o=>o.CopyGeometry(candidate)))return;
    }else if(!zooming&&!Modify(o=>{o.Styles[part]=id;Array.Copy(candidate.Position,o.Position,WidgetOptions.Parts);}))return;
-   Styles(false);Btn("StylesButton").Focus();
+   Styles(false);Btn(fullPreview?"SkinPicker":"StylesButton").Focus();
   }
   void UpdateWidgetArt(){
    if(!editing||selected==null)return;
    if(candidate!=null){Compare(comparing);return;}
    if(showStyles){BuildGallery();return;}
-   var host=Get<Viewbox>("CurrentStyle");
-   host.Child=selected.Image.Source==null?null:StyleArt(selected,selected.Options,true);
    UpdatePlacement();
   }
   // Draw from the selected display's decoded preview. Never open a photo here.
