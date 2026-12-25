@@ -1650,6 +1650,99 @@ namespace Duo {
    running=false;timer.Stop();
    Console.WriteLine("4200 timer steps, overrides, reconnect, rotation, rescans, copies and shortage OK");
   }
+  void CheckPhotoIssues(string root){
+   var folder=Fixtures(root,"formats",81,1);
+   var photo=Local.Preview(Path.Combine(folder,"photo81.bmp"),32);
+   Action<BitmapEncoder,string> encode=(encoder,name)=>{
+    encoder.Frames.Add(BitmapFrame.Create(photo));
+    using(var file=File.Open(Path.Combine(folder,name),FileMode.CreateNew))encoder.Save(file);
+   };
+   encode(new PngBitmapEncoder(),"keys.jpg");
+   encode(new JpegBitmapEncoder(),"coast.png");
+   encode(new BmpBitmapEncoder(),"mountains.jpeg");
+   encode(new PngBitmapEncoder(),"ignore.txt");
+   encode(new JpegBitmapEncoder(),"sea.bmp");
+   foreach(string name in new[]{"keys.jpg","coast.png","mountains.jpeg","sea.bmp"}){
+    string file=Path.Combine(folder,name);
+    var preview=Local.Preview(file,16);
+    Assert(preview.IsFrozen&&preview.PixelWidth==16&&preview.PixelHeight==10,"preview "+name);
+    Assert(Local.Decode(file,32,null,20).PixelWidth==32,"motion "+name);
+   }
+   var dest=Fixtures(root,"copied",1,0);
+   Assert(CopyPhoto(Path.Combine(folder,"keys.jpg"),dest)&&
+    Local.Preview(Path.Combine(dest,"keys.jpg"),32).PixelWidth==32,"import mislabeled photo");
+   Assert(!CopyPhoto(Path.Combine(folder,"ignore.txt"),dest),"import outside allowlist");
+   bool rejected=false;
+   try{Local.Decode(Path.Combine(folder,"ignore.txt"),0);}catch(ImageProblem){rejected=true;}
+   Assert(rejected,"direct preview outside allowlist");
+   var tooWide=BitmapSource.Create(90,10,96,96,PixelFormats.Bgra32,null,new byte[3600],360);
+   var ratio=new PngBitmapEncoder();ratio.Frames.Add(BitmapFrame.Create(tooWide));
+   using(var output=File.Open(Path.Combine(folder,"banner.jpg"),FileMode.CreateNew))ratio.Save(output);
+   File.WriteAllBytes(Path.Combine(folder,"empty.jpg"),new byte[0]);
+   File.WriteAllBytes(Path.Combine(folder,"wrong.png"),new byte[100]);
+   var fake=new byte[100];fake[0]=0x89;fake[1]=0x50;
+   File.WriteAllBytes(Path.Combine(folder,"partial.bmp"),fake);
+   File.WriteAllBytes(Path.Combine(folder,"unfinished.jpg"),new byte[]{137,80,78,71,13,10,26,10}.Concat(new byte[64]).ToArray());
+   Local.CheckDimensions(10000,8000);
+   Local.CheckDimensions(16384,2048);
+   Action<int,int,SkipReason> checkLimit=(w,h,expected)=>{
+    try{Local.CheckDimensions(w,h);}
+    catch(ImageProblem issue){Assert(issue.Reason==expected,"incorrect image limit");return;}
+    throw new Exception("image limit bypassed");
+   };
+   checkLimit(8268,11690,SkipReason.Pixels);
+   checkLimit(16385,2049,SkipReason.Dimensions);
+   checkLimit(81,10,SkipReason.Ratio);
+   checkLimit(0,12,SkipReason.Damaged);
+   var blocked=Path.Combine(folder,"blocked.png");
+   File.WriteAllBytes(blocked,new byte[100]);
+   var bad=new HashSet<string>{blocked};
+   var board=new ScreenBoard(layout,folder,folder,new Dictionary<string,string>(),root,opt,bad);
+   board.Start(null);
+   var index=board.Index;
+   Assert(index.Files.Count==1&&index.Skipped==6&&index.Issues.Count(x=>x.Reason==SkipReason.Format)==2&&
+    index.Issues.Any(x=>x.Reason==SkipReason.Incomplete)&&index.Issues.Any(x=>x.Reason==SkipReason.Ratio)&&
+    index.Issues.Any(x=>x.Reason==SkipReason.Blocked),"shared skips and reasons");
+   Assert(index.Files[folder].Contains(Path.Combine(folder,"keys.jpg"))&&
+    index.Files[folder].All(Library.Extension)&&index.Colors.Count==5,"sniffed image indexing");
+   var cached=new PhotoIndex(new[]{folder},root,bad);
+   Assert(cached.Colors.Samples==0&&cached.Skipped==6,"skip diagnostics on cache hit");
+   var previous=lib;
+   lib=board;Update();ShowSettings(true);Radio("Nav3").IsChecked=true;Pump(160);
+   var info=Btn("SkippedInfo");
+   var hint=(TextBlock)((ToolTip)info.ToolTip).Content;
+   Assert(info.IsVisible&&window.FindName("SkippedList")==null&&hint.Text.Contains("More files: 1")&&
+    hint.Text.Contains("Display 1, Display 2")&&!hint.Text.Contains(folder),"compact tooltip");
+   Radio("Lang2").IsChecked=true;Radio("Theme1").IsChecked=true;Pump(120);
+   var count=Txt("SkippedCount");
+   var summary=Txt("Summary");
+   Assert(count.Text=="     ·     Пропущено — 6"&&count.FontSize==summary.FontSize&&count.FontWeight==summary.FontWeight&&
+    count.Foreground==summary.Foreground&&info.ActualHeight<=summary.ActualHeight+1,"inline skip count");
+   Assert(hint.Text.Contains("Ещё 1")&&hint.Text.Contains("Экран 1, Экран 2"),"localized tooltip");
+   Assert(SkippedPhoto.Describe(SkipReason.Pixels,96652920).Contains("96,7"),"megapixel details");
+   Capture("skipped-ru");
+   var originalY=Btn("PickWide").TranslatePoint(new Point(),window).Y;
+   var dialog=CreateSkippedDialog();
+   dialog.WindowStartupLocation=WindowStartupLocation.Manual;dialog.Left=-16000;dialog.Top=-16000;
+   dialog.ShowActivated=false;dialog.Show();
+   try{
+    Pump(80);
+    var list=(ListBox)LogicalTreeHelper.FindLogicalNode((FrameworkElement)dialog.Content,"SkippedList");
+    Assert(dialog.Title=="Пропущено — 6"&&list.IsVisible&&list.Items.Count==6&&
+     list.Items.Cast<SkipRow>().Any(r=>r.File==blocked&&r.CanReveal),"open list");
+    Assert(list.Items.Cast<SkipRow>().Any(r=>r.Reason.Contains("формат")||r.Reason.Contains("распознать")),"localized skip list");
+    var firstItem=(ListBoxItem)list.ItemContainerGenerator.ContainerFromIndex(0);
+    Assert(firstItem!=null&&firstItem.ActualWidth>300,"skipped row rendering");
+    Assert(Btn("PickWide").TranslatePoint(new Point(),window).Y==originalY,"skip list must not move settings");
+   }finally{dialog.Close();}
+   Radio("Lang1").IsChecked=true;Radio("Theme2").IsChecked=true;Pump(120);
+   Assert(count.Text=="     ·     Skipped — 6"&&hint.Text.Contains("More files: 1"),"English skip details");
+   Capture("skipped-en");
+   lib=previous;Update();
+   Assert(!info.IsVisible&&count.Text.Length==0&&hint.Text.Length==0,"clear stale issues");
+   ShowSettings(false);
+   Console.WriteLine("6.4.3: mismatched image formats, limits, cache and bilingual skip details OK");
+  }
   void FirstRun(){
    window.WindowStartupLocation=WindowStartupLocation.Manual;window.Left=-16000;window.Top=-16000;
    window.ShowInTaskbar=false;window.ShowActivated=false;window.Show();Pump(100);
@@ -1667,6 +1760,7 @@ namespace Duo {
    Assert(!NeedsSetup&&lib.Complete&&opt.Wide==wide&&opt.Tall==wide&&!running,"single shared folder");
    ApplyFolder("Tall",tall);Wait();
    Assert(lib.Complete&&lib.Slots[1].Folder==tall&&!desktop.Captured,"separate folders");
+   CheckPhotoIssues(Directory.CreateDirectory(Path.Combine(profile,"check643")).FullName);
    Assert(!UsableFolder(@"\\invalid\test"),"reject nonlocal import path");
    var export=Path.Combine(profile,"export.txt");
    Local.Write(export,new[]{SettingsHeader}.Concat(opt.Lines()));

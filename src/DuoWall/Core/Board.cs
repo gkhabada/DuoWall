@@ -10,7 +10,8 @@ namespace Duo {
   internal readonly Palette Colors=new Palette();
   internal readonly Dictionary<string,string[]> Files=new Dictionary<string,string[]>(StringComparer.OrdinalIgnoreCase);
   readonly Dictionary<string,string> ids=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
-  internal int Skipped;
+  internal readonly List<SkippedPhoto> Issues=new List<SkippedPhoto>();
+  internal int Skipped{get{return Issues.Count;}}
   internal string Key(string file){
    string key;
    return file!=null&&ids.TryGetValue(file,out key)?key:file;
@@ -18,7 +19,7 @@ namespace Duo {
   internal PhotoIndex(IEnumerable<string> folders,string profile,HashSet<string> blocked){
    Colors.Begin(profile);
    foreach(string path in folders.Distinct(StringComparer.OrdinalIgnoreCase)){
-    Files[path]=Library.Scan(Local.Folder(path),blocked,Colors,ref Skipped);
+    Files[path]=Library.Scan(Local.Folder(path),blocked,Colors,Issues);
    }
    Colors.Finish(true);
    // Only files of the same size can be byte-for-byte copies.

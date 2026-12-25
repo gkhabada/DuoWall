@@ -7,6 +7,48 @@ using System.Text;
 using System.Windows.Media.Imaging;
 
 namespace Duo {
+ // A scan retains only safe, localizable diagnostics, never exception messages.
+ enum SkipReason { Path, NotLocal, Blocked, Access, Read, Incomplete, FileSize, Format, Damaged, Dimensions, Pixels, Ratio }
+ sealed class ImageProblem:IOException {
+  internal readonly SkipReason Reason;
+  internal readonly long Value;
+  internal ImageProblem(SkipReason reason,long value=0):base(SkippedPhoto.Describe(reason,value)){
+   Reason=reason;Value=value;
+  }
+ }
+ sealed class SkippedPhoto {
+  internal readonly string File;
+  internal readonly SkipReason Reason;
+  readonly long value;
+  internal SkippedPhoto(string path,SkipReason reason,long actual=0){File=path;Reason=reason;value=actual;}
+  internal string Message{get{return Describe(Reason,value);}}
+  internal static string Describe(SkipReason reason,long value){
+   switch(reason){
+    case SkipReason.Path:return L.T("Путь длиннее 259 символов.","Path exceeds 259 characters.");
+    case SkipReason.NotLocal:return L.T("Ссылка или файл не хранится локально.","Link or file unavailable offline.");
+    case SkipReason.Blocked:return L.T("Не удалось загрузить фото при показе.","Could not load the photo during playback.");
+    case SkipReason.Access:return L.T("Нет доступа к файлу.","Access denied.");
+    case SkipReason.Read:return L.T("Файл занят или недоступен.","File is busy or unavailable.");
+    case SkipReason.Incomplete:return L.T("Файл пуст или слишком короткий.","Empty or incomplete file.");
+    case SkipReason.FileSize:return L.T("Размер файла превышает 64 МБ.","File exceeds 64 MB.");
+    case SkipReason.Format:return L.T("Не удалось распознать JPEG, PNG или BMP.","Unrecognized format. Expected JPEG, PNG or BMP.");
+    case SkipReason.Dimensions:return L.T("Сторона длиннее 16 384 пикселей.","A side exceeds 16,384 pixels.");
+    case SkipReason.Pixels:
+     if(value<80050000)return L.T("Больше 80 Мп.","Over 80 MP.");
+     var mp=(value/1000000.0).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture);
+     return L.T(mp.Replace('.',',')+" Мп при лимите 80 Мп.",mp+" MP exceeds the 80 MP limit.");
+    case SkipReason.Ratio:return L.T("Соотношение сторон больше 8 к 1.","Aspect ratio exceeds 8 to 1.");
+    default:return L.T("Не удалось декодировать изображение.","Could not decode the image.");
+   }
+  }
+  internal static SkippedPhoto FromError(string file,Exception e){
+   var problem=e as ImageProblem;
+   if(problem!=null)return new SkippedPhoto(file,problem.Reason,problem.Value);
+   if(e is UnauthorizedAccessException)return new SkippedPhoto(file,SkipReason.Access);
+   if(e is IOException&&!(e is FileFormatException))return new SkippedPhoto(file,SkipReason.Read);
+   return new SkippedPhoto(file,SkipReason.Damaged);
+  }
+ }
  static class Local {
   [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]
   static extern bool MoveFileEx(string from,string to,int flags);
@@ -47,24 +89,35 @@ namespace Duo {
     if(!MoveFileEx(tmp,file,9))throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
    }finally{if(File.Exists(tmp))File.Delete(tmp);}
   }
+  internal static void CheckDimensions(int w,int h){
+   if(w<1||h<1)throw new ImageProblem(SkipReason.Damaged);
+   if(w>16384||h>16384)throw new ImageProblem(SkipReason.Dimensions);
+   if((long)w*h>80000000L)throw new ImageProblem(SkipReason.Pixels,(long)w*h);
+   if(Math.Max(w,h)>Math.Min(w,h)*8)throw new ImageProblem(SkipReason.Ratio);
+  }
   public static BitmapSource Decode(string path,int width,Palette analysis=null,int screenHeight=0){
    if(path.Length>=260||path.IndexOf(':',2)>=0)throw new IOException(L.T("Недопустимый путь изображения.","Invalid image path."));
    Folder(Path.GetDirectoryName(path));
-   if(!Ordinary(path))throw new IOException(L.T("Требуется обычный файл изображения.","Choose a regular local image."));
+   if(!Ordinary(path))throw new ImageProblem(SkipReason.NotLocal);
    using(var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)){
-    if(stream.Length<32||stream.Length>67108864)throw new IOException(L.T("Размер файла должен быть до 64 МБ.","Image files must be 64 MB or smaller."));
-    string ext=Path.GetExtension(path).ToLowerInvariant();
-    int sig=stream.ReadByte()*256+stream.ReadByte();stream.Position=0;
+    if(stream.Length<32)throw new ImageProblem(SkipReason.Incomplete);
+    if(stream.Length>67108864)throw new ImageProblem(SkipReason.FileSize);
+    // Keep the extension allowlist. Select a built-in decoder by bytes on this same handle.
+    if(!Library.Extension(path))throw new ImageProblem(SkipReason.Format);
+    int sig=stream.ReadByte()*256+stream.ReadByte();
+    bool jpeg=sig==0xffd8&&stream.ReadByte()==0xff;
+    bool png=sig==0x8950&&stream.ReadByte()==0x4e&&stream.ReadByte()==0x47&&
+     stream.ReadByte()==13&&stream.ReadByte()==10&&stream.ReadByte()==26&&stream.ReadByte()==10;
+    stream.Position=0;
     BitmapDecoder decoder;
     var opt=BitmapCreateOptions.IgnoreColorProfile|BitmapCreateOptions.DelayCreation;
-    if((ext==".jpg"||ext==".jpeg")&&sig==0xffd8)decoder=new JpegBitmapDecoder(stream,opt,BitmapCacheOption.None);
-    else if(ext==".png"&&sig==0x8950)decoder=new PngBitmapDecoder(stream,opt,BitmapCacheOption.None);
-    else if(ext==".bmp"&&sig==0x424d)decoder=new BmpBitmapDecoder(stream,opt,BitmapCacheOption.None);
-    else throw new IOException(L.T("Неверный формат изображения.","Invalid image format."));
+    if(jpeg)decoder=new JpegBitmapDecoder(stream,opt,BitmapCacheOption.None);
+    else if(png)decoder=new PngBitmapDecoder(stream,opt,BitmapCacheOption.None);
+    else if(sig==0x424d)decoder=new BmpBitmapDecoder(stream,opt,BitmapCacheOption.None);
+    else throw new ImageProblem(SkipReason.Format);
     var frame=decoder.Frames[0];
     int w=frame.PixelWidth,h=frame.PixelHeight;
-    if(w<1||h<1||w>16384||h>16384||(long)w*h>80000000L || Math.Max(w,h)>Math.Min(w,h)*8)
-     throw new IOException(L.T("Изображение слишком большое или с необычными пропорциями.","The image is too large or has an unsupported aspect ratio."));
+    CheckDimensions(w,h);
     // Validate the header even on a cache hit. Sample the original through the
     // same read-only handle, so a replacement cannot mix pixels and metadata.
     string key=null;
@@ -250,25 +303,30 @@ namespace Duo {
   public readonly Palette Colors=new Palette();
   public Scene Current;
   public Rotation Cycle;
-  public int Skipped;
+  readonly List<SkippedPhoto> skipped=new List<SkippedPhoto>();
+  public int Skipped{get{return skipped.Count;}}
   public bool Any{get{return Wide.Length+Tall.Length>0;}}
   public bool HasBack{get{return history.Count!=0;}}
-  public static bool Extension(string f){return new[]{".jpg",".jpeg",".png",".bmp"}.Contains(Path.GetExtension(f).ToLowerInvariant());}
+  public static bool Extension(string f){
+   return f.EndsWith(".jpg",StringComparison.OrdinalIgnoreCase)||f.EndsWith(".jpeg",StringComparison.OrdinalIgnoreCase)||
+    f.EndsWith(".png",StringComparison.OrdinalIgnoreCase)||f.EndsWith(".bmp",StringComparison.OrdinalIgnoreCase);
+  }
   public static string Digest(string text){
    using(var sha=System.Security.Cryptography.SHA256.Create())
     return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text)),0,12);
   }
-  internal static string[] Scan(string path,HashSet<string> invalid,Palette Colors,ref int Skipped){
+  internal static string[] Scan(string path,HashSet<string> invalid,Palette Colors,List<SkippedPhoto> skipped){
    var list=new List<string>();
    foreach(string f in Directory.EnumerateFiles(path)){
     if(!Extension(f))continue;
     try{
-     if(f.Length>=260||!Local.Ordinary(f)||invalid.Contains(f)){Skipped++;continue;}
+     if(f.Length>=260){skipped.Add(new SkippedPhoto(f,SkipReason.Path));continue;}
+     if(invalid.Contains(f)){skipped.Add(new SkippedPhoto(f,SkipReason.Blocked));continue;}
      Local.Decode(f,0,Colors);
      list.Add(f);
     }catch(Exception e){
      if(!(e is IOException||e is UnauthorizedAccessException||e is FormatException||e is NotSupportedException||e is ArgumentException||e is COMException))throw;
-     Skipped++;
+     skipped.Add(SkippedPhoto.FromError(f,e));
     }
     if(list.Count>4000)throw new IOException(L.T("Выберите папку, где не более 4 000 изображений.","Choose a folder with up to 4,000 images."));
    }
@@ -279,8 +337,8 @@ namespace Duo {
    options=opt;WidePath=Local.Folder(wide);TallPath=Local.Folder(tall);
    if(index==null){
     Colors.Begin(home);
-    Wide=Scan(WidePath,invalid,Colors,ref Skipped);
-    Tall=String.Equals(WidePath,TallPath,StringComparison.OrdinalIgnoreCase)?Wide:Scan(TallPath,invalid,Colors,ref Skipped);
+    Wide=Scan(WidePath,invalid,Colors,skipped);
+    Tall=String.Equals(WidePath,TallPath,StringComparison.OrdinalIgnoreCase)?Wide:Scan(TallPath,invalid,Colors,skipped);
     Colors.Finish();
    }else{
     Colors=index.Colors;Wide=index.Files[WidePath];Tall=index.Files[TallPath];

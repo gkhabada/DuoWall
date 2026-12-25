@@ -13,7 +13,7 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyProduct("DuoWall")]
 [assembly: AssemblyDescription("Offline wallpapers for multiple displays")]
 [assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("6.4.2.0")]
+[assembly: AssemblyFileVersion("6.4.3.0")]
 [assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
 
 namespace Duo {
@@ -39,6 +39,7 @@ namespace Duo {
    window.MaxHeight=Math.Max(530,SystemParameters.WorkArea.Height);
    window.MaxWidth=Math.Max(815,SystemParameters.WorkArea.Width);
    SetupSettingsNavigation();
+   Click("SkippedInfo",ShowSkippedList);
    Click("DemoZoom",()=>{
     StopDemo();demoLarge=!demoLarge;
     var box=Get<Border>("DemoBox");

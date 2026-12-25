@@ -14,7 +14,7 @@ See the [Privacy policy](PRIVACY.md) for what stays on your PC, what an import o
 
 ## Distributions
 
-The 6.4.2 builds are unsigned. Compare a downloaded package with its SHA-256 entry before running it. A checksum distributed alongside a file can detect a mismatch, but cannot independently establish publisher identity.
+The 6.4.3 builds are unsigned. Compare a downloaded package with its SHA-256 entry before running it. A checksum distributed alongside a file can detect a mismatch, but cannot independently establish publisher identity.
 
 The [Code signing policy](CODE_SIGNING.md) explains how to check the current files and which controls are proposed for future releases. If a hash differs or a claimed signature is missing or invalid, stop before running the file and report the release URL and filename privately.
 

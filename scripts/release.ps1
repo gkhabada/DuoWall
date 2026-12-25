@@ -6,7 +6,7 @@ $work=Join-Path $root ('artifacts\package\'+[guid]::NewGuid().ToString('N'))
 $payload=Join-Path $work 'DuoWall'
 & "$PSScriptRoot\build.ps1" -OutDir $payload
 $ver=(Get-Item "$payload\DuoWall.exe").VersionInfo.FileVersion -replace '\.0$',''
-if($ver -ne '6.4.2'){throw 'Review the product code and version for the next MSI.'}
+if($ver -ne '6.4.3'){throw 'Review the product code and version for the next MSI.'}
 if(!$Destination){$Destination=Join-Path $root "artifacts\release\$ver"}
 if(Test-Path -LiteralPath $Destination){throw 'Use -Destination with a new folder for each release build.'}
 $out=[IO.Directory]::CreateDirectory($Destination).FullName

@@ -258,8 +258,91 @@ namespace Duo {
     var slot=lib.Find(t.Monitor);
     return Label(t.Monitor)+" — "+PhotoCount(slot==null?0:slot.Deck.Length)+
      (overrides.ContainsKey(t.Monitor.Key)?L.T(" (своя папка)"," (custom folder)"):"");
-   }))+
-    (lib.Skipped>0?L.T("     ·     Пропущено — ","     ·     Skipped — ")+lib.Skipped:"");
+   }));
+   UpdateSkippedPhotos(changing||lib==null?null:lib.Index.Issues);
+  }
+
+  sealed class SkipRow {
+   readonly SkippedPhoto issue;
+   readonly string displays;
+   internal SkipRow(SkippedPhoto item,string labels){issue=item;displays=labels;}
+   public string File{get{return issue.File;}}
+   string Name{get{return File.Substring(File.LastIndexOf('\\')+1);}}
+   public string Title{get{return displays+"  ·  "+Name;}}
+   public string Reason{get{return issue.Message;}}
+   public string Action{get{return L.T("Показать в Проводнике","Show in File Explorer");}}
+   public string RevealLabel{get{return Action+" — "+Title;}}
+   public bool CanReveal{get{return issue.Reason!=SkipReason.Path&&issue.Reason!=SkipReason.NotLocal;}}
+   internal string Hint(){
+    var name=Name;
+    if(name.Length>36)name=name.Substring(0,20)+"…"+name.Substring(name.Length-12);
+    return displays+"  ·  "+name+"\n"+Reason;
+   }
+  }
+  List<SkippedPhoto> shownIssues;
+  int shownLanguage;
+  IEnumerable<SkipRow> SkipRows(){
+   var labels=lib.Slots.GroupBy(s=>s.Folder,StringComparer.OrdinalIgnoreCase)
+    .ToDictionary(g=>g.Key,g=>string.Join(", ",g.Select(s=>Label(s.Monitor))),StringComparer.OrdinalIgnoreCase);
+   foreach(var issue in shownIssues){
+    // Avoid Path.GetDirectoryName for paths beyond MAX_PATH.
+    int end=issue.File.LastIndexOf('\\');
+    string folder=issue.File.Substring(0,end==2?3:end);
+    string display;
+    yield return new SkipRow(issue,labels.TryGetValue(folder,out display)?display:folder);
+   }
+  }
+  Window skippedDialog;
+  Window CreateSkippedDialog(){
+   var content=(FrameworkElement)((DataTemplate)window.FindResource("SkippedPrompt")).LoadContent();
+   var dialog=new Window{
+    Owner=window,Title=AutomationProperties.GetName(Btn("SkippedInfo")),Icon=window.Icon,ShowInTaskbar=false,
+    WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,
+    Width=620,SizeToContent=SizeToContent.Height,UseLayoutRounding=true,
+    FontFamily=window.FontFamily,FontSize=window.FontSize,Content=content
+   };
+   dialog.Resources.MergedDictionaries.Add(window.Resources);
+   dialog.SetResourceReference(Window.ForegroundProperty,"Ink");
+   dialog.SetResourceReference(Window.BackgroundProperty,"Surface");
+   var close=(Button)LogicalTreeHelper.FindLogicalNode(content,"CloseSkipped");
+   close.Content=L.T("Закрыть","Close");
+   var list=(ListBox)LogicalTreeHelper.FindLogicalNode(content,"SkippedList");
+   list.ItemsSource=SkipRows().ToList();
+   AutomationProperties.SetName(list,dialog.Title);
+   list.AddHandler(Button.ClickEvent,new RoutedEventHandler((s,e)=>{
+    var button=e.OriginalSource as Button;
+    var row=button==null?null:button.DataContext as SkipRow;
+    if(row!=null&&row.CanReveal)Reveal(row.File);
+   }));
+   return dialog;
+  }
+  void ShowSkippedList(){
+   if(shownIssues==null||skippedDialog!=null)return;
+   ((ToolTip)Btn("SkippedInfo").ToolTip).IsOpen=false;
+   skippedDialog=CreateSkippedDialog();
+   try{skippedDialog.ShowDialog();}finally{skippedDialog=null;}
+  }
+  void UpdateSkippedPhotos(List<SkippedPhoto> issues){
+   if(issues!=null&&issues.Count==0)issues=null;
+   if(shownIssues==issues&&shownLanguage==language)return;
+   if(skippedDialog!=null)skippedDialog.Close();
+   shownIssues=issues;shownLanguage=language;
+   var info=Btn("SkippedInfo");
+   var tip=(ToolTip)info.ToolTip;
+   tip.IsOpen=false;
+   info.Visibility=VisibleIf(issues!=null);
+   var count=issues==null?"":L.T("Пропущено — ","Skipped — ")+issues.Count;
+   Txt("SkippedCount").Text=issues==null?"":"     ·     "+count;
+   var text=(TextBlock)tip.Content;
+   if(issues==null){
+    text.Text="";
+   }else{
+    text.Text=string.Join("\n\n",SkipRows().Take(5).Select(r=>r.Hint()));
+    if(issues.Count>5)text.Text+="\n\n"+L.T("Ещё ","More files: ")+(issues.Count-5);
+    text.Text+=L.T("\n\nНажмите, чтобы открыть список.","\n\nClick to view the list.");
+   }
+   AutomationProperties.SetName(info,count);
+   AutomationProperties.SetHelpText(info,text.Text);
   }
   Forms.ContextMenuStrip trayMenu;
   Forms.ToolStripItem trayPlay,trayExit;

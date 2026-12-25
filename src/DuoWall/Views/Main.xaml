@@ -202,6 +202,41 @@
    <Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="CornerRadius" Value="14"/>
    <Setter Property="Padding" Value="20,16"/><Setter Property="Visibility" Value="Collapsed"/>
   </Style>
+  <DataTemplate x:Key="SkippedPrompt">
+   <DockPanel Margin="16">
+    <Button x:Name="CloseSkipped" DockPanel.Dock="Bottom" Margin="0,12,0,0" HorizontalAlignment="Right" IsCancel="True"/>
+     <ListBox x:Name="SkippedList" MaxHeight="320" Padding="0"
+              ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+              Background="Transparent" BorderThickness="0">
+      <ListBox.ItemContainerStyle>
+       <Style TargetType="ListBoxItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+         <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+          <Border Padding="10,8" Margin="0,1" Background="{DynamicResource Base}" CornerRadius="8">
+           <ContentPresenter HorizontalAlignment="Stretch"/>
+          </Border>
+         </ControlTemplate></Setter.Value>
+        </Setter>
+       </Style>
+      </ListBox.ItemContainerStyle>
+      <ListBox.ItemTemplate>
+       <DataTemplate>
+        <Grid>
+         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+         <StackPanel VerticalAlignment="Center" ToolTip="{Binding File}" ToolTipService.InitialShowDelay="200">
+          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Text="{Binding Reason}" Style="{StaticResource Detail}" Margin="0,2,0,0"/>
+         </StackPanel>
+         <Button Grid.Column="1" Content="{Binding Action}" IsEnabled="{Binding CanReveal}" Margin="10,0,0,0"
+                 Padding="10,0" Height="34" FontSize="13" AutomationProperties.Name="{Binding RevealLabel}"/>
+        </Grid>
+       </DataTemplate>
+      </ListBox.ItemTemplate>
+     </ListBox>
+   </DockPanel>
+  </DataTemplate>
   <DataTemplate x:Key="RestorePrompt">
    <Border Padding="24,22,24,20" Background="{DynamicResource Base}">
     <StackPanel>
@@ -501,7 +536,31 @@
      <Border x:Name="Group3" Style="{StaticResource Group}">
       <StackPanel x:Name="FolderSettings">
        <ContentControl x:Name="Section3" Style="{StaticResource SectionHeading}" Tag="{StaticResource PhotoFoldersIcon}" Content="{DynamicResource LocPhotoFolders}"/>
-       <TextBlock x:Name="Summary" Style="{StaticResource Detail}" Margin="0,0,0,4"/>
+       <WrapPanel Margin="0,0,0,4">
+        <TextBlock x:Name="Summary" Style="{StaticResource Detail}" VerticalAlignment="Center"/>
+        <Button x:Name="SkippedInfo" Visibility="Collapsed" Height="Auto" Padding="0" FontWeight="Normal"
+                Foreground="{DynamicResource Muted}" ToolTipService.InitialShowDelay="200" ToolTipService.ShowDuration="20000">
+         <Button.Template>
+          <ControlTemplate TargetType="Button">
+           <Border Background="Transparent"><ContentPresenter VerticalAlignment="Center"/></Border>
+           <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger>
+           </ControlTemplate.Triggers>
+          </ControlTemplate>
+         </Button.Template>
+         <StackPanel Orientation="Horizontal">
+          <TextBlock x:Name="SkippedCount" Style="{StaticResource Detail}" VerticalAlignment="Center"/>
+          <TextBlock Style="{StaticResource Symbol}" Text="&#xE946;" FontSize="13" Margin="7,3,2,0"/>
+         </StackPanel>
+         <Button.ToolTip>
+          <ToolTip Placement="Bottom" VerticalOffset="4" Padding="12,10" Background="{DynamicResource Control}"
+                   Foreground="{DynamicResource Ink}" BorderBrush="{DynamicResource Outline}">
+           <TextBlock MaxWidth="365" TextWrapping="Wrap" FontFamily="Segoe UI" FontSize="13"/>
+          </ToolTip>
+         </Button.ToolTip>
+        </Button>
+       </WrapPanel>
        <DockPanel Margin="0,8,0,0">
         <Button x:Name="PickWide" AutomationProperties.Name="{DynamicResource LocChooseLandscapeFolder}" DockPanel.Dock="Right" Margin="8,0,0,0" Content="{DynamicResource LocBrowse}"/>
         <Button x:Name="OpenWide" AutomationProperties.Name="{DynamicResource LocOpenLandscapeFolder}" DockPanel.Dock="Right" Margin="8,0,0,0" Content="{DynamicResource LocOpen}"/>

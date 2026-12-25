@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.4.3
+
+- Detect JPEG, PNG and BMP data independently of the supported file extension, without modifying original images.
+- Explain skipped files in Settings → Folders. Keep the inline count with an ⓘ icon. Show up to five reasons on hover and the full list in a separate window on click, with a shortcut to File Explorer.
+
 ## 6.4.2
 
 - Use a single workflow for branch pushes. Release builds run the same tests once and package the application in the same run.

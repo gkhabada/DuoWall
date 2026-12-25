@@ -1,6 +1,6 @@
 # Privacy policy
 
-**DuoWall 6.4.2 · Windows MSI and portable ZIP**
+**DuoWall 6.4.3 · Windows MSI and portable ZIP**
 
 DuoWall runs offline. It does not send your photos, filenames, settings or usage data to the developer, GitHub, SignPath or an analytics service. It has no sign-in, telemetry, automatic crash uploader, remote wallpaper feed or update check.
 
@@ -8,7 +8,7 @@ DuoWall runs offline. It does not send your photos, filenames, settings or usage
 
 | Feature | Local activity |
 | --- | --- |
-| Choose a wallpaper folder | DuoWall lists supported JPEG, PNG and BMP files directly inside the folder, watches for changes and reads images for previews and display. |
+| Choose a wallpaper folder | DuoWall lists supported JPEG, PNG and BMP files directly inside the folder, watches for changes and reads images for previews and display. The skipped file list and reasons stay in memory and are not written to a log. |
 | Choose different images for each display | It reads display identifiers and layout, checks image content for duplicates and tracks the slideshow queue. Color and brightness matching uses local image analysis. Time-based selection uses the system clock. |
 | Add photos or drop files | DuoWall copies accepted files into the selected collection. Copies can retain embedded metadata such as location. Removing the app leaves these copies in place. |
 | Pause and shortcuts | Depending on settings, DuoWall checks power and session state and the foreground window's class and bounds to detect full-screen activity. It registers configured hotkeys with Windows. |

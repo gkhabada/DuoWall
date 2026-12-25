@@ -23,20 +23,26 @@ The demo uses illustrations and simulated display layouts. Wallpaper collections
 
 ## Get started
 
-Choose a file under **Assets** in [DuoWall 6.4.2](https://github.com/gkhabada/DuoWall/releases/tag/v6.4.2) or [build from source](#build-from-source).
+Choose a file under **Assets** in [DuoWall 6.4.3](https://github.com/gkhabada/DuoWall/releases/tag/v6.4.3) or [build from source](#build-from-source).
 
 | Package | What to do |
 | --- | --- |
-| `DuoWall-6.4.2-win-x64.msi` | Install for your account and open DuoWall from Start. |
-| `DuoWall-6.4.2-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
+| `DuoWall-6.4.3-win-x64.msi` | Install for your account and open DuoWall from Start. |
+| `DuoWall-6.4.3-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
 
-**DuoWall 6.4.2 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.4.2-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
+**DuoWall 6.4.3 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.4.3-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
 
 [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
 1. Click **Choose folder** on the [welcome screen](docs/screenshots/welcome.png). Choose a local folder with JPEG, PNG or BMP files. Put them directly in that folder.
 2. Check the preview. In **Settings → Folders**, choose folders by orientation or override the choice for an individual display. Use Windows **Extend** mode for independent backgrounds.
 3. Pick an interval and click **Start**. Closing the window keeps the slideshow running. The tray exit command restores the previous background when available.
+
+### Skipped photos
+
+DuoWall checks the contents of `.jpg`, `.jpeg`, `.png` and `.bmp` files. A PNG named `photo.jpg` works without renaming it. Other extensions are ignored. The limits remain 64 MB, 80 megapixels, 16,384 pixels per side and an aspect ratio of up to 8 to 1.
+
+In **Settings → Folders**, hover over **Skipped** or the ⓘ next to the count to see up to five file names and reasons. Click to open the full list in a separate window and choose **Show in File Explorer**. A folder shared by several monitors is counted once. The list is kept in memory and disappears when no files are skipped.
 
 ## Make it yours
 
@@ -121,7 +127,7 @@ Use 64-bit Windows PowerShell from the repository root with .NET Framework 4.8 i
 .\scripts\release.ps1
 ```
 
-Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.4.2`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
+Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.4.3`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
 
 [Contributing and release checks](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) © 2026 DuoWall contributors
 
