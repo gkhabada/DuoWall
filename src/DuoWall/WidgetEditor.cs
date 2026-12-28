@@ -22,22 +22,41 @@ namespace Duo {
   }
   static Visibility VisibleIf(bool show){return show?Visibility.Visible:Visibility.Collapsed;}
   bool arranging,themePreview,zooming,inspectingOff,partExpanded;
-  void ShowArrangement(bool zoom,bool useTheme=false){
-   if(selected==null||showStyles||!editing)return;
-   var m=selected.Monitor;var o=selected.Options;
-   var next=useTheme?ThemeLayouts.Preview(o,o.Styles[part],m.W,m.H,selected.Light,opt.Fit):
-    zoom?o.Copy():o.Balanced(m.W,m.H,selected.Light,opt.Fit);
-   if(next==null){Status(L.T("Уменьшите виджеты или отключите глубину и повторите.","Reduce sizes or disable depth, then try again."),true);return;}
-   candidate=next;showStyles=true;zooming=zoom;arranging=!zoom;themePreview=useTheme;
+  void ShowArrangement(bool zoom){
+   if(selected==null||showStyles||!editing||!selected.Options.Any)return;
+   candidate=selected.Options.Copy();
+   showStyles=true;zooming=zoom;arranging=!zoom;themePreview=false;
    RefreshEditor();
-   Txt("BrandTitle").Text=(useTheme?WidgetOptions.Name(o.Styles[part]):zoom?PartName(part):L.T("Расстановка","Arrangement"))+"  ·  "+Label(m);
+   Txt("BrandTitle").Text=(zoom?PartName(part):L.T("Расстановка","Arrangement"))+"  ·  "+Label(selected.Monitor);
    Btn("UseStyle").Content=zoom?L.T("Готово","Done"):L.T("Применить","Apply");
+   if(zoom){
+    Txt("StyleHint").Text=L.T("Увеличенный фрагмент. Размер на рабочем столе не изменится.","Detail only. Desktop size stays the same.");
+    Compare(false);Btn("UseStyle").Focus();
+    return;
+   }
    Btn("BeforeStyle").Content=L.T("Сейчас","Current");
-   Btn("AfterStyle").Content=L.T("Новый вид","Preview");
-   Txt("StyleHint").Text=useTheme?L.T("У всех виджетов изменятся стиль, вид, размер и позиция. Можно отменить.","Changes style, format, size and position for all widgets. Undo available."):
-    zoom?L.T("Увеличенный фрагмент. Размер на рабочем столе не изменится.","Detail only. Desktop size stays the same."):
-    L.T("Изменятся позиции и, если нужно, размеры. Можно отменить.","Positions and sizes may change. You can undo this.");
-   Compare(false);Btn("UseStyle").Focus();
+   Btn("AfterStyle").Content=L.T("Авто","Auto");
+   Btn("ThemeLayout").Content=L.T("По теме","Theme layout");
+   PreviewArrangement(false);
+   Btn("AfterStyle").Focus();
+  }
+  void PreviewArrangement(bool theme){
+   if(!arranging||selected==null||candidate==null)return;
+   var m=selected.Monitor;var o=selected.Options;
+   // Always start from the saved widgets, never from the other preview.
+   var next=theme?ThemeLayouts.Preview(o,o.Styles[part],m.W,m.H,selected.Light,opt.Fit):
+    o.Balanced(m.W,m.H,selected.Light,opt.Fit);
+   if(next==null){
+    Compare(true);
+    Status(L.T("Уменьшите виджеты или отключите глубину и повторите.","Reduce sizes or disable depth, then try again."),true);
+    return;
+   }
+   candidate=next;themePreview=theme;
+   Compare(false);
+  }
+  void ZoomWidget(){
+   if(selected==null||!selected.Options.Enabled(part)||selected.Faces[part].Hidden)return;
+   ShowArrangement(true);
   }
   void UndoPlacement(){
    var t=selected;
@@ -57,7 +76,7 @@ namespace Duo {
    var hint=Txt("DragHint");
    if(hint.Tag==null||(bool)hint.Tag!=(mask!=0)){
     hint.Tag=mask!=0;
-    hint.ToolTip=mask==0?L.T("Перетащите виджет. Esc отменяет перемещение.","Drag a widget. Esc cancels the move."):L.T("Попробуйте «Расставить».","Try Arrange.");
+    hint.ToolTip=mask==0?L.T("Перетащите виджет. Esc отменяет перемещение. Двойной щелчок увеличивает виджет.","Drag a widget. Esc cancels the move. Double-click to zoom in."):L.T("Попробуйте «Расставить».","Try Arrange.");
     hint.SetResourceReference(TextBlock.ForegroundProperty,mask==0?"Muted":"Warning");
    }
    hint.Text=mask!=0?L.T("Виджеты пересекаются","Widgets overlap"):
@@ -92,26 +111,22 @@ namespace Duo {
    inspector.Margin=new Thickness(0,0,width<920?14:24,0);
    double space=width-(fullPreview?0:inspector.Width+inspector.Margin.Right);
    bool compact=space<585;
-   Txt("GuideTitle").Visibility=VisibleIf(space>=600);
-   Get<Border>("GuideSymbol").Visibility=VisibleIf(space<600);
+   Txt("GuideTitle").Visibility=VisibleIf(space>=650);
+   Get<Border>("GuideSymbol").Visibility=VisibleIf(space<650);
    var wall=Btn("EditorWall");wall.Width=compact?136:162;
    EditorCommand(wall,"\uE8B1",L.T("Сменить фон","Change photo"),L.T("Сменить фото на выбранном экране","Change the selected display only"));
    Box("EditorTransition").Width=compact?132:147;
    var undo=Btn("UndoPlace");undo.Width=compact?40:116;
    EditorCommand(undo,"\uE7A7",compact?"":L.T("Отменить","Undo"),L.T("Отменить последнее изменение на этом экране","Undo the last edit on this display"));
-   var title=L.T("Расставить автоматически","Arrange automatically");
-   var arrange=Btn("Arrange");arrange.Width=compact?141:238;
-   EditorCommand(arrange,"\uE80A",compact?L.T("Расставить","Arrange"):title,title);
+   var arrange=Btn("Arrange");
+   Grid.SetColumn(arrange,compact?0:1);Grid.SetRow(arrange,compact?1:0);
+   arrange.Margin=compact?new Thickness(0,8,0,0):new Thickness(14,0,0,0);
+   EditorCommand(arrange,"\uE80A",L.T("Расставить","Arrange"),L.T("Сравнить автоматическую расстановку и макет темы","Compare automatic and theme layouts"));
    EditorCommand(Btn("ExpandEditor"),fullPreview?"\uE73F":"\uE740","",fullPreview?L.T("Вернуть панель (Esc)","Restore panel (Esc)"):L.T("Расширить предпросмотр","Expand preview"));
   }
   string StyleTitle(){
    return part==0?L.T("Стили часов","Clock styles"):part==1?L.T("Стили календаря","Calendar styles"):
     part==2?L.T("Стили солнца","Sun styles"):L.T("Стили намазов","Prayer styles");
-  }
-  void TogglePanel(FrameworkElement panel,FrameworkElement other){
-   other.Visibility=Visibility.Collapsed;
-   panel.Visibility=VisibleIf(panel.Visibility!=Visibility.Visible);
-   if(panel.Visibility==Visibility.Visible){panel.UpdateLayout();panel.BringIntoView();}
   }
   sealed class WidgetDrag {
    internal Tile Tile;
@@ -274,15 +289,13 @@ namespace Duo {
    SetupDrag();
    Get<Grid>("Root").SizeChanged+=(s,e)=>{if(e.WidthChanged)EditorLayout();};
    Click("ExpandEditor",()=>{fullPreview=!fullPreview;EditorLayout();});
-   Click("PositionButton",()=>TogglePanel(Get<DockPanel>("PositionPanel"),Get<StackPanel>("ColorPanel")));
-   Click("ColorButton",()=>TogglePanel(Get<StackPanel>("ColorPanel"),Get<DockPanel>("PositionPanel")));
    Click("UndoPlace",UndoPlacement);
    Click("EditorWall",()=>{if(editing&&!showStyles&&selected!=null)Single(selected.Monitor);});
    Click("Arrange",()=>ShowArrangement(false));
-   Click("ThemeLayout",()=>ShowArrangement(false,true));
-   Click("ZoomPart",()=>ShowArrangement(true));
+   Click("ThemeLayout",()=>PreviewArrangement(true));
    Click("ResetSize",()=>Modify(o=>o.Scale[part]=WidgetOptions.Normal));
    Click("ResetOpacity",()=>Modify(o=>o.Opacity[part]=100));
+   Click("ResetBackground",()=>Modify(o=>o.BackgroundOpacity[part]=100));
    Click("SameStyle",()=>Modify(o=>o.Style=o.Styles[part]));
    Click("PrevSkin",()=>ShiftStyle(-1));
    Click("NextSkin",()=>ShiftStyle(1));
@@ -297,12 +310,11 @@ namespace Duo {
    Click("WidgetsButton",()=>EditWidgets(!editing));
    Click("UseStyle",AcceptStyle);
    Click("BeforeStyle",()=>Compare(true));
-   Click("AfterStyle",()=>Compare(false));
+   Click("AfterStyle",()=>{if(arranging)PreviewArrangement(false);else Compare(false);});
 
    Click("DemoButton",PlayDemo);
    SetupTownSearch();Click("PlacePicker",ChooseTown);
    Box("Depth").Click+=(s,e)=>Modify(o=>o.Depth=Box("Depth").IsChecked==true);
-   Box("WidgetPlate").Click+=(s,e)=>Modify(o=>o.Plates[part]=Box("WidgetPlate").IsChecked==true);
    Box("Seconds").Click+=(s,e)=>Modify(o=>o.Seconds=Box("Seconds").IsChecked==true);
 
    var slider=Get<Slider>("WidgetSize");
@@ -316,22 +328,36 @@ namespace Duo {
    };
    slider.LostMouseCapture+=(s,e)=>CommitSize();
 
-   var opacity=Get<Slider>("WidgetOpacity");
-   opacity.ValueChanged+=(s,e)=>{
-    if(syncing||selected==null||!editing)return;
-    int percent=(int)Math.Round(opacity.Value);
-    Txt("OpacityValue").Text=percent+" %";
-    // During a drag update only the visual. Keep hit targets, layout and the profile intact.
-    selected.Faces[part].Opacity=percent/100.0;
-    if(!opacity.IsMouseCaptureWithin)CommitOpacity();
-   };
-   opacity.LostMouseCapture+=(s,e)=>CommitOpacity();
+   BindOpacity("WidgetOpacity","OpacityValue",false);
+   BindOpacity("BackgroundOpacity","BackgroundValue",true);
    RefreshEditor();
   }
-  void CommitOpacity(){
+  void BindOpacity(string key,string label,bool background){
+   var slider=Get<Slider>(key);
+   slider.ValueChanged+=(s,e)=>{
+    if(syncing||selected==null||!editing)return;
+    int percent=(int)Math.Round(slider.Value);
+    Txt(label).Text=percent+" %";
+    // Preview just this face. Keep hit targets, layout and the profile intact.
+    var t=selected;
+    if(!background)t.Faces[part].Opacity=percent/100.0;
+    if(!slider.IsMouseCaptureWithin){CommitOpacity(slider,background);return;}
+    if(!background||!t.Options.Enabled(part))return;
+    var draft=t.Options.Copy();
+    draft.BackgroundOpacity[part]=percent;
+    var m=t.Monitor;
+    var area=draft.Bounds(part,m.W,m.H,t.Light,opt.Fit);
+    t.Faces[part].Configure(draft,part,t.Light,area,m.W,m.H,opt.Fit,matte);
+   };
+   slider.LostMouseCapture+=(s,e)=>CommitOpacity(slider,background);
+  }
+  void CommitOpacity(Slider slider,bool background){
    if(syncing||!editing||selected==null||!tiles.Contains(selected))return;
-   int percent=(int)Math.Round(Get<Slider>("WidgetOpacity").Value);
-   if(widgets.Get(selected.Monitor).Opacity[part]!=percent)Modify(o=>o.Opacity[part]=percent);
+   int percent=(int)Math.Round(slider.Value);
+   var current=widgets.Get(selected.Monitor);
+   if(background){
+    if(current.BackgroundOpacity[part]!=percent)Modify(o=>o.BackgroundOpacity[part]=percent);
+   }else if(current.Opacity[part]!=percent)Modify(o=>o.Opacity[part]=percent);
   }
   void CommitSize(){
    if(syncing||!editing||selected==null||!tiles.Contains(selected))return;
@@ -352,7 +378,7 @@ namespace Duo {
   }
   void EditWidgets(bool open){
    if(open&&(tiles.Count==0||NeedsSetup||SettingsOpen))return;
-   fullPreview=partExpanded=inspectingOff=false;CloseDetails();editing=open;Styles(false);
+   fullPreview=partExpanded=inspectingOff=false;editing=open;Styles(false);
    Btn("WidgetsButton").Focus();
   }
   void RefreshEditor(){
@@ -393,6 +419,7 @@ namespace Duo {
     finish.ToolTip=null;AutomationProperties.SetName(finish,(string)finish.Content);
    }
    Btn("BeforeStyle").Visibility=Btn("AfterStyle").Visibility=VisibleIf(!zooming);
+   Btn("ThemeLayout").Visibility=VisibleIf(arranging);
    Btn("UseStyle").Visibility=VisibleIf(candidate!=null);
    Get<ScrollViewer>("ToolStrip").Visibility=off;
    Get<Border>("PlayerBar").Visibility=off;
@@ -414,15 +441,10 @@ namespace Duo {
    BuildInspector();
    Choose(selected,part,inspectingOff,partExpanded);
   }
-  void CloseDetails(){
-   Get<DockPanel>("PositionPanel").Visibility=Visibility.Collapsed;
-   Get<StackPanel>("ColorPanel").Visibility=Visibility.Collapsed;
-  }
   void Choose(Tile t,int index,bool inspect=false,bool expand=true){
    inspectingOff=inspect;
    partExpanded=expand;
    bool change=selected!=t;
-   if(!expand||change||part!=index)CloseDetails();
    selected=t;part=index;
    if(change)ArrangeTiles();
    if(!inspect&&!t.Options.Enabled(part)){
@@ -478,6 +500,7 @@ namespace Duo {
     box.MouseLeftButtonDown+=(s,e)=>{
      if(!editing||showStyles||drag!=null)return;
      e.Handled=true;Choose(t,index);
+     if(e.ClickCount==2&&!face.Hidden){Guard(ZoomWidget);return;}
      if(index==2&&t.Options.Docked)return;
      Vector offset=e.GetPosition(t.Overlay)-new Point(Canvas.GetLeft(box)+box.Width/2,Canvas.GetTop(box)+box.Height/2);
      if(box.CaptureMouse())BeginDrag(t,index,offset);
@@ -516,7 +539,7 @@ namespace Duo {
     box.Width=r.Width*sx;box.Height=r.Height*sy;Canvas.SetLeft(box,r.Left*sx);Canvas.SetTop(box,r.Top*sy);
     if(current){
      int style=o.Styles[i];
-     bool card=o.Plates[i]&&!(i==0&&(o.Analog&&style==1||!o.Analog&&style==3));
+     bool card=o.HasBackground(i)&&!(i==0&&(o.Analog&&style==1||!o.Analog&&style==3));
      double radius=card?ThemeLayouts.PanelRadius(style)*box.Width/224+1:5;
      box.CornerRadius=new CornerRadius(Math.Min(radius,Math.Min(box.Width,box.Height)/2));
     }
@@ -533,7 +556,6 @@ namespace Duo {
     if(parts[0]!=null&&o.Clock){
      var hidden=o.Depth&&t.Faces[0].Hidden;
      rowNames[0].Text=PartName(0)+(hidden?L.T(" · скрыты"," · hidden"):"");
-     if(part==0)Btn("ZoomPart").IsEnabled=!hidden;
     }
    }
   }
@@ -582,14 +604,16 @@ namespace Duo {
     b.Height=36;b.Width=tiles.Count>2?104:130;b.Padding=new Thickness(0);tabs.Children.Add(b);
    }
    Get<ScrollViewer>("InspectorScroll").ScrollToHome();
-   Btn("ColorButton").ToolTip=L.T("Цвет виджета","Widget color");
    Box("EditorTransition").Content=L.T("Переход","Transition");
    Box("EditorTransition").ToolTip=L.T("Эффекты DuoWall на всех экранах. Если слой занят значками, фон меняет Windows.","DuoWall effects on all screens. Windows handles the transition where icons share the layer.");
-   Btn("ZoomPart").Content=L.T("Крупнее","Zoom in");
-   Btn("ZoomPart").ToolTip=L.T("Увеличить виджет в предпросмотре","Zoom in on the widget preview");
    Btn("ResetSize").ToolTip=L.T("Вернуть 100 %","Reset to 100%");
    Btn("ResetOpacity").ToolTip=L.T("Вернуть непрозрачность 100 %","Reset opacity to 100%");
    Txt("OpacityLabel").Text=L.T("Непрозрачность","Opacity");
+   Btn("ResetBackground").ToolTip=L.T("Вернуть непрозрачность фона 100 %","Reset background opacity to 100%");
+   Txt("BackgroundLabel").Text=L.T("Непрозрачность фона","Background opacity");
+   var background=Get<Slider>("BackgroundOpacity");
+   AutomationProperties.SetName(background,Txt("BackgroundLabel").Text);
+   background.ToolTip=L.T("Меняет только фон. 0 % скрывает его, 100 % возвращает фон стиля.","Only affects the background. Set 0% to hide it or 100% to restore the original style.");
    var opacity=Get<Slider>("WidgetOpacity");
    AutomationProperties.SetName(opacity,Txt("OpacityLabel").Text);
    opacity.ToolTip=L.T("Меньше — прозрачнее. Меняет весь виджет вместе с фоном.","Lower values fade the whole widget, including its background.");
@@ -598,18 +622,15 @@ namespace Duo {
    Btn("SameStyle").ToolTip=L.T("Применить этот стиль ко всем четырём виджетам только на этом экране","Use this style for all four widgets on this display only");
    Btn("PrevSkin").ToolTip=L.T("Предыдущий стиль","Previous style");
    Btn("NextSkin").ToolTip=L.T("Следующий стиль","Next style");
-   foreach(string key in new[]{"PrevSkin","NextSkin","ResetSize","ResetOpacity","SameStyle","ColorButton"})AutomationProperties.SetName(Btn(key),(string)Btn(key).ToolTip);
-   Txt("StyleLabel").Text=L.T("Стиль","Style");
+   foreach(string key in new[]{"PrevSkin","NextSkin","ResetSize","ResetOpacity","ResetBackground","SameStyle"})AutomationProperties.SetName(Btn(key),(string)Btn(key).ToolTip);
    Btn("StylesButton").ToolTip=L.T("Открыть все стили","Open all styles");
-   Box("WidgetPlate").Content=L.T("Показывать фон","Show background");
    Box("Seconds").Content=L.T("Показывать секунды","Show seconds");
-   Txt("ColorLabel").Text=L.T("Цвет виджета","Widget color");
    var rows=Get<StackPanel>("PartRows");rows.Children.Clear();
    string[] glyphs={"\uE823","\uE787","\uE706","\uE708"};
    for(int i=0;i<WidgetOptions.Parts;i++){
     int index=i;
     string name=PartName(i);
-    var row=new DockPanel{Margin=new Thickness(0,3,0,3)};
+    var row=new DockPanel{Margin=new Thickness(0,2,0,2)};
     var toggle=enabledParts[i]=new CheckBox{Margin=new Thickness(10,0,0,0),VerticalAlignment=VerticalAlignment.Center};
     toggle.SetResourceReference(CheckBox.StyleProperty,"EditorSwitch");
     toggle.Click+=(s,e)=>TogglePart(index,toggle.IsChecked==true);
@@ -627,6 +648,13 @@ namespace Duo {
     labels.Children.Add(rowStyles[i]=Text("",13,"Muted"));content.Children.Add(labels);
     edit.Content=content;edit.Height=58;edit.Padding=new Thickness(1);
     edit.PreviewKeyDown+=(s,e)=>{
+     if(e.Key==Key.Enter&&Keyboard.Modifiers==ModifierKeys.Control){
+      e.Handled=true;
+      if(!e.IsRepeat&&selected.Options.Enabled(index)&&!selected.Faces[index].Hidden){
+       Choose(selected,index);Guard(ZoomWidget);
+      }
+      return;
+     }
      if(!partExpanded||index!=part||(index==2&&selected.Options.Docked)||!selected.Options.Enabled(index))return;
      int dx=e.Key==Key.Left?-1:e.Key==Key.Right?1:0;
      int dy=e.Key==Key.Up?-1:e.Key==Key.Down?1:0;
@@ -651,24 +679,6 @@ namespace Duo {
    ModeButtons("DateModes",new[]{L.T("Дата","Date"),L.T("Неделя","Week"),L.T("Месяц","Month")},(o,i)=>o.Format=i);
    ModeButtons("SunModes",new[]{L.T("Под часами","Below clock"),L.T("Шкала","Line"),L.T("Дуга","Arc")},(o,i)=>o.SunMode=i);
    ModeButtons("PrayerModes",new[]{L.T("Ближайший","Next"),L.T("Строка","Row"),L.T("Список","List")},(o,i)=>o.PrayerMode=i);
-   var colors=Get<StackPanel>("ColorChoices");colors.Children.Clear();
-   string[] names=L.T("Авто Белый Тёмный Мята Золото Розовый","Auto White Dark Mint Gold Rose").Split(' ');
-   for(int i=0;i<names.Length;i++){
-    int index=i;
-    var dot=new System.Windows.Shapes.Ellipse{Width=21,Height=21,Fill=new SolidColorBrush(WidgetFace.Colors[i]),StrokeThickness=1};
-    dot.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,"Rule");
-    var b=Command("Color"+i,names[i],i==0?(object)names[i]:dot,()=>Modify(n=>n.Colors[part]=index));
-    b.Padding=new Thickness(1);b.Width=i==0?60:34;b.Height=34;b.Margin=new Thickness(0,0,3,0);colors.Children.Add(b);
-   }
-   var grid=Get<UniformGrid>("Placement");grid.Children.Clear();
-   var titles=L.T("Сверху слева|Сверху по центру|Сверху справа|Слева|По центру|Справа|Снизу слева|Снизу по центру|Снизу справа",
-    "Top left|Top center|Top right|Middle left|Center|Middle right|Bottom left|Bottom center|Bottom right").Split('|');
-   for(int i=0;i<9;i++){
-    int index=i;
-    var b=Command("Place"+index,titles[i],new System.Windows.Shapes.Ellipse{Width=6,Height=6},()=>Modify(o=>o.Position[part]=Anchor(o,index)));
-    ((FrameworkElement)b.Content).SetResourceReference(System.Windows.Shapes.Shape.FillProperty,"Muted");
-    b.Padding=new Thickness(0);b.Height=24;b.Margin=new Thickness(1);grid.Children.Add(b);
-   }
   }
   sealed class TownRow {
    internal DayTimes Place;
@@ -752,13 +762,6 @@ namespace Duo {
    CloseTown();
    if(valid)Modify(o=>o.ChooseCity(row.Place.Id,row.Prayer));
   }
-  Point Anchor(WidgetOptions o,int index){
-   double w=selected.Frame.Width,h=selected.Frame.Height;
-   if(!(w>0&&h>0))return new Point(.5,.5);
-   var r=o.Bounds(part,w,h);
-   double dx=Math.Max(0,w*.45-r.Width/2),dy=Math.Max(0,h*.45-r.Height/2);
-   return new Point(.5+(index%3-1)*dx/w,.5+(index/3-1)*dy/h);
-  }
   void ModeButtons(string name,string[] labels,Action<WidgetOptions,int> change){
    var group=Get<Panel>(name);group.Children.Clear();
    for(int i=0;i<labels.Length;i++){
@@ -775,7 +778,6 @@ namespace Duo {
   static void Mark(Panel group,int index){
    for(int i=0;i<group.Children.Count;i++){
     var b=(Button)group.Children[i];
-    if(group.Name=="Placement"||group.Name=="ColorChoices"){Highlight(b,i==index);continue;}
     b.SetResourceReference(Button.ForegroundProperty,i==index?"Accent":"Muted");
     b.Background=Brushes.Transparent;b.BorderBrush=Brushes.Transparent;
     if(i==index){
@@ -806,7 +808,7 @@ namespace Duo {
     var rows=Get<StackPanel>("PartRows");var controls=Get<StackPanel>("PartControls");
     bool movePanel=rows.Children.IndexOf(controls)!=part+1;
     bool reveal=partExpanded&&(movePanel||controls.Visibility!=Visibility.Visible);
-    if(movePanel){CloseDetails();rows.Children.Remove(controls);rows.Children.Insert(part+1,controls);}
+    if(movePanel){rows.Children.Remove(controls);rows.Children.Insert(part+1,controls);}
     controls.Visibility=VisibleIf(partExpanded);
     int style=o.Styles[part];
     Txt("StyleName").Text=WidgetOptions.Name(style);
@@ -825,18 +827,13 @@ namespace Duo {
      rowStyles[i].Visibility=VisibleIf(!open);
      parts[i].ToolTip=help+" "+PartName(i).ToLowerInvariant();
      AutomationProperties.SetName(parts[i],(string)parts[i].ToolTip);
+     AutomationProperties.SetHelpText(parts[i],on?L.T("Ctrl+Enter увеличивает виджет в предпросмотре.","Ctrl+Enter zooms in on the widget preview."):"");
     }
 
     Get<UniformGrid>("ClockModes").Visibility=VisibleIf(part==0);
     Mark(Get<UniformGrid>("ClockModes"),o.Analog?1:0);
-    Btn("ZoomPart").IsEnabled=!inspectOff&&!t.Faces[part].Hidden;
     Btn("UndoPlace").IsEnabled=t.Undo!=null;
-    Btn("Arrange").IsEnabled=count>1;
-    var layoutButton=Btn("ThemeLayout");
-    layoutButton.Visibility=VisibleIf(partExpanded);
-    layoutButton.IsEnabled=o.Any;
-    EditorCommand(layoutButton,"\uE8A9",L.T("Макет темы","Theme layout"),
-     L.T("Посмотреть макет «"+WidgetOptions.Name(style)+"» для всех виджетов экрана","Preview "+WidgetOptions.Name(style)+" for all widgets on this display"));
+    Btn("Arrange").IsEnabled=o.Any;
     Txt("EnableHelp").Text=L.T("Включите виджет переключателем справа.","Use the switch to enable the widget.");
     Txt("EnableHelp").Visibility=VisibleIf(inspectOff);
     string description=part==2?L.T("Восход и закат","Sunrise and sunset"):part==3?L.T("Время намазов","Prayer times"):part==1?L.T("Вид календаря","Calendar view"):o.Analog?L.T("Стрелочные часы","Analog clock"):L.T("Формат времени","Time format");
@@ -865,7 +862,6 @@ namespace Duo {
     Box("Depth").IsChecked=o.Depth;
     Txt("DepthHelp").Visibility=VisibleIf(part==0&&o.Depth&&o.Clock);
     if(o.Depth&&o.Clock)DepthHint(t);
-    Box("WidgetPlate").IsChecked=o.Plates[part];
     Box("Seconds").Visibility=VisibleIf(part==0);Box("Seconds").IsChecked=o.Seconds;
 
     Txt("ScaleLabel").Text=L.T("Размер","Size");
@@ -874,14 +870,8 @@ namespace Duo {
     slider.Value=o.Scale[part];Txt("ScaleValue").Text=WidgetOptions.Sizes[o.Scale[part]]+" %";
     Get<Slider>("WidgetOpacity").Value=o.Opacity[part];
     Txt("OpacityValue").Text=o.Opacity[part]+" %";
-    Mark(Get<StackPanel>("ColorChoices"),o.Colors[part]);
-    bool place=!inspectOff&&!(part==2&&o.Docked);
-    Get<UniformGrid>("Placement").Visibility=VisibleIf(place);
-    Btn("PositionButton").IsEnabled=!inspectOff;
-    if(part==2&&o.Docked)
-     EditorCommand(Btn("PositionButton"),"\uE71E",L.T("Под часами","Docked"),L.T("Солнце следует за часами","Sun follows the clock"));
-    else EditorCommand(Btn("PositionButton"),"\uE80A",L.T("Положение","Position"),L.T("Положение виджета","Widget position"));
-    if(inspectOff)Get<DockPanel>("PositionPanel").Visibility=Visibility.Collapsed;
+    Get<Slider>("BackgroundOpacity").Value=o.BackgroundOpacity[part];
+    Txt("BackgroundValue").Text=o.BackgroundOpacity[part]+" %";
     UpdatePlacement();
     if(reveal){
      var scroll=Get<ScrollViewer>("InspectorScroll");
@@ -892,10 +882,6 @@ namespace Duo {
   }
   void UpdatePlacement(){
    if(!editing||showStyles||selected==null)return;
-   var o=selected.Options;
-   int mark=-1;
-   for(int i=0;i<9;i++)if((o.Position[part]-Anchor(o,i)).Length<.002)mark=i;
-   Mark(Get<UniformGrid>("Placement"),mark);
    CheckOverlap(selected);
    Txt("DesktopHint").Text=appliedPhotos==null?L.T("Для вывода на рабочий стол запустите показ","Start the slideshow to show widgets on the desktop"):
     L.T("Только под значками рабочего стола","Behind desktop icons only");

@@ -91,7 +91,9 @@ namespace Duo {
    }
    if(auto)fg=dark?(id==8?Pine:Dark):White;
    markerInk=dark&&id!=3?White:Dark;
-   if(!opt.Plates[part]){
+   int background=opt.BackgroundOpacity[part];
+   if(background>0&&background<100)dc.PushOpacity(background/100.0);
+   if(background==0){
     if(auto)fg=bright?Dark:White;
    }else if(id==8){
     if(part==0&&opt.Analog){
@@ -104,6 +106,7 @@ namespace Duo {
    else if(part==1&&opt.Format==2||part==3&&opt.PrayerMode!=0)
     PanelBox(w,h,cardRadius,dark?ClearPaper:Night[id-1]);
    else if(id!=7||part!=2)dc.DrawRectangle(dark?LightShade:DarkShade,null,new Rect(-size.Width/2,-size.Height/2,size.Width,size.Height));
+   if(background>0&&background<100)dc.Pop();
    if(part==0)ThemeClock(id,dark);
    else if(part==1)ThemeCalendar(id,dark);
    else if(part==2)SunPath(id);

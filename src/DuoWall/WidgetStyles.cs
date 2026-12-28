@@ -66,7 +66,16 @@ namespace Duo {
   void Compare(bool before){
    if(candidate==null)return;
    comparing=before;
-   Highlight(Btn("BeforeStyle"),before);Highlight(Btn("AfterStyle"),!before);
+   Highlight(Btn("BeforeStyle"),before);Highlight(Btn("AfterStyle"),!before&&!themePreview);
+   Btn("UseStyle").IsEnabled=!(arranging&&before);
+   if(arranging){
+    Highlight(Btn("ThemeLayout"),!before&&themePreview);
+    string name=WidgetOptions.Name(selected.Options.Styles[part]);
+    Txt("StyleHint").Text=before?L.T("Текущее расположение виджетов.","Current widget positions."):
+     themePreview?L.T("«"+name+"» изменит стиль, формат, размер и положение всех четырёх виджетов.",
+      name+" changes the style, format, size and position of all four widgets."):
+     L.T("Стили сохранятся. Если места мало, виджеты станут меньше.","Styles stay the same. Widgets may shrink to fit.");
+   }
    var host=Get<Viewbox>("StylePreview");
    var preview=before?selected.Options:candidate;
    if(!arranging&&!zooming){
@@ -99,7 +108,7 @@ namespace Duo {
    else if(editing)parts[part].Focus();
   }
   void AcceptStyle(){
-   if(candidate==null)return;
+   if(candidate==null||arranging&&comparing)return;
    int id=candidate.Styles[part];
    if(arranging){
     if(!Modify(o=>{

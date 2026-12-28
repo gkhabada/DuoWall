@@ -21,6 +21,7 @@ namespace Duo {
    readonly WidgetOptions opt;
    readonly int style;
    readonly bool dark,halo;
+   readonly double backgroundAlpha;
    readonly DateTime now;
    readonly CultureInfo culture;
    DrawingContext c;
@@ -91,7 +92,8 @@ namespace Duo {
    void end(){c.Pop();}
    internal Panel(WidgetFace face,int id,int color,bool darkInk){
     owner=face;opt=face.opt;now=face.now;c=face.dc;culture=face.culture;style=id;
-    halo=!opt.Plates[face.part];
+    backgroundAlpha=opt.BackgroundOpacity[face.part]/100.0;
+    halo=backgroundAlpha==0;
     dark=color!=0||halo||ThemeLayouts.SharedTone(id)?!darkInk:id==3;
     reverse=dark?Dark:White;
     switch(id){
@@ -215,7 +217,14 @@ namespace Duo {
    internal void Draw(int part,double h){
     int mode=part==0?(opt.Analog?2:opt.Twelve?1:0)+(opt.Seconds?3:0):
      part==1?6+opt.Format:part==2?9+opt.SunMode:12+opt.PrayerMode;
-    if(!halo&&!(style==3&&part==0&&!opt.Analog))Background(mode,h);
+    // Composite the frost, paper, artwork, rim and dial as one layer. Keep text,
+    // hands, highlights and the clock animation outside this opacity scope.
+    if(!halo&&(style!=3||part==0&&opt.Analog)){
+     BeginBackground();
+     Background(mode,h);
+     if(part==0&&opt.Analog)DialSurface(h/2);
+     EndBackground();
+    }
     switch(part){
      case 0:Clock(h);break;
      case 1:Calendar(h);break;
@@ -223,6 +232,8 @@ namespace Duo {
      case 3:Prayer(h);break;
     }
    }
+   void BeginBackground(){if(backgroundAlpha<1)c.PushOpacity(backgroundAlpha);}
+   void EndBackground(){if(backgroundAlpha<1)c.Pop();}
    void Background(int id,double h){
     double radius=ThemeLayouts.PanelRadius(style);
     double inset=LandscapePanel||Poster||Orbit||Camellia||HoneyMeadow||PanoramaPanel||AuroraIce?.5:style==1?.45:style==2?.4:style==5?.55:style==6?.4:.3;

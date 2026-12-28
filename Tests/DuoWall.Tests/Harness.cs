@@ -334,7 +334,7 @@ namespace Duo {
    var b=M(@"\\?\DISPLAY#GSM1234#other",1920,0,true);
    var fresh=M(@"\\?\DISPLAY#DEL4098#new",1000,0,true);
    var x=new WidgetOptions{Style=17,Clock=false,Calendar=true,Sun=true,Prayers=true,DigitEffect=3};
-   x.Styles[1]=10;x.Scale[1]=25;x.Plates[2]=false;x.Position[0]=new Point(.75,.11);
+   x.Styles[1]=10;x.Scale[1]=25;x.BackgroundOpacity[2]=43;x.Position[0]=new Point(.75,.11);
    var y=new WidgetOptions{Style=4,Clock=true,Calendar=false,Analog=true};
    string first=a.Key+"|"+x.Encode(),second=b.Key+"|"+y.Encode();
    File.WriteAllLines(file,new[]{first,second});
@@ -388,7 +388,7 @@ namespace Duo {
    File.WriteAllBytes(path,System.Text.Encoding.UTF8.GetBytes(first+"\r\n"+second+"\r\n"+second+"\r\n").Concat(new byte[]{255}).ToArray());
    store=new WidgetStore(partial);
    Assert(!store.Damaged&&store.Partial&&store.Get(a).Style==17&&store.Get(b).Style!=4,"duplicate and invalid UTF8 isolation");
-   File.WriteAllText(path,first+"\r\n"+b.Key+"|v6:newer");
+   File.WriteAllText(path,first+"\r\n"+b.Key+"|v7:newer");
    bool blocked=false;
    try{store.Save(a,x);}catch(IOException){blocked=true;}
    Assert(blocked&&store.Damaged&&File.ReadAllText(path).EndsWith("newer"),"external edit protection");
@@ -824,12 +824,23 @@ namespace Duo {
    foreach(string invalid in new[]{"19","101","-1","1.5","","99999999999999"})
     Assert(WidgetOptions.Parse(encoded.Substring(0,encoded.LastIndexOf(',')+1)+invalid)==null,"invalid opacity "+invalid);
    Assert(WidgetOptions.Parse(encoded+",20")==null&&WidgetOptions.Parse(encoded.Substring(0,encoded.LastIndexOf(',')))==null,"opacity field count");
+   copy.BackgroundOpacity[2]=0;
+   var upgraded=WidgetOptions.Parse(copy.Encode());
+   Assert(upgraded.BackgroundOpacity.SequenceEqual(new[]{100,100,0,100})&&upgraded.Opacity.SequenceEqual(copy.Opacity),"v5 background migration");
+   copy.BackgroundOpacity=new[]{0,1,55,100};
+   var mixed=copy.Encode();
+   Assert(mixed.StartsWith("v6:")&&WidgetOptions.Parse(mixed).Encode()==mixed,"mixed opacity round trip");
+   var changed=copy.Copy();changed.BackgroundOpacity[2]=33;
+   Assert(copy.BackgroundOpacity[2]==55,"background copied by reference");
+   foreach(string invalid in new[]{"101","-1","1.5","","99999999999999"})
+    Assert(WidgetOptions.Parse(mixed.Replace(",0,1,55,100,",",0,1,"+invalid+",100,"))==null,"invalid background "+invalid);
+   Assert(WidgetOptions.Parse(mixed+",0")==null&&WidgetOptions.Parse(mixed.Substring(0,mixed.LastIndexOf(',')))==null,"background field count");
    var face=new WidgetFace();
    var at=new DateTime(2026,12,28,8,49,0);
    for(int id=1;id<=WidgetOptions.StyleCount;id++)for(int i=0;i<WidgetOptions.Parts;i++){
     o.Style=id;
     foreach(bool plate in new[]{true,false}){
-     o.Plates[i]=plate;
+     o.BackgroundOpacity[i]=plate?100:0;
      var bounds=o.Bounds(i,1920,1080);
      o.Opacity[i]=20;
      face.Set(o,i,true,at);
@@ -842,22 +853,38 @@ namespace Duo {
      Assert(face.Opacity==1,"reused widget opacity");
     }
    }
-   Console.WriteLine("Opacity: 17 styles, four widgets, with and without backgrounds, legacy and invalid profiles OK");
+   // Compare the actual composited alpha, including analog dials and flip tiles.
+   for(int id=1;id<=WidgetOptions.StyleCount;id++)for(int i=0;i<WidgetOptions.Parts;i++)
+   for(int mode=0;mode<(i==0?2:3);mode++){
+    o.Style=id;o.Analog=i==0&&mode==1;
+    if(i!=0)o.Format=o.SunMode=o.PrayerMode=mode;
+    o.BackgroundOpacity[i]=100;face.Set(o,i,true,at);
+    var full=DigitFrame(face,o.Natural(i));
+    o.BackgroundOpacity[i]=40;face.Set(o,i,true,at);
+    var faded=DigitFrame(face,o.Natural(i));
+    int dimmed=0,ink=0;
+    for(int j=3;j<full.Length;j+=4){
+     if(full[j]>120&&Math.Abs(faded[j]-full[j]*.4)<4)dimmed++;
+     if(faded[j]>=220)ink++;
+    }
+    Assert(dimmed>100&&ink>5,"background alpha "+id+"/"+i+"/"+mode+" pixels="+dimmed+" ink="+ink);
+   }
+   Console.WriteLine("Opacity: 17 styles, 187 modes, independent backgrounds, legacy and invalid profiles OK");
   }
   static void CheckPanelThemes(){
    CheckOpacity();
    var source=new WidgetOptions{Clock=true,Sun=true,Calendar=true,Prayers=true};
    string encoded=source.Encode();
    var v2="v2:"+encoded.Substring(3,encoded.Length-11);
-   Assert(WidgetOptions.Parse(v2).Plates.All(x=>x),"old profile plate defaults");
+   Assert(WidgetOptions.Parse(v2).BackgroundOpacity.All(x=>x==100),"old profile plate defaults");
    var v3="v3:"+v2.Substring(3)+",0";
-   Assert(WidgetOptions.Parse(v3).Plates.SequenceEqual(new[]{false,true,true,true}),"old clock background");
+   Assert(WidgetOptions.Parse(v3).BackgroundOpacity.SequenceEqual(new[]{0,100,100,100}),"old clock background");
    Assert(WidgetOptions.Parse(v3+",1")==null,"extra old field");
    for(int mask=0;mask<16;mask++){
     var combo=source.Copy();
-    for(int i=0;i<4;i++)combo.Plates[i]=(mask&(1<<i))!=0;
+    for(int i=0;i<4;i++)combo.BackgroundOpacity[i]=(mask&(1<<i))!=0?100:0;
     var read=WidgetOptions.Parse(combo.Encode());
-    Assert(read!=null&&read.Plates.SequenceEqual(combo.Plates)&&source.Plates.All(x=>x),"independent backgrounds");
+    Assert(read!=null&&read.BackgroundOpacity.SequenceEqual(combo.BackgroundOpacity)&&source.BackgroundOpacity.All(x=>x==100),"independent backgrounds");
    }
    for(int i=1;i<=4;i++){
     var bad=encoded.Split(',');bad[bad.Length-i]="2";
@@ -872,9 +899,9 @@ namespace Duo {
    Assert(WidgetOptions.Parse(mixed.Encode())==null,"invalid clock theme");
    mixed.Styles[0]=7;mixed.Styles[3]=WidgetOptions.StyleCount+1;
    Assert(WidgetOptions.Parse(mixed.Encode())==null,"invalid prayer theme");
-   var hidden=source.Copy();hidden.Plates[0]=false;
+   var hidden=source.Copy();hidden.BackgroundOpacity[0]=0;
    source.RestoreEdit(hidden);
-   Assert(!WidgetOptions.Parse(source.Encode()).Plates[0],"clock plate restore and round trip");
+   Assert(!WidgetOptions.Parse(source.Encode()).HasBackground(0),"clock plate restore and round trip");
    int count=0;
    for(int style=1;style<=WidgetOptions.StyleCount;style++)foreach(bool tall in new[]{true,false})
    for(int mode=0;mode<6;mode++)for(int fmt=0;fmt<3;fmt++)
@@ -887,7 +914,7 @@ namespace Duo {
     var stored=WidgetOptions.Parse(plan.Encode());
     Assert(stored.Conflicts(w,h,null,false)==0,"overlap "+style);
     var bounds=Enumerable.Range(0,4).Select(i=>stored.Bounds(i,w,h)).ToArray();
-    stored.Plates=new bool[4];
+    stored.BackgroundOpacity=new int[4];
     for(int i=0;i<4;i++){
      Assert(Math.Abs(bounds[i].Width-224*1080.0/410)<.01,"panel width "+style);
      Assert(stored.Bounds(i,w,h)==bounds[i],"plate moved widget "+style);
@@ -896,10 +923,10 @@ namespace Duo {
     count++;
    }
    for(int style=1;style<=WidgetOptions.StyleCount;style++)foreach(bool analog in new[]{false,true}){
-    var o=new WidgetOptions{Style=style,Clock=true,Analog=analog};o.Plates[0]=false;
+    var o=new WidgetOptions{Style=style,Clock=true,Analog=analog};o.BackgroundOpacity[0]=0;
     var time=new DateTime(2026,3,7,23,59,59);
     var frame=RenderWidget(o,0,true,time);
-    o.Plates[0]=true;
+    o.BackgroundOpacity[0]=100;
     Assert(!frame.Bounds.IsEmpty&&frame.Bounds!=RenderWidget(o,0,true,time).Bounds,"clock plate "+style);
    }
    for(int style=1;style<=WidgetOptions.StyleCount;style++)foreach(bool light in new[]{false,true})
@@ -908,7 +935,7 @@ namespace Duo {
     var at=new DateTime(2026,12,28,8,49,0);
     var sz=o.Natural(part);
     var framed=RenderWidget(o,part,light,at);
-    o.Plates[part]=false;
+    o.BackgroundOpacity[part]=0;
     var bare=RenderWidget(o,part,light,at);
     Assert(o.Natural(part)==sz&&!bare.Bounds.IsEmpty&&bare.Bounds.Width<framed.Bounds.Width,"floating content "+style+"/"+part+"/"+mode);
    }
@@ -1013,9 +1040,9 @@ namespace Duo {
     click(i);check(i);click(i);check(-1);
    }
    click(0);click(1);check(1);
-   Btn("ColorButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    click(1);check(-1);
-   Assert(Get<StackPanel>("ColorPanel").Visibility==Visibility.Collapsed,"palette left open");
+   foreach(var key in new[]{"PositionButton","PositionPanel","Placement","ColorButton","ColorPanel","ColorChoices"})
+    Assert(window.FindName(key)==null,"obsolete widget control "+key);
    Styles(true);BackFromWidgets();check(-1);
    click(3);EditWidgets(false);EditWidgets(true);check(-1);
    Assert(selected.Options.Encode()==saved,"opening widget settings changed options");
@@ -1045,12 +1072,23 @@ namespace Duo {
    press(parts[0]);Get<Slider>("WidgetSize").Value=25;
    var old=t.Options.Copy();
    Assert(old.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"clear initial layout");
-   Assert(Btn("ThemeLayout").Visibility==Visibility.Visible,"missing theme layout");
+   Assert(!Btn("ThemeLayout").IsVisible&&Btn("Arrange").IsEnabled,"single layout entry");
+   press(Btn("Arrange"));
+   Assert(arranging&&!themePreview&&Btn("ThemeLayout").IsVisible&&candidate.Styles.SequenceEqual(old.Styles),"auto opens first");
+   string automatic=candidate.Encode();
+   press(Btn("BeforeStyle"));
+   Assert(comparing&&!Btn("UseStyle").IsEnabled,"disallow apply on current layout");
+   press(Btn("UseStyle"));
+   Assert(arranging&&old.Encode()==t.Options.Encode(),"current layout was committed");
    press(Btn("ThemeLayout"));
    Assert(themePreview&&arranging&&visible()==2&&old.Encode()==t.Options.Encode(),"layout preview changed options");
    BackFromWidgets();
    Assert(!themePreview&&!showStyles&&old.Encode()==t.Options.Encode(),"cancel layout");
+   press(Btn("Arrange"));
+   press(Btn("ThemeLayout"));press(Btn("AfterStyle"));
+   Assert(!themePreview&&!comparing&&Btn("UseStyle").IsEnabled&&candidate.Encode()==automatic,"auto inherited theme changes");
    press(Btn("ThemeLayout"));
+   Assert(themePreview&&Txt("StyleHint").Text.Contains(WidgetOptions.Name(old.Styles[0])),"layout name");
    var layoutPreview=candidate.Encode();
    press(Btn("UseStyle"));
    Assert(t.Options.Encode()==layoutPreview&&!t.Options.Prayers&&!t.Options.Sun,"apply layout");
@@ -1137,7 +1175,8 @@ namespace Duo {
     var panel=Get<StackPanel>("PartControls");
     window.UpdateLayout();
     Assert(picker.IsVisible&&picker.TranslatePoint(new Point(),panel).Y>=slider.TranslatePoint(new Point(0,slider.ActualHeight),panel).Y&&
-     picker.TranslatePoint(new Point(0,picker.ActualHeight),panel).Y<=Btn("PositionButton").TranslatePoint(new Point(),panel).Y,"style picker placement "+i);
+     picker.TranslatePoint(new Point(0,picker.ActualHeight),panel).Y<=Btn("SameStyle").TranslatePoint(new Point(),panel).Y,"style picker placement "+i);
+    Assert(Btn("SameStyle").IsVisible&&Math.Abs(Btn("SameStyle").ActualWidth-panel.ActualWidth)<2,"full-width style action "+i);
     Assert(baseline.Styles[i]==1&&Txt("StyleName").Text==WidgetOptions.Name(1),"initial style name "+i);
     Btn("PrevSkin").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     Assert(t.Options.Styles[i]==WidgetOptions.StyleCount&&Txt("StyleName").Text==WidgetOptions.Name(WidgetOptions.StyleCount),"previous wraps "+i);
@@ -1161,8 +1200,11 @@ namespace Duo {
    Choose(t,0);
    ((Button)Get<System.Windows.Controls.Primitives.UniformGrid>("ClockModes").Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Assert(t.Options.Analog,"clock type");
-   ((Button)Get<StackPanel>("ColorChoices").Children[3]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-   Assert(t.Options.Colors.SequenceEqual(new[]{3,0,0,0}),"individual color");
+   // An existing manual colour survives style changes even without a palette.
+   Modify(o=>o.Colors[0]=3);
+   var position=t.Options.Position[0];
+   ShiftStyle(1);
+   Assert(t.Options.Position[0]==position&&t.Options.Colors.SequenceEqual(new[]{3,0,0,0}),"legacy position and color");
    var fromDisk=new WidgetStore(profile).Get(t.Monitor);
    Assert(fromDisk.Analog&&fromDisk.Encode()==t.Options.Encode(),"individual settings saved");
    Styles(true);Capture("analog-gallery");BackFromWidgets();
@@ -1378,9 +1420,7 @@ namespace Duo {
    Assert(tabs.TranslatePoint(new Point(),root).Y<Btn("EditorWall").TranslatePoint(new Point(),root).Y,"editor toolbar");
    var paths=tabs.Children.Cast<Button>().Select(b=>((System.Windows.Shapes.Path)((StackPanel)b.Content).Children[0]).Data.Bounds).ToArray();
    Assert(paths[0].Width>paths[0].Height&&paths[1].Width<paths[1].Height,"orientation icons");
-   click("PositionButton");Pump(30);Assert(Get<System.Windows.Controls.Primitives.UniformGrid>("Placement").IsVisible,"positions closed");
-   click("ColorButton");Pump(30);Assert(!Get<System.Windows.Controls.Primitives.UniformGrid>("Placement").IsVisible&&Get<StackPanel>("ColorChoices").IsVisible,"palette");
-   click("ColorButton");click("ExpandEditor");Pump(30);
+   click("ExpandEditor");Pump(30);
    Assert(!Get<Border>("Inspector").IsVisible&&Btn("EditorWall").IsVisible&&tabs.IsVisible,"expanded editor");
    BackFromWidgets();Pump(30);
    Assert(editing&&Get<Border>("Inspector").IsVisible,"restore editor");
@@ -1389,12 +1429,16 @@ namespace Duo {
    ((Button)tabs.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Choose(tiles[0],1);
    Assert(selected.Options.Encode()==saved,"editor controls changed profile");
    Radio("Theme1").IsChecked=true;Capture("editor-light");
+   click("Arrange");Capture("layout-auto");
+   Btn("ThemeLayout").Focus();click("ThemeLayout");Capture("layout-theme");
+   click("BeforeStyle");click("AfterStyle");BackFromWidgets();
+   Assert(selected.Options.Encode()==saved&&!Btn("ThemeLayout").IsVisible,"layout comparison must be read only");
    CheckGuides();
    click("StylesButton");Capture("editor-styles");
    CheckStyleGallery();
    click("GalleryClose");Assert(!showStyles&&Get<Grid>("Viewer").IsEnabled,"return from gallery");
    Radio("Theme2").IsChecked=true;
-   Choose(tiles[0],3);Modify(o=>{o.Styles[3]=9;o.PrayerMode=2;o.Opacity[3]=65;o.Position[3]=new Point(.29,.69);});Capture("editor-dark");
+   Choose(tiles[0],3);Modify(o=>{o.Styles[3]=9;o.PrayerMode=2;o.Opacity[3]=65;o.BackgroundOpacity[3]=40;o.Position[3]=new Point(.29,.69);});Capture("editor-dark");
    Assert(Get<ScrollViewer>("InspectorScroll").ScrollableHeight<1,"room for all four widget rows, overflow="+Get<ScrollViewer>("InspectorScroll").ScrollableHeight);
    UndoPlacement();Assert(selected.Options.Encode()==saved,"restore after dark preview");
    Radio("Effect"+(int)motionBefore).IsChecked=true;
@@ -1415,7 +1459,7 @@ namespace Duo {
    ShowArrangement(false);AcceptStyle();
    Assert(selected==t&&t.Options.Conflicts(m.W,m.H,t.Light,opt.Fit)==0,"arrange not applied");
    Capture("layout-620");
-   Choose(t,3);ShowArrangement(true);Capture("zoom-620");AcceptStyle();
+   Choose(t,3);ZoomWidget();Assert(zooming&&candidate!=null&&!Btn("ThemeLayout").IsVisible&&Btn("UseStyle").IsEnabled,"detail preview");Capture("zoom-620");AcceptStyle();
    UndoPlacement();Assert(t.Options.Encode()==stored&&t.Undo==null,"undo after zoom");
    Styles(true);InspectStyle(2);
    Assert(candidate.Position.SequenceEqual(t.Options.Position)&&candidate.Scale.SequenceEqual(t.Options.Scale),"style changed geometry");
@@ -1526,15 +1570,26 @@ namespace Duo {
    BackFromWidgets();BackFromWidgets();
    Assert(!showStyles&&new WidgetStore(profile).Get(selected.Monitor).Encode()==stored,"cancel comparison wrote settings");
    Modify(o=>{o.Scale[0]=WidgetOptions.Normal;o.Position[0]=new Point(.68,.27);});
-   ((Button)Get<System.Windows.Controls.Primitives.UniformGrid>("Placement").Children[4]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-   Assert(tiles[0].Options.Position[0].X==.5,"center");
+   var right=new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+    PresentationSource.FromVisual(window),Environment.TickCount,System.Windows.Input.Key.Right){RoutedEvent=UIElement.PreviewKeyDownEvent};
+   parts[0].RaiseEvent(right);
+   Assert(right.Handled&&Math.Abs(tiles[0].Options.Position[0].X-.69)<.001,"keyboard placement");
+   UndoPlacement();
+   Assert(tiles[0].Options.Position[0].X==.68,"keyboard placement undo");
    var toggle=enabledParts[0];
    toggle.IsChecked=false;toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Assert(!tiles[0].Options.Clock&&tiles[0].Options.Calendar,"calendar only");
+   var calendarOnly=selected.Options.Encode();
+   Assert(Btn("Arrange").IsEnabled,"arrange a single widget");
+   Btn("Arrange").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Btn("ThemeLayout").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(arranging&&themePreview&&!candidate.Clock,"disabled clock in theme preview");
+   BackFromWidgets();
+   Assert(selected.Options.Encode()==calendarOnly,"layout cancel changed single widget");
    Modify(o=>{o.Clock=true;o.Preset(1,false);});
    Choose(tiles[1],1);Modify(o=>{o.Clock=o.Calendar=true;o.Preset(15,true);o.Seconds=true;});
    Choose(tiles[0],0);Capture("widgets-clock");
-   var plate=Box("WidgetPlate");
+   var plate=Get<Slider>("BackgroundOpacity");
    var priorPlate=tiles[0].Options.Encode();
    var opacity=Get<Slider>("WidgetOpacity");
    Assert(opacity.Minimum==20&&opacity.Maximum==100&&opacity.Value==100,"opacity range");
@@ -1555,13 +1610,25 @@ namespace Duo {
    }
    for(int i=0;i<4;i++){
     Choose(tiles[0],i,!tiles[0].Options.Enabled(i));
-    Assert(plate.IsVisible&&plate.IsChecked==true,"background control "+i);
-    plate.IsChecked=false;plate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-    var storedPlates=new WidgetStore(profile);
-    var saved=storedPlates.Get(layout[0]);
-    Assert(!saved.Plates[i]&&saved.Plates.Count(x=>x)==3&&storedPlates.Get(layout[1]).Plates.All(x=>x),"per-monitor background "+i);
+    Assert(plate.IsVisible&&plate.Minimum==0&&plate.Maximum==100&&plate.Value==100,"background control "+i);
+    plate.Value=0;
+    var saved=new WidgetStore(profile).Get(layout[0]);
+    Assert(!saved.HasBackground(i)&&saved.BackgroundOpacity.Count(x=>x==100)==3,"hidden background "+i);
     UndoPlacement();
-    Assert(tiles[0].Options.Encode()==priorPlate&&plate.IsChecked==true,"background undo "+i);
+    Assert(tiles[0].Options.Encode()==priorPlate&&plate.Value==100,"background undo "+i);
+    opacity.Value=65;
+    plate.Value=37;
+    var state=new WidgetStore(profile);
+    var expected=WidgetOptions.Parse(priorPlate);
+    expected.Opacity[i]=65;expected.BackgroundOpacity[i]=37;
+    Assert(state.Get(layout[0]).Encode()==expected.Encode()&&state.Get(layout[1]).BackgroundOpacity.All(x=>x==100),"per-monitor background "+i);
+    Assert(Txt("BackgroundValue").Text=="37 %"&&tiles[0].Faces[i].Opacity==.65,"independent opacity "+i);
+    Btn("ResetBackground").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Assert(plate.Value==100&&opacity.Value==65,"independent background reset "+i);
+    UndoPlacement();
+    Assert(tiles[0].Options.Encode()==expected.Encode()&&plate.Value==37,"undo background reset "+i);
+    plate.Value=100;opacity.Value=100;
+    Assert(tiles[0].Options.Encode()==priorPlate,"restore original profile "+i);
    }
    Choose(tiles[0],0);
    Styles(true);Capture("widgets-gallery");
@@ -1627,11 +1694,11 @@ namespace Duo {
    Assert(picture.Source==tiles[1].Image.Source&&picture.Source!=tiles[0].Image.Source&&picture.Stretch==Stretch.Uniform,"wrong preview");
    BackFromWidgets();BackFromWidgets();
    Choose(tiles[2],1);Modify(o=>{o.Calendar=true;o.Format=0;o.Scale[1]=0;});
-   var placements=Get<System.Windows.Controls.Primitives.UniformGrid>("Placement");
    for(int i=0;i<9;i++){
-    ((Button)placements.Children[i]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    var center=new Point(.2+.3*(i%3),.2+.3*(i/3));
+    Modify(o=>o.Position[1]=center);
     Pump(15);
-    Assert((selected.Options.Position[1]-Anchor(selected.Options,i)).Length<.002,"anchor "+i);
+    Assert((selected.Options.Position[1]-center).Length<.002,"saved position "+i);
     var box=selected.Handles[1];var pt=box.TranslatePoint(new Point(box.ActualWidth/2,box.ActualHeight/2),selected.Frame);
     var hit=selected.Frame.InputHitTest(pt) as DependencyObject;
     Assert(hit==box||(hit!=null&&box.IsAncestorOf(hit)),"drag target "+i);
@@ -1731,7 +1798,7 @@ namespace Duo {
      probe.Set(options,part,false,DateTime.Today);
      probe.BlendTo(true,fx,.5,.5,false);
      Assert(!probe.Blending,"fixed plate palette "+id+"/"+part);
-     var floating=options.Copy();floating.Plates[part]=false;
+     var floating=options.Copy();floating.BackgroundOpacity[part]=0;
      probe.Set(floating,part,false,DateTime.Today);
      probe.BlendTo(true,fx,.5,.5,false);
      Assert(probe.Blending,"automatic floating palette "+id+"/"+part);

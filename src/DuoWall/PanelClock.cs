@@ -158,20 +158,24 @@ namespace Duo {
    }
    void Leaf(double x,double y,double w,double h,double r){
     if(halo)return;
+    BeginBackground();
     var shape=new RectangleGeometry(new Rect(x+.4,y+.4,w-.8,h-.8),r,r);
     c.PushClip(shape);
     round(x,y,w,h/2+.1,0,dark?(Fade("#2B2F35","#1B1E22")):Fade("#FFFDF6","#E1DACE"));
     round(x,y+h/2,w,h/2,0,dark?(Fade("#25292F","#191C20")):Fade("#FFF9F1","#F0E9DA"));
     end();c.DrawGeometry(null,P(B(dark?"#26FFFFFF":"#29141619"),.7),shape);
+    EndBackground();
    }
    void Fold(double x,double y,double w){
     if(halo)return;
+    BeginBackground();
     round(x,y-.8,w,1.6,0,dark?B("#D506080A"):B("#A9494138"));
     round(x,y+.9,w,.5,0,B("#55FFFFFF"));
     foreach(double px in new[]{x+.5,x+w-4.1}){
      round(px,y-6,3.6,12,1.3,Fade("#888B8D","#16191A"));
      round(px+.6,y-4.8,2.4,8.5,.9,Fade("#191B1D","#5F6264"));
     }
+    EndBackground();
    }
    void Hand(double degrees,double start,double stop,Brush fill,double w){
     double a=degrees*Math.PI/180.0,x=Math.Sin(a),y=-Math.Cos(a);
@@ -218,14 +222,32 @@ namespace Duo {
     dot(112,y,15*k,halo?ink:mark);
    }
    static readonly Typeface meadowBold=new Typeface("Segoe UI Bold");
-   void PanoramaDial(double y){
-    double k=Math.Min(1.13,(y-6)/70);
+   void DialSurface(double y){
+    bool lens=style==5;
+    if(!(PanoramaPanel||AuroraIce||HoneyMeadow||Camellia||Orbit||Crescent||Amber||lens))return;
+    double k=lens?Math.Min(79.1,y-4)/70:Math.Min(1.13,(y-6)/70);
     begin(112,y);c.PushTransform(new ScaleTransform(k,k));
-    if(!halo){
+    if(PanoramaPanel||AuroraIce){
      if(Elbrus)c.DrawEllipse(B(dark?"#AB132C49":"#B4F7FAFF"),P(edge,1.05),new Point(),65,65);
      else if(AuroraIce)c.DrawEllipse(B(dark?"#A012324B":"#A6F4FFFF"),P(B(dark?"#60BDE5F8":"#586294B0"),1),new Point(),63,63);
      else c.DrawEllipse(B(dark?"#D71A304C":"#D9F9F4EF"),P(PanoramaEdge,1),new Point(),63,63);
     }
+    else if(HoneyMeadow)Bloom(0,0,66,opt.Colors[0]!=0&&dark?B("#102E26"):dark?B("#FFE186"):Honey);
+    else if(Camellia)Flower(0,0,45,true);
+    else if(Orbit)c.DrawEllipse(tint,P(edge,1.05),new Point(),65,65);
+    else if(lens)c.DrawEllipse(B(dark?"#2A051929":"#48FFFFFF"),P(B("#A3FFFFFF"),1),new Point(),65,65);
+    else if(Crescent){
+     dot(0,0,66,paper);
+     c.DrawEllipse(null,P(edge,1.2),new Point(),65,65);
+    }else if(Amber){
+     Shine(0,0,76,76,dark?"#98692D0B":"#CDFFEABD");
+     c.DrawEllipse(null,P(mark,1.3),new Point(),65,65);
+    }
+    end();end();
+   }
+   void PanoramaDial(double y){
+    double k=Math.Min(1.13,(y-6)/70);
+    begin(112,y);c.PushTransform(new ScaleTransform(k,k));
     for(int j=0;j<60;j++){
      bool hour=j%5==0;
      if(!hour&&(SoftDial||halo))continue;
@@ -251,7 +273,6 @@ namespace Duo {
     bool manual=opt.Colors[0]!=0;
     // Keep pale custom hands legible on a dark dial.
     bool pine=manual&&dark;
-    if(!halo)Bloom(0,0,66,pine?B("#102E26"):dark?B("#FFE186"):Honey);
     Brush hand=halo||manual?ink:B("#16382B");
     for(int j=0;j<12;j++){
      double a=j*Math.PI/6;
@@ -267,7 +288,6 @@ namespace Duo {
    void CamelliaDial(double y){
     double k=Math.Min(1.13,(y-6)/70);
     begin(112,y);c.PushTransform(new ScaleTransform(k,k));
-    if(!halo)Flower(0,0,45,true);
     for(int j=0;j<60;j++){
      bool hour=j%5==0;
      if(!hour&&halo)continue;
@@ -305,7 +325,6 @@ namespace Duo {
    void OrbitDial(double y){
     double k=Math.Min(1.13,(y-6)/70);
     begin(112,y);c.PushTransform(new ScaleTransform(k,k));
-    if(!halo)c.DrawEllipse(tint,P(edge,1.05),new Point(),65,65);
     for(int j=0;j<60;j++){
      bool hour=j%5==0;
      if(!hour&&halo)continue;
@@ -340,13 +359,6 @@ namespace Duo {
    void LandscapePanelDial(double y){
     double k=Math.Min(1.13,(y-6)/70);
     begin(112,y);c.PushTransform(new ScaleTransform(k,k));
-    if(!halo&&Crescent){
-     dot(0,0,66,paper);
-     c.DrawEllipse(null,P(edge,1.2),new Point(),65,65);
-    }else if(!halo&&Amber){
-     Shine(0,0,76,76,dark?"#98692D0B":"#CDFFEABD");
-     c.DrawEllipse(null,P(mark,1.3),new Point(),65,65);
-    }
     for(int j=0;j<60;j++){
      bool hour=j%5==0;
      if(Dotted&&!hour)continue;
@@ -396,7 +408,6 @@ namespace Duo {
     double k=(height?y-.8:swiss?Math.Min(y-6,90):flip?Math.Min(y-5,95):lens?Math.Min(79.1,y-4):y-5)/70;
     c.PushTransform(new ScaleTransform(k,k));
     if(height)c.DrawEllipse(null,P(halo?ink:B("#79FFFFFF"),.8),new Point(),65,65);
-    if(lens&&!halo)c.DrawEllipse(B(dark?"#2A051929":"#48FFFFFF"),P(B("#A3FFFFFF"),1),new Point(),65,65);
     for(int j=0;j<60;j++){
      bool hour=j%5==0;
      if(height)Hand(j*6,hour?53:57.6,60,hour?(j==0?mark:ink):halo?soft:edge,hour?1.55:.85);

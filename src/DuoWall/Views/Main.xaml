@@ -348,7 +348,8 @@
     </Border>
     <Grid x:Name="EditorTools" Grid.Column="1" Grid.Row="1" Visibility="Collapsed" Margin="0,12,0,0">
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-     <DockPanel>
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <DockPanel VerticalAlignment="Center">
       <Border DockPanel.Dock="Right" Background="{DynamicResource Well}" CornerRadius="10" Padding="2" Margin="8,0,0,0" VerticalAlignment="Center">
        <Grid x:Name="GuideModes">
         <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="64"/><ColumnDefinition Width="84"/></Grid.ColumnDefinitions>
@@ -363,8 +364,7 @@
        <TextBlock x:Name="DragHint" FontSize="13" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
       </StackPanel>
      </DockPanel>
-     <Button x:Name="Arrange" Grid.Row="1" HorizontalAlignment="Left" Margin="0,10,0,0" Style="{StaticResource EditorAction}" Height="44"/>
-     <Button x:Name="ThemeLayout" Grid.Row="1" HorizontalAlignment="Right" Margin="0,10,0,0" Style="{StaticResource EditorAction}" Height="44" Visibility="Collapsed"/>
+     <Button x:Name="Arrange" HorizontalAlignment="Right" Style="{StaticResource EditorAction}" Height="40"/>
     </Grid>
     <Border x:Name="Inspector" Grid.RowSpan="2" Width="340" Margin="0,0,24,0" CornerRadius="15" Background="{DynamicResource Paper}" BorderThickness="1" BorderBrush="{DynamicResource Edge}" Visibility="Collapsed">
      <ScrollViewer x:Name="InspectorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,6">
@@ -398,27 +398,31 @@
         <CheckBox x:Name="Seconds"/>
         <CheckBox x:Name="Depth"/>
         <TextBlock x:Name="DepthHelp" Style="{StaticResource Detail}" Margin="0,2,0,4"/>
-        <DockPanel Margin="1,4,0,0">
-         <Button x:Name="ResetSize" Style="{StaticResource Quiet}" Height="24" Padding="6,0" DockPanel.Dock="Right"><StackPanel Orientation="Horizontal"><TextBlock x:Name="ScaleValue" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/><TextBlock FontFamily="Segoe MDL2 Assets" Margin="6,3,0,0" Text="&#xE7A7;" FontSize="12"/></StackPanel></Button>
+        <DockPanel Margin="1,2,0,0">
+         <Button x:Name="ResetSize" Style="{StaticResource Quiet}" Height="22" Padding="6,0" DockPanel.Dock="Right"><StackPanel Orientation="Horizontal"><TextBlock x:Name="ScaleValue" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/><TextBlock FontFamily="Segoe MDL2 Assets" Margin="6,3,0,0" Text="&#xE7A7;" FontSize="12"/></StackPanel></Button>
          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <TextBlock x:Name="ScaleLabel" FontWeight="SemiBold"/>
           <TextBlock Text="25–150 %" Margin="8,0,0,0" VerticalAlignment="Center" Style="{StaticResource Detail}"/>
          </StackPanel>
         </DockPanel>
         <Slider x:Name="WidgetSize" Height="22" Minimum="0" Maximum="25" SmallChange="1" IsMoveToPointEnabled="True" TickFrequency="1" IsSnapToTickEnabled="True" LargeChange="1" Style="{StaticResource SizeSlider}"/>
-        <DockPanel Margin="1,3,0,0">
-         <Button x:Name="ResetOpacity" Style="{StaticResource Quiet}" Height="24" Padding="6,0" DockPanel.Dock="Right"><StackPanel Orientation="Horizontal"><TextBlock x:Name="OpacityValue" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/><TextBlock FontFamily="Segoe MDL2 Assets" Margin="6,3,0,0" Text="&#xE7A7;" FontSize="12"/></StackPanel></Button>
+        <DockPanel Margin="1,2,0,0">
+         <Button x:Name="ResetOpacity" Style="{StaticResource Quiet}" Height="22" Padding="6,0" DockPanel.Dock="Right"><StackPanel Orientation="Horizontal"><TextBlock x:Name="OpacityValue" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/><TextBlock FontFamily="Segoe MDL2 Assets" Margin="6,3,0,0" Text="&#xE7A7;" FontSize="12"/></StackPanel></Button>
          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <TextBlock x:Name="OpacityLabel" FontWeight="SemiBold"/>
           <TextBlock Text="20–100 %" Margin="8,0,0,0" VerticalAlignment="Center" Style="{StaticResource Detail}"/>
          </StackPanel>
         </DockPanel>
         <Slider x:Name="WidgetOpacity" Height="22" Minimum="20" Maximum="100" SmallChange="1" IsMoveToPointEnabled="True" TickFrequency="1" IsSnapToTickEnabled="True" LargeChange="5" Style="{StaticResource SizeSlider}"/>
-        <DockPanel Margin="0,4,0,3">
-         <CheckBox x:Name="WidgetPlate" DockPanel.Dock="Right" Margin="0" MinHeight="24"/>
-         <TextBlock x:Name="StyleLabel" VerticalAlignment="Center" FontWeight="SemiBold"/>
+        <DockPanel Margin="1,2,0,0">
+         <Button x:Name="ResetBackground" Style="{StaticResource Quiet}" Height="22" Padding="6,0" DockPanel.Dock="Right"><StackPanel Orientation="Horizontal"><TextBlock x:Name="BackgroundValue" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/><TextBlock FontFamily="Segoe MDL2 Assets" Margin="6,3,0,0" Text="&#xE7A7;" FontSize="12"/></StackPanel></Button>
+         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock x:Name="BackgroundLabel" FontWeight="SemiBold"/>
+          <TextBlock Text="0–100 %" Margin="8,0,0,0" VerticalAlignment="Center" Style="{StaticResource Detail}"/>
+         </StackPanel>
         </DockPanel>
-        <Border Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Outline}" BorderThickness="1" CornerRadius="9">
+        <Slider x:Name="BackgroundOpacity" Height="22" Minimum="0" Maximum="100" SmallChange="1" IsMoveToPointEnabled="True" TickFrequency="1" IsSnapToTickEnabled="True" LargeChange="5" Style="{StaticResource SizeSlider}"/>
+        <Border Margin="0,5,0,0" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Outline}" BorderThickness="1" CornerRadius="9">
          <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="1"/><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
           <Button x:Name="PrevSkin" Style="{StaticResource Quiet}" Height="38" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Accent}" Content="&#xE76B;"/>
@@ -430,20 +434,7 @@
           <Button x:Name="NextSkin" Grid.Column="4" Style="{StaticResource Quiet}" Height="38" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Accent}" Content="&#xE76C;"/>
          </Grid>
         </Border>
-        <Grid Margin="0,8,0,0">
-         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-         <Button x:Name="PositionButton" Padding="2,0" Style="{StaticResource EditorAction}"/>
-         <Button x:Name="ColorButton" Grid.Column="1" Style="{StaticResource EditorAction}" Width="44" Margin="6,0,0,0" FontFamily="Segoe MDL2 Assets" FontSize="17" Content="&#xE790;"/>
-         <Button x:Name="SameStyle" Grid.Column="2" Margin="6,0,0,0" Style="{StaticResource EditorAction}" Padding="5,0" FontSize="13"/>
-        </Grid>
-        <DockPanel x:Name="PositionPanel" Visibility="Collapsed" Margin="0,10,0,0">
-         <UniformGrid x:Name="Placement" Columns="3" Rows="3" Width="102" Height="90"/>
-         <Button x:Name="ZoomPart" Style="{StaticResource EditorAction}" Margin="12,0,0,0" VerticalAlignment="Center"/>
-        </DockPanel>
-        <StackPanel x:Name="ColorPanel" Visibility="Collapsed" Margin="0,10,0,0">
-         <TextBlock x:Name="ColorLabel" FontWeight="SemiBold" Margin="0,0,0,6"/>
-         <StackPanel x:Name="ColorChoices" Orientation="Horizontal"/>
-        </StackPanel>
+        <Button x:Name="SameStyle" Margin="0,8,0,0" Style="{StaticResource EditorAction}"/>
        </StackPanel>
        </StackPanel>
        <TextBlock x:Name="DesktopHint" Style="{StaticResource Detail}" Margin="0,6,0,8"/>
@@ -459,8 +450,9 @@
       <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
        <Button x:Name="BeforeStyle" Margin="0,0,6,0"/>
        <Button x:Name="AfterStyle"/>
+       <Button x:Name="ThemeLayout" Margin="6,0,0,0" Visibility="Collapsed"/>
       </StackPanel>
-      <StackPanel>
+      <StackPanel VerticalAlignment="Center">
       <TextBlock x:Name="StyleHint" TextWrapping="Wrap" Margin="4,0,10,0" Style="{StaticResource Detail}" VerticalAlignment="Center"/>
       </StackPanel>
      </DockPanel>

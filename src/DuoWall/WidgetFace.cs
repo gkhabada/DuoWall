@@ -35,7 +35,7 @@ namespace Duo {
    Geometry clip=index==0&&o.Depth&&sample!=null&&sample.Ridge!=null?sample.Ridge.Mask(area,o.Natural(0),w,h,fit):null;
    Set(o,index,sample!=null&&sample.PanelLight(o,index,area,w,h,fit,matte),DateTime.Now,clip);
    frame=ThemeLayouts.Frame(o,index,w,h);
-   if(sample!=null&&ThemeLayouts.SharedTone(o.Styles[index])&&o.Plates[index])frost=sample.Frost(area,w,h,fit);
+   if(sample!=null&&ThemeLayouts.SharedTone(o.Styles[index])&&o.HasBackground(index))frost=sample.Frost(area,w,h,fit);
   }
   AnimationClock outgoing,incoming;
   bool nextLight;
@@ -56,7 +56,7 @@ namespace Duo {
    if(opt==null||motion==null||bright==light||Hidden||opt.Colors[part]!=0)return;
    // These styles have a fixed palette in Auto mode (see DrawTheme).
    int id=opt.Styles[part];
-   if(opt.Plates[part]&&(id==2||id==3||id==4))return;
+   if(opt.HasBackground(part)&&(id==2||id==3||id==4))return;
    var fade=motion.Tone(x,y,explorer);
    incoming=fade.CreateClock();
    fade.From=1;fade.To=0;
@@ -66,7 +66,7 @@ namespace Duo {
    InvalidateVisual();
   }
   internal void Set(WidgetOptions options,int index,bool light,DateTime time,Geometry clip=null){
-   if(Blending&&(light!=nextLight||index!=part||options.Colors[index]!=0||options.Styles[index]!=opt.Styles[part]||options.Plates[index]!=opt.Plates[part]))EndTone();
+   if(Blending&&(light!=nextLight||index!=part||options.Colors[index]!=0||options.Styles[index]!=opt.Styles[part]||options.HasBackground(index)!=opt.HasBackground(part)))EndTone();
    EndDigits();
    Opacity=options.Opacity[index]/100.0;
    mask=clip;frame=options.Natural(index);frost=null;

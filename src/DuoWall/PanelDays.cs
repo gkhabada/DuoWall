@@ -11,7 +11,40 @@ namespace Duo {
     for(int i=0;i<8;i++)dot(x+.58*r*Math.Cos(i*Math.PI/4),y+.58*r*Math.Sin(i*Math.PI/4),.52*r,mark);
     dot(x,y,.76*r,mark);
    }
+   // The flip theme has inset tiles. Fade them together with the base to avoid
+   // stacking two translucent fills. The next prayer stays a foreground marker.
+   void FlipBackground(double h,bool data=true,int next=-1){
+    if(style!=3||halo)return;
+    BeginBackground();
+    Background(0,h);
+    if(data){
+     var tile=TileColor;
+     if(owner.part==1&&opt.Format==0){
+      for(int i=0;i<2;i++)round(9+i*31,h/2-27,28,54,3,tile);
+     }else if(owner.part==2&&opt.SunMode==0){
+      for(int i=0;i<2;i++)round(8+108*i,7,100,h-14,3,tile);
+     }else if(owner.part==3){
+      if(opt.PrayerMode==0)round(8,h*.43,208,h*.57-7,3,tile);
+      else{
+       double x=6,top=21+(h-190)*.105;
+       for(int i=0;i<5;i++){
+        double w=ColumnWidths[i];
+        if(i!=next){
+         if(opt.PrayerMode==1)round(x+1,h*.372,w-2,h*.536,2,tile);
+         else round(8,PrayerRow(top,h,false,i)-12,208,24,2,tile);
+        }
+        x+=w;
+       }
+      }
+     }
+    }
+    EndBackground();
+   }
+   static double PrayerRow(double top,double h,bool height,int i){
+    return top+(height?30:31)+i*(h-top-(height?55:56))/4;
+   }
    void Calendar(double h){
+    FlipBackground(h);
     bool height=style==1,swiss=style==2,flip=style==3,kyoto=style==4;
     var day=culture.DateTimeFormat;
     string name=Title(day.GetMonthName(now.Month)),year=now.Year.ToString(culture);
@@ -30,7 +63,6 @@ namespace Duo {
      }else if(flip){
       for(int i=0;i<2;i++){
        double x=9+i*31;
-       if(!halo)round(x,y-27,28,54,3,TileColor);
        text(date[i].ToString(),x+14,y,33,ink,din);
       }
      }else if(kyoto)text(now.Day.ToString(),40,y,37,mark,font);
@@ -157,6 +189,7 @@ namespace Duo {
    void Sun(double h){
     int rise,set;
     double p=owner.SunProgress(out rise,out set);
+    FlipBackground(h,set!=rise&&set-rise!=1440);
     if(set==rise||set-rise==1440){
      text(set==rise?L.T("Полярная ночь","Polar night"):L.T("Полярный день","Midnight sun"),112,h/2,15,ink,Bold,0,195);return;
     }
@@ -173,7 +206,6 @@ namespace Duo {
        if(h>=88){SunIcon(x,h*.28,east);text(time,x,h*.635,20,ink,Bold);}
        else{SunIcon(east?26:149,h/2,east);text(time,east?45:207,h/2,15.4,ink,Bold,east?-1:1,57);}
       }else if(flip){
-       if(!halo)round(x-50,7,100,h-14,3,TileColor);
        SunIcon(h>=80?x:x-30,h>=80?h*.27:h/2,east);
        text(time,h>=80?x:x+12,h>=80?h*.64:h/2,h>=80?21:16.3,ink,din,0,64);
       }else{
@@ -264,6 +296,7 @@ namespace Duo {
     var place=DayTimes.Get(opt.City);
     DateTime local=place.Local(now);
     if(!place.Covers(local)){
+     FlipBackground(h,false);
      text(place.Name,112,h/2-12,13,ink,Bold,0,192);
      text(L.T("Нет данных на эту дату","No data for this date"),112,h/2+10,13,ink,Bold,0,196);return;
     }
@@ -279,6 +312,7 @@ namespace Duo {
     string wait=invalid?(place.Prayer(local,4)>=0&&local.TimeOfDay.TotalMinutes>=place.Prayer(local,4)&&!place.Covers(local.AddDays(1))?
      L.T("Нет данных на завтра","No data for tomorrow"):L.T("Сверьте с Муфтиятом","Check with the Muftiate")):
      L.T("через ","in ")+(delay>=60?delay/60+L.T(" ч "," h "):"")+(delay%60).ToString("00")+L.T(" мин"," min");
+    FlipBackground(h,!single||!invalid,invalid||carry?-1:index);
     if(single&&invalid){
      text(place.Name,112,h*.32,14,ink,heading,0,190);text(wait,112,h*.66,13,ink,Bold,0,196);return;
     }
@@ -290,7 +324,6 @@ namespace Duo {
     text(wait,224-left,top,11.8,soft,swiss?book:flip?din:Plain,1,maxWait);
     if(single){
      if(swiss)dot(20,h*.664,5,red);
-     if(flip&&!halo)round(8,h*.43,208,h*.57-7,3,TileColor);
      if(LandscapePanel||Poster||Orbit||Camellia||HoneyMeadow||PanoramaPanel||AuroraIce)RaySun(21,h*.655,8.5,mark);
      else if(style==6)dot(21,h*.655,5,mark);
      else if(style>=4)dot(20,h*.655,4.4,mark);
@@ -308,7 +341,7 @@ namespace Duo {
      string time=PrayerTime(place.Prayer(local,i));
      if(row){
       double w=(compact?ScaleColumns:ColumnWidths)[i],mid=x+w/2;
-      if(flip&&(!halo||next))round(x+1,h*.372,w-2,h*.536,2,next?red:TileColor);
+      if(flip&&next)round(x+1,h*.372,w-2,h*.536,2,red);
       else if(next){
        if(Poster||Orbit)c.DrawRoundedRectangle(tint,P(mark,1.1),new Rect(x+.5,h*.373,w-1,h*.527),Orbit?6:9,Orbit?6:9);
        else if(compact)round(x+1,h*.393,w-2,h*.478,HoneyMeadow||SoftDial?13:Continuous?12:Dotted||Camellia||Elbrus?7:10,mark);
@@ -321,8 +354,8 @@ namespace Duo {
       text(time,mid,h*(style<=2?.748:flip?.758:compact?.742:.755),height?12.25:style<=3?12.6:compact?12.45:12.55,color,swiss?starke:flip?din:compact&&!next?Plain:Bold,0,w-(flip?3:2),next&&!Poster&&!Orbit);
       x+=w;
      }else{
-      double y=top+(height?30:31)+i*(h-top-(height?55:56))/4;
-      if(flip&&(!halo||next))round(8,y-12,208,24,2,next?red:TileColor);
+      double y=PrayerRow(top,h,height,i);
+      if(flip&&next)round(8,y-12,208,24,2,red);
       else if(next){
        if(Poster||Orbit)c.DrawRoundedRectangle(tint,P(mark,1),new Rect(9,y-12,206,24),Orbit?7:12,Orbit?7:12);
        else if(Camellia){round(11,y-12,202,24,7,mark);dot(20,y,2,reverse);}

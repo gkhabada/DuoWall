@@ -20,7 +20,9 @@
 | 16 Mountain sunset | C · Mountain sunset | Layered ridges, peach and plum shades and a dotted solar arc |
 | 17 Surf | B · Surf | Sea reflections, waves and 28-unit corners |
 
-Each widget has its own **Show background** switch per display, shared across styles. Turning it off keeps the size, position, current date and next prayer markers. Automatic text color uses the wallpaper under that widget. Older profiles retain their clock setting and start with backgrounds enabled for the other widgets.
+Each widget has its own **Background opacity** on each display, shared across styles. At 100% the style keeps its original material. Lower values fade the background and its artwork together. At 0% the panel disappears and automatic text color uses the wallpaper under the widget. Size, position, clock hands, current date and next prayer markers are preserved. **Opacity** controls the entire widget, including the background.
+
+Existing on/off settings become 100% or 0%. To return to 6.5.3, set every background to 0% or 100% on all displays first. For versions before 6.5.3, also reset every widget’s **Opacity** to 100%.
 
 All 17 styles use a consistent width of 224 design units at 100%. Arrange automatically fits four matching widgets into a portrait stack or aligned landscape columns. Theme layout previews a complete composition. Applying a single style preserves saved positions and scales.
 

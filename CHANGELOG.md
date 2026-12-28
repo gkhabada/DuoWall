@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.5.4
+
+- Compare the current, automatic and theme layouts in one Arrange preview. Only Apply saves an arrangement.
+- Simplify the widget editor by removing the position grid and color picker. Double-click a widget in the preview or press Ctrl+Enter on its name to zoom in.
+- Set background opacity from 0% to 100% per widget and display. Keep text, hands and active markers clear while fading panels and artwork.
+- Preview changes while dragging, reset either opacity slider independently or undo the last change. Existing background switches map to 0% and 100%.
+
 ## 6.5.3
 
 - Adjust opacity independently for each clock, calendar, sun and prayer widget on each display. The slider covers 20% to 100% in 1% steps, with live preview, reset and undo.

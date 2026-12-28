@@ -23,14 +23,14 @@ The demo uses illustrations and simulated display layouts. Wallpaper collections
 
 ## Get started
 
-Choose a file under **Assets** in [DuoWall 6.5.3](https://github.com/gkhabada/DuoWall/releases/tag/v6.5.3) or [build from source](#build-from-source).
+Choose a file under **Assets** in [DuoWall 6.5.4](https://github.com/gkhabada/DuoWall/releases/tag/v6.5.4) or [build from source](#build-from-source).
 
 | Package | What to do |
 | --- | --- |
-| `DuoWall-6.5.3-win-x64.msi` | Install for your account and open DuoWall from Start. |
-| `DuoWall-6.5.3-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
+| `DuoWall-6.5.4-win-x64.msi` | Install for your account and open DuoWall from Start. |
+| `DuoWall-6.5.4-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
 
-**DuoWall 6.5.3 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.5.3-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
+**DuoWall 6.5.4 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.5.4-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
 
 [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
@@ -58,7 +58,7 @@ In **Settings → Folders**, hover over **Skipped** or the ⓘ next to the count
 
 The [settings sidebar](docs/screenshots/widgets-settings.png) keeps all six sections in view. Use ↑ and ↓ when the sidebar has focus. Changes apply automatically. Close settings with **×** or **Esc**. DuoWall remembers the last section until you exit.
 
-Each widget now has its own style, size and color. Choose from [17 styles](docs/WidgetThemes.md), or use **Style all** for a matching set on one display. Use **Show background** separately for the clock, calendar, sun and prayer times on each display. Hiding a background preserves its position and size. **Current** shows only enabled widgets. **Preview** lets you try a style before turning a widget on.
+Each widget has its own style, size and opacity. Choose from [17 styles](docs/WidgetThemes.md), or use **Style all** for a matching set on one display. Use **Background opacity** (0–100%) to fade just the panel behind the clock, calendar, sun or prayer times. At 0% it disappears. At 100% it has the original appearance of the style. **Current** shows only enabled widgets. **Preview** lets you try a style before turning a widget on.
 
 ![Independent widget styles on a sample display](docs/screenshots/mixed-editor.png)
 
@@ -75,7 +75,7 @@ Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Mo
 ### Preview and alignment
 
 - While paused, new photos stay in preview until you resume.
-- Widget names open the controls. Use the switches to enable widgets. **Zoom in** enlarges the selected detail in the editor only.
+- Widget names open the controls. Use the switches to enable widgets. Double-click a widget in the preview or press Ctrl+Enter on its name to zoom in without changing its size on the desktop.
 - **Guides** is the default for all displays. While dragging, dashed lines show nearby edges or centers. Solid lines indicate alignment. The attached sun moves with the clock.
 - Gold marks compare the two gaps between three widgets in a row or column. They turn solid when the gaps match to the nearest screen pixel. The measurements appear beside the marks or below the preview when space is tight.
 - Hold **Ctrl** to snap in **Guides**, or to move freely in **Snap**. **Off** disables both guides and snapping. **Esc** cancels a drag. Only dropping the widget saves its new position.
@@ -91,10 +91,10 @@ Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Mo
 ### Set up widgets
 
 1. Open **Widgets**, select a display and enable the clock, calendar, sun or prayer times. The editor enlarges the selected display.
-2. Drag a widget or choose one of nine positions. Tab to the selected widget button and use the arrow keys to fine-tune its position. Set each widget’s color and size independently. Sizes range from 25% to 150% in 5% steps. Click the percentage to reset to 100%. Set **Opacity** from 20% to 100% for each widget on each display. Lower values fade both text and background. Click its percentage to restore the original appearance.
-3. Click the style name below the size slider. Compare **Current** and **Preview**, then select **Use style**. Press Esc to go back without saving. The arrows beside the style name apply adjacent styles immediately. Changing styles preserves saved positions and scales. If widgets overlap, the preview highlights them. Drag a widget or choose **Arrange** to adjust the layout.
+2. Drag a widget in the preview. Tab to the selected widget button and use the arrow keys to fine-tune its position. Previously saved colors and positions are preserved. Sizes range from 25% to 150% in 5% steps. Click the percentage to reset to 100%. Set **Opacity** from 20% to 100% for each widget on each display. Lower values fade both text and background. Click either opacity percentage to reset that slider to 100%. Existing background settings are preserved. See [profile compatibility](docs/WidgetThemes.md) before downgrading.
+3. Click the style name below the opacity sliders. Compare **Current** and **Preview**, then select **Use style**. Press Esc to go back without saving. The arrows beside the style name apply adjacent styles immediately. Changing styles preserves saved positions and scales. If widgets overlap, the preview highlights them. Drag a widget or choose **Arrange** to adjust the layout.
 4. **Style all** copies the selected style to the other three widgets on this display, including disabled ones. Colors and visibility stay independent. **Undo** reverts the last edit.
-5. For a preset arrangement, expand a widget and select **Theme layout** below the preview. Compare the layout with your current display, then choose **Apply** or press Esc to cancel. This changes styles, formats, sizes and positions on that display. Colors, cities and visibility stay as set. Solar Path retains its original design and has no preset layout.
+5. Select a widget, then choose **Arrange** under the preview. **Current** shows your saved layout. **Auto** keeps each style and may shrink widgets to fit. **Theme layout** uses the selected widget’s style and changes the format, size and position of all four widgets on this display, including disabled ones. Colors, opacity, cities and visibility stay as set. Choose **Apply** to save or press Esc to cancel.
 
 [Example styles in landscape](docs/screenshots/themes-wide.png) · [Portrait](docs/screenshots/themes-tall.png)
 
@@ -114,9 +114,9 @@ Start the slideshow to put widgets behind desktop icons. They stay on the deskto
 
 Export settings, copy your photos separately, then import the settings on the new PC. Review the folder paths before applying. DuoWall asks for replacements if a folder is missing. Configure display-specific folders and widgets on the new machine. Startup remains a local choice.
 
-### Settings recovery in 6.5.3
+### Settings recovery in 6.5.4
 
-The MSI saves an upgrade snapshot before removing the previous version. The portable app takes it on first use with an existing profile. DuoWall compares settings on first launch and leaves valid edits in place. Keep `settings-before-6.5.3.bin` private because it may contain local paths. The snapshot is local and unencrypted.
+The MSI saves an upgrade snapshot before removing the previous version. The portable app takes it on first use with an existing profile. DuoWall compares settings on first launch and leaves valid edits in place. Keep `settings-before-6.5.4.bin` private because it may contain local paths. The snapshot is local and unencrypted.
 
 DuoWall reads each display independently. Missing widget records can be recovered from `widgets-good-v1.txt` or the snapshot. Check the layout before editing. A damaged source is preserved as `widgets-rejected-v64.txt` before replacement. Inaccessible or newer formats remain protected. Display model hashes in `widget-displays-v1.txt` help reconnect a previously seen monitor when its Windows ID changes. Matching requires a unique model on both sides. Folder assignments still require exact IDs.
 
@@ -136,7 +136,7 @@ Use 64-bit Windows PowerShell from the repository root with .NET Framework 4.8 i
 .\scripts\release.ps1
 ```
 
-Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.5.3`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
+Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.5.4`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
 
 [Contributing and release checks](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) © 2026 DuoWall contributors
 
