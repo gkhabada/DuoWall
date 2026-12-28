@@ -9,17 +9,18 @@ using System.Windows.Media.Imaging;
 
 namespace Duo {
  sealed class WidgetOptions {
-  internal const int Normal=15,StyleCount=15;
+  internal const int Normal=15,StyleCount=17;
   internal static readonly int[] Sizes=Enumerable.Range(0,26).Select(i=>25+5*i).ToArray();
   static readonly int[] LegacyScale={7,10,13,15,18,21,25,25};
-  static readonly int[] Formats={1,2,2,0,0,1,1,0,2,1,1,1,1,2,2};
-  static readonly string[] Ru={"Высота","Швейцарская сетка","Перекидные часы","Киото","Блик","Кольца","Золотой час","Атлас","Михраб","Масштаб","Солнечный путь","Этюд","Гербарий","Панорама","Лёд"};
-  static readonly string[] En={"Altitude","Swiss grid","Flip clock","Kyoto","Glint","Rings","Golden hour","Atlas","Mihrab","Scale","Solar path","Etude","Herbarium","Panorama","Ice"};
+  static readonly int[] Formats={1,2,2,0,0,1,1,0,2,1,1,1,1,2,2,2,2};
+  static readonly string[] Ru={"Высота","Швейцарская сетка","Перекидные часы","Киото","Блик","Кольца","Золотой час","Атлас","Михраб","Масштаб","Солнечный путь","Этюд","Гербарий","Панорама","Лёд","Закат в горах","Прибой"};
+  static readonly string[] En={"Altitude","Swiss grid","Flip clock","Kyoto","Glint","Rings","Golden hour","Atlas","Mihrab","Scale","Solar path","Etude","Herbarium","Panorama","Ice","Mountain sunset","Surf"};
   internal int Format=1;
   internal int[] Styles={1,1,1,1},Colors=new int[Parts];
   internal int Style{get{return Styles[0];}set{for(int i=0;i<Parts;i++)Styles[i]=value;}}
   internal bool Analog;
   internal bool Clock,Calendar,Seconds,Twelve;
+  internal bool ClockPlate=true;
   // The legacy animation flag maps to Off (0) or Lift (1) without rewriting profiles.
   internal int DigitEffect=1;
   internal const int Parts=4;
@@ -60,18 +61,15 @@ namespace Duo {
   internal Size Natural(int part){return ThemeLayouts.Measure(this,part);}
   // Coordinates are normalized centers, independent of resolution, DPI and preview size.
   internal Rect Bounds(int part,double w,double h,WidgetLight sample=null,bool fit=false){
-   var size=Natural(part);
+   var size=ThemeLayouts.Frame(this,part,w,h);
    double k=Math.Min(w/size.Width,h/size.Height)*.965;
    double scale=Math.Min(k,Math.Min(w,h)/410*Sizes[Scale[part]]/100.0);
    double a=size.Width*scale,b=size.Height*scale;
    var pos=Position[part];
-   if(part==1&&ThemeLayouts.ArchPair(this,w,h)){
-    var topPanel=Bounds(0,w,h);
-    return new Rect(topPanel.Left,topPanel.Bottom,a,b);
-   }
    if(part==2&&Docked){
     var clock=Bounds(0,w,h,sample,fit);
-    double top=clock.Bottom+b+4<=h?clock.Bottom+3:Math.Max(0,clock.Top-b-3);
+    double gap=ThemeLayouts.UsesPanel(Styles[0])&&Styles[2]==Styles[0]?10*scale:3;
+    double top=clock.Bottom+b+gap<=h?clock.Bottom+gap:Math.Max(0,clock.Top-b-gap);
     return new Rect(Math.Max(0,Math.Min(w-a,clock.X+(clock.Width-a)/2)),top,a,b);
    }
    var area=new Rect(Math.Max(0,Math.Min(w-a,pos.X*w-a/2)),Math.Max(0,Math.Min(h-b,pos.Y*h-b/2)),a,b);
@@ -92,7 +90,7 @@ namespace Duo {
     for(int j=i+1;j<Parts;j++)if(Enabled(j)){
      if(i==0&&j==2&&Docked)continue;
      var other=Bounds(j,w,h,light,fit);
-     if(a.IntersectsWith(other)&&!(i==0&&ThemeLayouts.Nested(this,j,a,other,w,h)))mask|=(1<<i)|(1<<j);
+     if(a.IntersectsWith(other))mask|=(1<<i)|(1<<j);
     }
    }
    return mask;
@@ -115,6 +113,8 @@ namespace Duo {
   }
   // Compute an optional preview only on demand. Leave the persisted layout untouched.
   internal WidgetOptions Balanced(double w,double h,WidgetLight light,bool fit){
+   var arranged=ThemeLayouts.ArrangePanels(this,w,h,light,fit);
+   if(arranged!=null)return arranged;
    var order=new List<int>();
    for(int i=0;i<Parts;i++)if(Enabled(i)&&!(i==2&&Docked))order.Add(i);
    if(order.Count==0)return Copy();
@@ -150,7 +150,7 @@ namespace Duo {
   }
   internal void RestoreEdit(WidgetOptions from){
    CopyGeometry(from);Styles=(int[])from.Styles.Clone();Colors=(int[])from.Colors.Clone();
-   Format=from.Format;Clock=from.Clock;Calendar=from.Calendar;Seconds=from.Seconds;Twelve=from.Twelve;Analog=from.Analog;DigitEffect=from.DigitEffect;
+   Format=from.Format;Clock=from.Clock;Calendar=from.Calendar;Seconds=from.Seconds;Twelve=from.Twelve;ClockPlate=from.ClockPlate;Analog=from.Analog;DigitEffect=from.DigitEffect;
    Sun=from.Sun;Prayers=from.Prayers;Depth=from.Depth;City=from.City;SunCity=from.SunCity;
    SunMode=from.SunMode;PrayerMode=from.PrayerMode;Recent=(int[])from.Recent.Clone();
   }
@@ -159,16 +159,18 @@ namespace Duo {
   }
   static int Unit(double value){return (int)Math.Round(value*10000);}
   internal string Encode(){
-   return "v2:"+string.Join(",",new[]{Style,Format,Colors[0],Clock?1:0,Calendar?1:0,Seconds?1:0,Twelve?1:0,DigitEffect,
+   return "v3:"+string.Join(",",new[]{Style,Format,Colors[0],Clock?1:0,Calendar?1:0,Seconds?1:0,Twelve?1:0,DigitEffect,
     Scale[0],Scale[1],Unit(Position[0].X),Unit(Position[0].Y),Unit(Position[1].X),Unit(Position[1].Y),
-    Sun?1:0,Prayers?1:0,SunMode,PrayerMode,City,Depth?1:0,Scale[2],Scale[3],Unit(Position[2].X),Unit(Position[2].Y),Unit(Position[3].X),Unit(Position[3].Y),SunCity,Recent.Length}.Concat(Recent).Concat(Styles.Skip(1)).Concat(Colors.Skip(1)).Concat(new[]{Analog?1:0}));
+    Sun?1:0,Prayers?1:0,SunMode,PrayerMode,City,Depth?1:0,Scale[2],Scale[3],Unit(Position[2].X),Unit(Position[2].Y),Unit(Position[3].X),Unit(Position[3].Y),SunCity,Recent.Length}.Concat(Recent).Concat(Styles.Skip(1)).Concat(Colors.Skip(1)).Concat(new[]{Analog?1:0,ClockPlate?1:0}));
   }
   internal static WidgetOptions Parse(string value){
    if(value.Length>192)return null;
-   var modern=value.StartsWith("v2:",StringComparison.Ordinal);
-   var parts=(modern?value.Substring(3):value).Split(',');int[] max={15,2,5,1,1,1,1,1,7,7,10000,10000,10000,10000,1,1,2,2,DayTimes.Count-1,1,7,7,10000,10000,10000,10000};
+   // v2 profiles default to the theme's plate. v3 adds the per-monitor clock switch.
+   bool v3=value.StartsWith("v3:",StringComparison.Ordinal);
+   var modern=v3||value.StartsWith("v2:",StringComparison.Ordinal);
+   var parts=(modern?value.Substring(3):value).Split(',');int[] max={StyleCount,2,5,1,1,1,1,1,7,7,10000,10000,10000,10000,1,1,2,2,DayTimes.Count-1,1,7,7,10000,10000,10000,10000};
    var v=new int[max.Length];
-   int fields=parts.Length-(modern?7:0);
+   int fields=parts.Length-(modern?(v3?8:7):0);
    if(modern){
     if(fields<28)return null;
     max[7]=3;
@@ -197,8 +199,9 @@ namespace Duo {
     }
     if(parts[fields+6]!="0"&&parts[fields+6]!="1")return null;
     analog=parts[fields+6]=="1";
+    if(v3&&parts[fields+7]!="0"&&parts[fields+7]!="1")return null;
    }else foreach(int i in new[]{8,9,20,21})v[i]=LegacyScale[v[i]];
-   return new WidgetOptions{Styles=styles,Colors=colors,Analog=analog,Format=v[1],Clock=v[3]==1,Calendar=v[4]==1,Seconds=v[5]==1,
+   return new WidgetOptions{Styles=styles,Colors=colors,ClockPlate=!v3||parts[fields+7]=="1",Analog=analog,Format=v[1],Clock=v[3]==1,Calendar=v[4]==1,Seconds=v[5]==1,
     Twelve=v[6]==1,DigitEffect=v[7],Sun=v[14]==1,Prayers=v[15]==1,SunMode=v[16],PrayerMode=v[17],City=v[18],SunCity=sun,Recent=recent,Depth=v[19]==1,
     Scale=new[]{v[8],v[9],v[20],v[21]},
     Position=new[]{new Point(v[10]/10000.0,v[11]/10000.0),new Point(v[12]/10000.0,v[13]/10000.0),
@@ -234,7 +237,7 @@ namespace Duo {
        if(line.Length<37||line[35]!='|'||loaded.Count>=128)return;
        string id=line.Substring(0,35).ToUpperInvariant();
        var value=line.Substring(36);
-       if((input==file)!=value.StartsWith("v2:",StringComparison.Ordinal))return;
+       if((input==file)!=(value.StartsWith("v2:",StringComparison.Ordinal)||value.StartsWith("v3:",StringComparison.Ordinal)))return;
        var opt=WidgetOptions.Parse(value);
        if(opt==null||loaded.ContainsKey(id)||!Program.ValidMonitorKey(id))return;
        loaded.Add(id,opt);
@@ -270,16 +273,53 @@ namespace Duo {
   }
  }
 
- // Retain a small luma map only. Never hold a reference to a desktop bitmap.
+ // Detached low-resolution samples only. Never retain the desktop bitmap.
  sealed class WidgetLight {
   readonly byte[] pixels;
   readonly int w,h;
+  readonly BitmapSource glass;
+  // Reuse a tiny blurred copy from the original sample, not a live desktop capture.
+  static BitmapSource Glass(BitmapSource small){
+   int width=small.PixelWidth,height=small.PixelHeight;
+   var bytes=new byte[width*height*4];
+   new FormatConvertedBitmap(small,PixelFormats.Bgr32,null,0).CopyPixels(bytes,width*4,0);
+   var tmp=new byte[bytes.Length];
+   for(int axis=0;axis<2;axis++){
+    int step=axis==0?4:width*4;
+    for(int y=0;y<height;y++)for(int x=0;x<width;x++){
+     bool first=axis==0?x==0:y==0,last=axis==0?x==width-1:y==height-1;
+     int offset=(y*width+x)*4;
+     for(int i=offset;i<offset+3;i++)tmp[i]=(byte)((bytes[first?i:i-step]+2*bytes[i]+bytes[last?i:i+step])/4);
+    }
+    var swap=bytes;bytes=tmp;tmp=swap;
+   }
+   var result=BitmapSource.Create(width,height,96,96,PixelFormats.Bgr32,null,bytes,width*4);
+   result.Freeze();return result;
+  }
+  internal Brush Frost(Rect area,double width,double height,bool fit){
+   if(area.Width<=0||area.Height<=0)return null;
+   double z=fit?Math.Min(width/w,height/h):Math.Max(width/w,height/h);
+   var brush=new ImageBrush(glass){Viewport=new Rect(((width-w*z)/2-area.X)/area.Width,
+    ((height-h*z)/2-area.Y)/area.Height,w*z/area.Width,h*z/area.Height),Stretch=Stretch.Fill};
+   brush.Freeze();return brush;
+  }
+  internal bool PanelLight(WidgetOptions o,int part,Rect area,double width,double height,bool fit,int matte){
+   int style=o.Styles[part];
+   if(!ThemeLayouts.SharedTone(style))return Bright(area,width,height,fit,matte);
+   int light=0,count=0;
+   for(int i=0;i<4;i++)if(o.Enabled(i)&&o.Styles[i]==style&&o.Colors[i]==0){
+    var r=i==part?area:o.Bounds(i,width,height,this,fit);
+    light+=Sum(r,width,height,fit,matte);count+=63;
+   }
+   return count==0?Bright(area,width,height,fit,matte):light>138*count;
+  }
   internal readonly Horizon Ridge;
   internal readonly bool Checked;
   internal WidgetLight(BitmapSource source,bool depth=false){
    if(depth){Checked=true;Ridge=Horizon.Detect(source);}
    double scale=Math.Min(1,80.0/Math.Max(source.PixelWidth,source.PixelHeight));
    var small=scale<1?new TransformedBitmap(source,new ScaleTransform(scale,scale)):source;
+   glass=Glass(small);
    var gray=new FormatConvertedBitmap(small,PixelFormats.Gray8,null,0);
    w=gray.PixelWidth;h=gray.PixelHeight;
    pixels=new byte[w*h];gray.CopyPixels(pixels,w,0);
@@ -288,6 +328,9 @@ namespace Duo {
    return (int)((299*(rgb&255)+587*((rgb>>8)&255)+114*((rgb>>16)&255))/1000);
   }
   internal bool Bright(Rect area,double width,double height,bool fit,int matte=0){
+   return Sum(area,width,height,fit,matte)>138*63;
+  }
+  int Sum(Rect area,double width,double height,bool fit,int matte){
    double zoom=fit?Math.Min(width/w,height/h):Math.Max(width/w,height/h);
    int light=0;
    for(int i=0;i<9;i++)for(int j=0;j<7;j++){
@@ -295,7 +338,7 @@ namespace Duo {
     int y=(int)Math.Floor((area.Top+(j+.5)*area.Height/7-height/2)/zoom+h*.5);
     light+=x>=0&&y>=0&&x<w&&y<h?pixels[y*w+x]:matte;
    }
-   return light>138*63;
+   return light;
   }
  }
 }

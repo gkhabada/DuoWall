@@ -135,6 +135,7 @@ namespace Duo {
    Click("DemoButton",PlayDemo);
    SetupTownSearch();Click("PlacePicker",ChooseTown);
    Box("Depth").Click+=(s,e)=>Modify(o=>o.Depth=Box("Depth").IsChecked==true);
+   Box("ClockPlate").Click+=(s,e)=>Modify(o=>o.ClockPlate=Box("ClockPlate").IsChecked==true);
    Box("Seconds").Click+=(s,e)=>Modify(o=>o.Seconds=Box("Seconds").IsChecked==true);
 
    var slider=Get<Slider>("WidgetSize");
@@ -406,7 +407,8 @@ namespace Duo {
    Btn("NextSkin").ToolTip=L.T("Следующий стиль","Next style");
    foreach(string key in new[]{"PrevSkin","NextSkin","ResetSize","SameStyle","ColorButton"})AutomationProperties.SetName(Btn(key),(string)Btn(key).ToolTip);
    Txt("StyleLabel").Text=L.T("Стиль","Style");
-   Btn("StylesButton").ToolTip=L.T("Открыть все 15 стилей","Open all 15 styles");
+   Btn("StylesButton").ToolTip=L.T("Открыть все стили","Open all styles");
+   Box("ClockPlate").Content=L.T("Показывать фон часов","Show clock background");
    Box("Seconds").Content=L.T("Показывать секунды","Show seconds");
    Txt("ColorLabel").Text=L.T("Цвет виджета","Widget color");
    var rows=Get<StackPanel>("PartRows");rows.Children.Clear();
@@ -638,7 +640,7 @@ namespace Duo {
     Btn("UndoPlace").IsEnabled=t.Undo!=null;
     Btn("Arrange").IsEnabled=count>1;
     var layoutButton=Btn("ThemeLayout");
-    layoutButton.Visibility=VisibleIf(partExpanded&&style!=ThemeLayouts.SolarPath);
+    layoutButton.Visibility=VisibleIf(partExpanded);
     layoutButton.IsEnabled=o.Any;
     EditorCommand(layoutButton,"\uE8A9",L.T("Макет темы","Theme layout"),
      L.T("Посмотреть макет «"+WidgetOptions.Name(style)+"» для всех виджетов экрана","Preview "+WidgetOptions.Name(style)+" for all widgets on this display"));
@@ -670,6 +672,7 @@ namespace Duo {
     Box("Depth").IsChecked=o.Depth;
     Txt("DepthHelp").Visibility=VisibleIf(part==0&&o.Depth&&o.Clock);
     if(o.Depth&&o.Clock)DepthHint(t);
+    Box("ClockPlate").Visibility=VisibleIf(part==0);Box("ClockPlate").IsChecked=o.ClockPlate;
     Box("Seconds").Visibility=VisibleIf(part==0);Box("Seconds").IsChecked=o.Seconds;
 
     Txt("ScaleLabel").Text=L.T("Размер","Size");

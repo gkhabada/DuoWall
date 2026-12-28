@@ -385,6 +385,7 @@
          </Grid></Border>
         </StackPanel>
         <CheckBox x:Name="Seconds"/>
+             <CheckBox x:Name="ClockPlate"/>
         <CheckBox x:Name="Depth"/>
         <TextBlock x:Name="DepthHelp" Style="{StaticResource Detail}" Margin="0,2,0,4"/>
         <DockPanel Margin="1,10,0,2">

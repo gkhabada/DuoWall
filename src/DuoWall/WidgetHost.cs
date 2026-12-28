@@ -141,7 +141,7 @@ namespace Duo {
     for(int part=0;part<WidgetOptions.Parts;part++){
      if(!o.Enabled(part)||o.Colors[part]!=0)continue;
      var r=o.Bounds(part,m.W,m.H,light,opt.Fit);
-     bool bright=light.Bright(r,m.W,m.H,opt.Fit,matte);
+     bool bright=light.PanelLight(o,part,r,m.W,m.H,opt.Fit,matte);
      double x=(r.X+r.Width/2)/m.W,y=(r.Y+r.Height/2)/m.H;
      if(preview)tile.Faces[part].BlendTo(bright,fx,x,y,false);
      if(list!=null)foreach(var slot in list)if(slot.Part==part&&!slot.Window.IsDisposed)

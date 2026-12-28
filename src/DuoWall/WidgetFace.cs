@@ -25,13 +25,17 @@ namespace Duo {
   Brush markerInk;
   WidgetOptions opt;
   int part;
-  bool bright,archPair;
+  bool bright;
   DateTime now;
   Geometry mask;
+  Brush frost;
+  Size frame;
   internal bool Hidden{get{return part==0&&opt!=null&&opt.Depth&&mask==null;}}
   internal void Configure(WidgetOptions o,int index,WidgetLight sample,Rect area,double w,double h,bool fit,int matte){
    Geometry clip=index==0&&o.Depth&&sample!=null&&sample.Ridge!=null?sample.Ridge.Mask(area,o.Natural(0),w,h,fit):null;
-   Set(o,index,sample!=null&&sample.Bright(area,w,h,fit,matte),DateTime.Now,clip,index<2&&ThemeLayouts.ArchPair(o,w,h));
+   Set(o,index,sample!=null&&sample.PanelLight(o,index,area,w,h,fit,matte),DateTime.Now,clip);
+   frame=ThemeLayouts.Frame(o,index,w,h);
+   if(sample!=null&&ThemeLayouts.SharedTone(o.Styles[index])&&(index!=0||o.ClockPlate))frost=sample.Frost(area,w,h,fit);
   }
   AnimationClock outgoing,incoming;
   bool nextLight;
@@ -52,7 +56,7 @@ namespace Duo {
    if(opt==null||motion==null||bright==light||Hidden||opt.Colors[part]!=0)return;
    // These styles have a fixed palette in Auto mode (see DrawTheme).
    int id=opt.Styles[part];
-   if(id==2||id==3||id==4||id==8||id==9||id==13||id==14||id==10&&part==3)return;
+   if((part!=0||opt.ClockPlate)&&(id==2||id==3||id==4))return;
    var fade=motion.Tone(x,y,explorer);
    incoming=fade.CreateClock();
    fade.From=1;fade.To=0;
@@ -61,10 +65,10 @@ namespace Duo {
    incoming.Completed+=ToneDone;
    InvalidateVisual();
   }
-  internal void Set(WidgetOptions options,int index,bool light,DateTime time,Geometry clip=null,bool joined=false){
+  internal void Set(WidgetOptions options,int index,bool light,DateTime time,Geometry clip=null){
    if(Blending&&(light!=nextLight||index!=part||options.Colors[index]!=0||options.Styles[index]!=opt.Styles[part]))EndTone();
    EndDigits();
-   mask=clip;archPair=joined;
+   mask=clip;frame=options.Natural(index);frost=null;
    opt=options;part=index;bright=light;now=time;InvalidateVisual();
   }
   internal void Tick(DateTime time){
@@ -207,7 +211,7 @@ namespace Duo {
   protected override void OnRender(DrawingContext g){
    if(opt==null||Hidden||ActualWidth<1||ActualHeight<1)return;
    dc=g;culture=L.T("ru","en")=="ru"?Russian:English;
-   Size sz=opt.Natural(part);
+   Size sz=frame;
    double k=Math.Min(ActualWidth/sz.Width,ActualHeight/sz.Height);
    g.PushTransform(new TranslateTransform(ActualWidth/2,ActualHeight/2));
    g.PushTransform(new ScaleTransform(k,k));
@@ -225,79 +229,9 @@ namespace Duo {
    bool dark=color==2||color==0&&light;
    fg=color==0?(dark?Dark:White):Solid(Colors[color]);
    markerInk=dark?White:Dark;
+   if(ThemeLayouts.UsesPanel(id)){DrawPanel(id,sz,color,dark);return;}
    accent=(dark?Strong:Soft)[id-1];
-   if(id==ThemeLayouts.SolarPath)SolarFace(sz,dark);
-   else DrawTheme(id,sz,color,dark);
-  }
-  // Existing Solar Path appearance, including the horizon mask and solar marker.
-  void SolarFace(Size sz,bool dark){
-   const int id=ThemeLayouts.SolarPath;
-   if(part!=0||opt.Analog){
-    var material=(dark?Day:Night)[id-1];
-    if(part==0){
-     dc.DrawEllipse(material,null,new Point(),81,81);
-     dc.DrawEllipse(null,new Pen(accent,1),new Point(),77,77);
-    }else dc.DrawRoundedRectangle(material,null,new Rect(-sz.Width/2+3,-sz.Height/2+3,sz.Width-6,sz.Height-6),13,13);
-   }else{
-    dc.DrawRectangle(dark?LightShade:DarkShade,null,new Rect(-sz.Width/2,-sz.Height/2,sz.Width,sz.Height));
-   }
-   if(part==1){SolarCalendar();return;}
-   if(part==2){SunPath(id);return;}
-   if(part==3){Prayers(id);return;}
-   if(opt.Analog){
-    for(int i=0;i<60;i++){
-     double a=i*Math.PI/30;
-     bool full=i%5==0;
-     Ray(a,full?64:70,74,fg,full?1.7:.6);
-     if(full)Label((i==0?12:i/5).ToString(),52*Math.Sin(a),-52*Math.Cos(a),11,fg,Serif,22);
-    }
-    Ray((now.Hour%12+now.Minute/60.0)*Math.PI/6,-5,35,fg,4);
-    Ray(now.Minute*Math.PI/30,-6,57,fg,2.4);
-    if(opt.Seconds)Ray(now.Second*Math.PI/30,-8,64,accent,1.3);
-    Dot(0,0,4,accent);return;
-   }
-   string time=ClockText(now);
-   string suffix=opt.Twelve?(now.Hour<12?" AM":" PM"):"";
-   double p=now.TimeOfDay.TotalMinutes/1440;
-   if(opt.Docked){int rise,set;p=SunProgress(out rise,out set);}
-   for(int i=0;i<72;i++){
-    double a=i*Math.PI/72,b=(i+1)*Math.PI/72;
-    Line(-100*Math.Cos(a),36-84*Math.Sin(a),-100*Math.Cos(b),36-84*Math.Sin(b),i<72*p?accent:fg,1);
-    if(i%3==0)Line(-100*Math.Cos(a),36-84*Math.Sin(a),-94*Math.Cos(a),36-78*Math.Sin(a),fg,1);
-   }
-   double x=-100*Math.Cos(Math.PI*p),y=36-84*Math.Sin(Math.PI*p);
-   Dot(x,y,12,Make(70,255,194,81));Dot(x,y,5,accent);
-   TimeLabel(time+suffix,0,9,55,fg,Thin,154);
-  }
-  void SolarCalendar(){
-   var font=Bold;
-   var day=culture.DateTimeFormat;
-   if(opt.Format==0){
-    var label=now.ToString(culture==Russian?"dddd, d MMMM":"dddd, MMMM d",culture);
-    Label(culture.TextInfo.ToUpper(label.Substring(0,1))+label.Substring(1),0,0,17,fg,font,194);return;
-   }
-   bool week=opt.Format==1;
-   int weekday=((int)now.DayOfWeek+6)%7;
-   var first=new DateTime(now.Year,now.Month,1);
-   int offset=((int)first.DayOfWeek+6)%7;
-   int count=DateTime.DaysInMonth(now.Year,now.Month);
-   int rows=(count+offset+6)/7;
-   string month=day.GetMonthName(now.Month);
-   month=culture.TextInfo.ToUpper(month.Substring(0,1))+month.Substring(1);
-   Label(month+(week?"":"  "+now.Year),0,week?-30:-74,15,fg,font);
-   for(int i=0;i<7;i++){
-    string label=day.GetAbbreviatedDayName((DayOfWeek)((i+1)%7)).TrimEnd('.');
-    Label(label,(i-3)*(week?28:27),week?-3:-47,10.6,fg,Plain,23);
-   }
-   for(int j=0;j<(week?7:count);j++){
-    int cell=week?j:j+offset;
-    double x=(cell%7-3)*(week?28:27),dy=116.0/rows;
-    double y=week?20:-36+dy*(cell/7+.5);
-    bool today=week?j==weekday:j+1==now.Day;
-    if(today)Dot(x,y,week?11:Math.Min(10,dy*.47),accent);
-    int d=week?now.AddDays(j-weekday).Day:j+1;
-    Label(d.ToString(),x,y,week?12.5:11.5,today?markerInk:fg,today?Bold:Plain);
-   }
+   DrawTheme(id,sz,color,dark);
   }
  }
 }

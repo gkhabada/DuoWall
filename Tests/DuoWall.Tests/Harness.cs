@@ -518,7 +518,7 @@ namespace Duo {
    Assert(DesktopMenu.Matches("\""+exe+"\" /next",kind,exe)&&!DesktopMenu.Matches(exe+" /next",kind,exe)&&!DesktopMenu.Matches(DesktopMenu.Command(exe)+" /extra",kind,exe),"menu ownership");
    bool invalid=false;try{DesktopMenu.Command("%TEMP%\\DuoWall.exe");}catch(IOException){invalid=true;}
    Assert(invalid,"shell expansion");
-   for(int id=1;id<=15;id++)foreach(bool portrait in new[]{true,false})for(int mode=0;mode<3;mode++){
+   for(int id=1;id<=WidgetOptions.StyleCount;id++)foreach(bool portrait in new[]{true,false})for(int mode=0;mode<3;mode++){
     var opts=new WidgetOptions{Sun=true,Prayers=true,Clock=true,SunMode=mode,PrayerMode=mode};
     opts.Preset(id,portrait);
     for(int i=2;i<4;i++){
@@ -536,24 +536,24 @@ namespace Duo {
      }
     }
    }
-   Console.WriteLine("6.1: all 27 calendars, sunrise, leap dates, depth, migration and 15 styles OK. Flagged prayer entries: "+missing);
+   Console.WriteLine("6.1: all 27 calendars, sunrise, leap dates, depth, migration and "+WidgetOptions.StyleCount+" styles OK. Flagged prayer entries: "+missing);
   }
   // Optional contact sheets use the real faces and geometry on a synthetic backdrop.
   static void ThemeSheet(string dir,bool tall){
-   int w=tall?480:960,h=tall?854:540,cols=tall?5:3;
-   var sheet=new Canvas{Width=w*cols,Height=h*(15/cols),Background=Brushes.Black};
-   for(int id=1;id<=15;id++){
+   int w=tall?480:960,h=tall?854:540,cols=4;
+   var sheet=new Canvas{Width=w*cols,Height=h*((WidgetOptions.StyleCount+cols-1)/cols),Background=Brushes.Black};
+   for(int id=1;id<=WidgetOptions.StyleCount;id++){
     var tile=new Canvas{Width=w-3,Height=h-3,ClipToBounds=true,
      Background=new LinearGradientBrush(Color.FromRgb(65,84,108),Color.FromRgb(14,32,45),90)};
     Canvas.SetLeft(tile,w*((id-1)%cols));Canvas.SetTop(tile,h*((id-1)/cols));sheet.Children.Add(tile);
     var all=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,Style=id,Format=2,SunMode=2,PrayerMode=2};
-    var plan=id==11?all.Balanced(w,h,null,false):ThemeLayouts.Preview(all,id,w,h,null,false);
+    var plan=ThemeLayouts.Preview(all,id,w,h,null,false);
     var name=new TextBlock{Text=id.ToString("00")+"  "+WidgetOptions.Name(id),FontSize=17,Foreground=Brushes.White,Margin=new Thickness(9,5,0,0)};
     tile.Children.Add(name);
     for(int i=0;i<4;i++){
      var r=plan.Bounds(i,w,h);
      var face=new WidgetFace{Width=r.Width,Height=r.Height};
-     face.Set(plan,i,false,new DateTime(2026,12,23,15,48,0),null,i<2&&ThemeLayouts.ArchPair(plan,w,h));
+     face.Set(plan,i,false,new DateTime(2026,12,23,15,48,0));
      Canvas.SetLeft(face,r.Left);Canvas.SetTop(face,r.Top);tile.Children.Add(face);
     }
    }
@@ -564,7 +564,7 @@ namespace Duo {
    using(var output=File.Open(Path.Combine(dir,tall?"themes-tall.png":"themes-wide.png"),FileMode.CreateNew))png.Save(output);
   }
   static void CheckMonthCards(){
-   foreach(int id in new[]{5,6,15})foreach(bool light in new[]{true,false}){
+   foreach(int id in new[]{5,6,7,15,16})foreach(bool light in new[]{true,false}){
     var o=new WidgetOptions{Calendar=true,Format=2,Style=id};
     var sz=o.Natural(1);
     var face=new WidgetFace();
@@ -642,11 +642,16 @@ namespace Duo {
     clock.Controller.SeekAlignedToLastTick(TimeSpan.FromTicks(duration.Ticks/2),TimeSeekOrigin.BeginTime);
     var frame=DigitFrame(face,sz);
     Assert(!frame.SequenceEqual(first)&&!frame.SequenceEqual(last),"digit midpoint "+effect);
-    for(int y=0;y<sz.Height;y++){
-     int offset=y*(int)sz.Width*4;
-     for(int x=0;x<175*4;x++)
-      if(frame[offset+x]!=first[offset+x]||last[offset+x]!=first[offset+x])
-       throw new Exception("unchanged digits moved "+effect+" at "+x/4+","+y);
+    // At 100% in Poster only the last minute cell can move (19:01 -> 19:02).
+    // Check both sides of the digit and the areas above and below its clip.
+    var cell=new Rect(164,22,45,98);
+    Assert(sz==new Size(224,142),"poster clock frame");
+    for(int y=0;y<sz.Height;y++)for(int x=0;x<sz.Width;x++){
+     if(cell.Contains(x+.5,y+.5))continue;
+     int offset=(y*(int)sz.Width+x)*4;
+     for(int channel=0;channel<4;channel++,offset++)
+      if(frame[offset]!=first[offset]||last[offset]!=first[offset])
+       throw new Exception("unchanged digits moved "+effect+" at "+x+","+y);
     }
     clock.Controller.Resume();
     var watch=Stopwatch.StartNew();
@@ -660,12 +665,12 @@ namespace Duo {
    var o=new WidgetOptions{Calendar=true,Prayers=true,Sun=true,Format=2,PrayerMode=2,SunMode=2};
    for(int id=1;id<=WidgetOptions.StyleCount;id++){
     o.Style=id;
-    // The full prayer list has a pointed arch in Mihrab. Compare the row instead.
-    o.PrayerMode=id==9?1:2;
     foreach(bool light in new[]{true,false}){
      double radius=CardRadius(o,1,light);
      Assert(radius==CardRadius(o,3,light),"month and prayer list corners "+id);
-     if(id==2||id==3||id==4||id==5||id==8||id==9||id==13||id==14||id==15)
+     if(id==6||id==7||id==8||id==9||id==10||id==11||id==12||id==13||id==14||id==15||id==16||id==17)
+      Assert(radius==(id==6?22:id==7?26:id==8?20:id==9?23:id==10?16:id==11?14:id==12?18:id==13?26:id==14?17:id==15?30:id==17?28:19)&&CardRadius(o,0,light)==radius,"panel clock corners "+id);
+     if(id==2||id==3||id==4||id==5||id==6||id==7||id==16||id==8||id==9||id==10||id==11||id==12||id==13||id==14||id==15||id==17)
       Assert(radius==CardRadius(o,2,light),"month and sun corners "+id);
     }
    }
@@ -700,13 +705,63 @@ namespace Duo {
     o.Style=id;
     var text=TextExtents(RenderWidget(o,3,true,at),Matrix.Identity).ToArray();
     // Five names and five times, including the highlighted row. Allow for glyph rounding.
-    double center=o.Natural(3).Width/2,edge=id==ThemeLayouts.SolarPath?81:74;
-    Assert(text.Count(r=>Math.Abs(r.Left-(center-edge))<.5)>=5,"prayer names "+id);
-    Assert(text.Count(r=>Math.Abs(r.Right-(center+edge))<.5)>=5,"prayer times "+id);
+    double center=o.Natural(3).Width/2,edge=74;
+    double left=id==8||id==12||id==16?27:id==6||id==7||id==9||id==10||id==11||id==13||id==14||id==15||id==17?20:id==1||id==5?18:id==2||id==4?27:id==3?16:center-edge;
+    double right=id==6||id==7||id==8||id==9||id==10||id==11||id==12||id==13||id==14||id==15||id==16||id==17?204:id==1||id==4||id==5?206:id<=5?208:center+edge;
+    Assert(text.Count(r=>Math.Abs(r.Left-left)<.5)>=5,"prayer names "+id);
+    Assert(text.Count(r=>Math.Abs(r.Right-right)<.5)>=5,"prayer times "+id);
    }
-   Console.WriteLine("6.4.4: prayer columns in all 15 styles OK");
+   Console.WriteLine("6.5.0: prayer columns in all "+WidgetOptions.StyleCount+" styles OK");
+  }
+  static void CheckPanelThemes(){
+   var source=new WidgetOptions{Clock=true,Sun=true,Calendar=true,Prayers=true};
+   string encoded=source.Encode();
+   var v2="v2:"+encoded.Substring(3,encoded.Length-5);
+   Assert(WidgetOptions.Parse(v2).ClockPlate,"old profile plate default");
+   Assert(WidgetOptions.Parse(encoded.Substring(0,encoded.Length-1)+"2")==null,"invalid clock plate");
+   var mixed=source.Copy();
+   mixed.Styles=new[]{16,7,15,16};
+   Assert(WidgetOptions.Parse(mixed.Encode()).Styles.SequenceEqual(mixed.Styles),"sunset and legacy IDs");
+   mixed.Styles=new[]{17,14,15,16};
+   Assert(WidgetOptions.Parse(mixed.Encode()).Styles.SequenceEqual(mixed.Styles)&&WidgetOptions.DefaultFormat(17)==2,"Surf and previous theme IDs");
+   mixed.Styles[0]=WidgetOptions.StyleCount+1;
+   Assert(WidgetOptions.Parse(mixed.Encode())==null,"invalid clock theme");
+   mixed.Styles[0]=7;mixed.Styles[3]=WidgetOptions.StyleCount+1;
+   Assert(WidgetOptions.Parse(mixed.Encode())==null,"invalid prayer theme");
+   var hidden=source.Copy();hidden.ClockPlate=false;
+   source.RestoreEdit(hidden);
+   Assert(!WidgetOptions.Parse(source.Encode()).ClockPlate,"clock plate restore and round trip");
+   int count=0;
+   for(int style=1;style<=WidgetOptions.StyleCount;style++)foreach(bool tall in new[]{true,false})
+   for(int mode=0;mode<6;mode++)for(int fmt=0;fmt<3;fmt++)
+   for(int sun=0;sun<3;sun++)for(int prayer=0;prayer<3;prayer++){
+    int w=tall?1080:1920,h=tall?1920:1080;
+    var o=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,Style=style,
+     Format=fmt,SunMode=sun,PrayerMode=prayer,Analog=mode%3==2,Seconds=mode>=3,Twelve=mode%3==1};
+    var plan=o.Balanced(w,h,null,false);
+    Assert(plan!=null&&plan.Scale.All(x=>x==WidgetOptions.Normal),"panel layout at 100%");
+    var stored=WidgetOptions.Parse(plan.Encode());
+    Assert(stored.Conflicts(w,h,null,false)==0,"overlap "+style);
+    var bounds=Enumerable.Range(0,4).Select(i=>stored.Bounds(i,w,h)).ToArray();
+    stored.ClockPlate=false;
+    for(int i=0;i<4;i++){
+     Assert(Math.Abs(bounds[i].Width-224*1080.0/410)<.01,"panel width "+style);
+     Assert(stored.Bounds(i,w,h)==bounds[i],"plate moved widget "+style);
+     Assert(new Rect(0,0,w,h).Contains(bounds[i]),"clipped panel "+style);
+    }
+    count++;
+   }
+   for(int style=1;style<=WidgetOptions.StyleCount;style++)foreach(bool analog in new[]{false,true}){
+    var o=new WidgetOptions{Style=style,Clock=true,Analog=analog,ClockPlate=false};
+    var time=new DateTime(2026,3,7,23,59,59);
+    var frame=RenderWidget(o,0,true,time);
+    o.ClockPlate=true;
+    Assert(!frame.Bounds.IsEmpty&&frame.Bounds!=RenderWidget(o,0,true,time).Bounds,"clock plate "+style);
+   }
+   Console.WriteLine("Panel themes: {0} layouts, floating clocks and profile compatibility OK",count);
   }
   static void CheckThemeLayouts(){
+   CheckPanelThemes();
    CheckDigitEffects();
    CheckPrayerColumns();
    CheckMatchingCards();
@@ -715,40 +770,41 @@ namespace Duo {
    source.Styles=new[]{2,5,11,14};
    var original=source.Encode();
    var solar=source.Copy();solar.Style=11;
-   Assert(ThemeLayouts.Preview(solar,11,1920,1080,null,false)==null,"no replacement for Solar Path");
-   Assert(solar.Natural(0)==new Size(224,128),"solar digital size");
+   Assert(ThemeLayouts.Preview(solar,11,1920,1080,null,false)!=null,"Solar Path preview");
+   Assert(solar.Natural(0)==new Size(224,142),"solar digital size");
    solar.Analog=true;
-   Assert(solar.Natural(0)==new Size(172,172),"solar analog size");
+   Assert(solar.Natural(0)==new Size(224,150),"solar analog size");
    for(int mode=0;mode<3;mode++){
     solar.Format=solar.SunMode=solar.PrayerMode=mode;
-    Assert(solar.Natural(1)==new Size(224,new[]{52,100,198}[mode])&&
-     solar.Natural(2)==new Size(224,new[]{46,65,100}[mode])&&
-     solar.Natural(3)==new Size(224,new[]{80,76,198}[mode]),"solar sizes "+mode);
+    Assert(solar.Natural(1)==new Size(224,new[]{76,94,190}[mode])&&
+     solar.Natural(2)==new Size(224,new[]{52,76,108}[mode])&&
+     solar.Natural(3)==new Size(224,new[]{76,94,190}[mode]),"solar sizes "+mode);
    }
    for(int id=1;id<=WidgetOptions.StyleCount;id++)foreach(bool tall in new[]{true,false}){
     int w=tall?1080:1920,h=tall?1920:1080;
-    var plan=id==11?solar:ThemeLayouts.Preview(source,id,w,h,null,false);
+    var plan=ThemeLayouts.Preview(source,id,w,h,null,false);
     Assert(source.Encode()==original&&plan!=null&&plan.Styles.All(x=>x==id),"theme preview "+id);
     Assert(plan.Clock&&plan.Calendar&&plan.Sun&&plan.Prayers&&plan.Twelve&&plan.Seconds,"options lost");
-    if(id!=11){
-     var saved=WidgetOptions.Parse(plan.Encode());
-     Assert(saved!=null&&saved.Encode()==plan.Encode()&&saved.Conflicts(w,h,null,false)==0,"composition "+id);
-     if(id==9){
-      Assert(ThemeLayouts.ArchPair(saved,w,h)&&saved.Bounds(0,w,h).Bottom==saved.Bounds(1,w,h).Top,"arch seam");
-      var free=saved.Copy();free.Position[1]=new Point(.75,.56);
-      Assert(!ThemeLayouts.ArchPair(free,w,h),"arch did not separate");
-     }
-     if(id==7){
-      Assert(saved.Bounds(2,w,h).Width>w*(tall?.75:.60),"golden arc too narrow");
-      var bad=saved.Copy();bad.Position[0]=bad.Position[2];
-      Assert((bad.Conflicts(w,h,null,false)&5)==5,"arc obscured by clock");
-     }
-     Assert(saved.Analog==(id==2||id==8||id==13||id==14),"clock composition "+id);
+    var saved=WidgetOptions.Parse(plan.Encode());
+    Assert(saved!=null&&saved.Encode()==plan.Encode()&&saved.Conflicts(w,h,null,false)==0,"composition "+id);
+    if(id==9){
+     var free=saved.Copy();free.Format=0;
+     var before=free.Bounds(0,w,h);
+     free.Position[1]=new Point(.75,.56);
+     Assert(before==free.Bounds(0,w,h),"moving Mihrab date moved clock");
+     free.Position[1]=free.Position[0];
+     Assert((free.Conflicts(w,h,null,false)&3)==3,"Mihrab clock/date collision ignored");
     }
+    if(id==7||id==8||id==9||id==10||id==11||id==12||id==13||id==14||id==15||id==16||id==17){
+     Assert(saved.Bounds(2,w,h).Width==saved.Bounds(0,w,h).Width,"landscape panels have different widths");
+     var bad=saved.Copy();bad.Position[0]=bad.Position[2];
+     Assert((bad.Conflicts(w,h,null,false)&5)==5,"arc obscured by clock");
+    }
+    Assert(saved.Analog==(id==2||id==8||id==13||id==14),"clock composition "+id);
     for(int i=0;i<WidgetOptions.Parts;i++){
      var face=new WidgetFace();
      var sz=plan.Natural(i);
-     face.Set(plan,i,tall,new DateTime(2026,12,23,15,48,36),null,i<2&&ThemeLayouts.ArchPair(plan,w,h));
+     face.Set(plan,i,tall,new DateTime(2026,12,23,15,48,36));
      face.Measure(sz);face.Arrange(new Rect(sz));
      var image=new RenderTargetBitmap((int)sz.Width,(int)sz.Height,96,96,PixelFormats.Pbgra32);
      image.Render(face);
@@ -761,7 +817,7 @@ namespace Duo {
   void CheckLayout620(){
    CheckThemeLayouts();
    int checkedSets=0;
-   foreach(bool tall in new[]{true,false})for(int id=1;id<=15;id++)
+   foreach(bool tall in new[]{true,false})for(int id=1;id<=WidgetOptions.StyleCount;id++)
    foreach(int sun in new[]{0,1,2})foreach(int prayer in new[]{0,1,2}){
     var o=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,SunMode=sun,PrayerMode=prayer};
     int w=tall?1080:1920,h=tall?1920:1080;
@@ -917,7 +973,7 @@ namespace Duo {
    Radio("Effect"+(int)savedEffect).IsChecked=true;
    for(int i=0;i<4;i++){
     Choose(t,i,true);var baseline=t.Options.Copy();
-    for(int id=1;id<=15;id++){
+    for(int id=1;id<=WidgetOptions.StyleCount;id++){
      var current=StyleChoice(id);var expected=baseline.Copy();expected.Styles[i]=id;
      Assert(current.Position.SequenceEqual(baseline.Position),"style moved a widget "+i+"/"+id);
      Assert(current.Encode()==expected.Encode()&&t.Options.Encode()==baseline.Encode(),"style isolation");
@@ -1096,7 +1152,7 @@ namespace Duo {
    File.WriteAllText(Path.Combine(bad,"widgets-v6.txt"),new string('X',33000));
    Assert(new WidgetStore(bad).Damaged,"oversize");
    WidgetSafetyChecks(white,black);
-   foreach(bool tall in new[]{true,false})for(int id=1;id<=15;id++)for(int format=0;format<3;format++){
+   foreach(bool tall in new[]{true,false})for(int id=1;id<=WidgetOptions.StyleCount;id++)for(int format=0;format<3;format++){
     var o=new WidgetOptions{Clock=true,Calendar=true,Seconds=true,Twelve=true};
     o.Preset(id,tall);o.Format=format;
     double w=tall?240:456,h=tall?456:240;
@@ -1158,8 +1214,17 @@ namespace Duo {
    Assert(!tiles[0].Options.Clock&&tiles[0].Options.Calendar,"calendar only");
    Modify(o=>{o.Clock=true;o.Preset(1,false);});
    Choose(tiles[1],1);Modify(o=>{o.Clock=o.Calendar=true;o.Preset(15,true);o.Seconds=true;});
-   Choose(tiles[0],0);Capture("widgets-clock");Styles(true);Capture("widgets-gallery");
-   Assert(Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards").Children.Count==15,"gallery");
+   Choose(tiles[0],0);Capture("widgets-clock");
+   var plate=Box("ClockPlate");
+   var priorPlate=tiles[0].Options.Encode();
+   Assert(plate.IsVisible&&plate.IsChecked==true,"clock plate control");
+   plate.IsChecked=false;plate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   var storedPlates=new WidgetStore(profile);
+   Assert(!tiles[0].Options.ClockPlate&&!storedPlates.Get(layout[0]).ClockPlate&&storedPlates.Get(layout[1]).ClockPlate,"per-monitor plate");
+   plate.IsChecked=true;plate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(tiles[0].Options.Encode()==priorPlate,"clock plate affected other settings");
+   Styles(true);Capture("widgets-gallery");
+   Assert(Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards").Children.Count==WidgetOptions.StyleCount,"gallery");
    Styles(false);Choose(tiles[1],1);
    Assert(part==1,"lost calendar on screen change");
    Assert(widgetTimer.IsEnabled&&widgetTimer.Interval.TotalMilliseconds<=1015,"seconds");
@@ -1237,7 +1302,7 @@ namespace Duo {
    Assert(Get<ScrollViewer>("StyleList").IsVisible&&Get<ScrollViewer>("StyleList").ViewportHeight>120,"small style picker");
    BackFromWidgets();
    string original=selected.Options.Encode();
-   for(int id=1;id<=15;id++){
+   for(int id=1;id<=WidgetOptions.StyleCount;id++){
     Styles(true);InspectStyle(id);Compare(true);Compare(false);
     BackFromWidgets();BackFromWidgets();
     Assert(!showStyles&&candidate==null&&selected.Options.Encode()==original&&part==1,"preview changed settings "+id);
@@ -1318,6 +1383,14 @@ namespace Duo {
    using(var fx=new WallpaperMotion(Transition.Fade,false))
    using(var wave=new WallpaperMotion(Transition.Wave,false))
    using(var bloom=new WallpaperMotion(Transition.Bloom,false)){
+    var meadow=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,Style=ThemeLayouts.Herbarium};
+    for(int part=0;part<WidgetOptions.Parts;part++){
+     var plant=new WidgetFace();
+     plant.Set(meadow,part,false,new DateTime(2026,12,28,8,49,36));
+     plant.BlendTo(true,fx,.5,.5,false);
+     Assert(plant.Blending,"Herbarium tone "+part);
+     plant.EndTone();
+    }
     var o=new WidgetOptions{Calendar=true,Format=2,Style=10};
     var now=new DateTime(2026,12,23,10,1,0);
     var face=new WidgetFace();var native=new WidgetFace();

@@ -23,14 +23,14 @@ The demo uses illustrations and simulated display layouts. Wallpaper collections
 
 ## Get started
 
-Choose a file under **Assets** in [DuoWall 6.4.4](https://github.com/gkhabada/DuoWall/releases/tag/v6.4.4) or [build from source](#build-from-source).
+Choose a file under **Assets** in [DuoWall 6.5.0](https://github.com/gkhabada/DuoWall/releases/tag/v6.5.0) or [build from source](#build-from-source).
 
 | Package | What to do |
 | --- | --- |
-| `DuoWall-6.4.4-win-x64.msi` | Install for your account and open DuoWall from Start. |
-| `DuoWall-6.4.4-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
+| `DuoWall-6.5.0-win-x64.msi` | Install for your account and open DuoWall from Start. |
+| `DuoWall-6.5.0-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
 
-**DuoWall 6.4.4 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.4.4-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
+**DuoWall 6.5.0 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.5.0-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
 
 [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
@@ -58,7 +58,7 @@ In **Settings → Folders**, hover over **Skipped** or the ⓘ next to the count
 
 The [settings sidebar](docs/screenshots/widgets-settings.png) keeps all six sections in view. Use ↑ and ↓ when the sidebar has focus. Changes apply automatically. Close settings with **×** or **Esc**. DuoWall remembers the last section until you exit.
 
-Each widget now has its own style, size and color. Choose from 15 styles, or use **Style all** for a matching set on one display. **Current** shows only enabled widgets. **Preview** lets you try a style before turning a widget on.
+Each widget now has its own style, size and color. Choose from [17 styles](docs/WidgetThemes.md), or use **Style all** for a matching set on one display. Use **Show clock background** to switch the background on or off for digital and analog clocks on this display. **Current** shows only enabled widgets. **Preview** lets you try a style before turning a widget on.
 
 ![Independent widget styles on a sample display](docs/screenshots/mixed-editor.png)
 
@@ -93,7 +93,7 @@ Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Mo
 4. **Style all** copies the selected style to the other three widgets on this display, including disabled ones. Colors and visibility stay independent. **Undo** reverts the last edit.
 5. For a preset arrangement, expand a widget and select **Theme layout** below the preview. Compare the layout with your current display, then choose **Apply** or press Esc to cancel. This changes styles, formats, sizes and positions on that display. Colors, cities and visibility stay as set. Solar Path retains its original design and has no preset layout.
 
-[All 15 styles in landscape](docs/screenshots/themes-wide.png) · [Portrait](docs/screenshots/themes-tall.png)
+[Example styles in landscape](docs/screenshots/themes-wide.png) · [Portrait](docs/screenshots/themes-tall.png)
 
 The first edit writes a separate `widgets-v64.txt` profile. Earlier files stay intact. All four widgets inherit the previous display style and color. The previous 175% size becomes 150%.
 
@@ -127,7 +127,7 @@ Use 64-bit Windows PowerShell from the repository root with .NET Framework 4.8 i
 .\scripts\release.ps1
 ```
 
-Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.4.4`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
+Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.5.0`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
 
 [Contributing and release checks](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) © 2026 DuoWall contributors
 

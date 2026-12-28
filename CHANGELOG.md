@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.5.0
+
+- Refresh all 15 existing widget themes and add Mountain sunset and Surf. Ice now uses the Aurora design.
+- Match the width of all four widgets at the same scale. Apply a complete layout or change a single style without resetting its position.
+- Toggle the clock background per display for digital and analog clocks. Previous profiles keep their style numbers.
+
 ## 6.4.4
 
 - Align prayer names to the left and times to the right across all 15 list styles, including the highlighted row.

@@ -31,15 +31,6 @@ namespace Duo {
      Label(day,-61,-2,55,fg,Serif,77);Line(-14,-32,-14,32,fg,1);
      Label(weekday.ToUpper(culture),47,-15,14,accent,Bold,107);
      Label(now.ToString("MMM yyyy",culture).ToUpper(culture),47,14,14,fg,Bold,107);break;
-    case 9:
-     Label(stamp,0,archPair?-25:-13,16,accent,Serif,135);
-     Label(weekday.ToUpper(culture),0,archPair?6:15,11,fg,Bold,166);
-     if(archPair){Dot(-68,-25,2,accent);Dot(68,-25,2,accent);}break;
-    case 10:
-     Label(weekday,-88,0,13,fg,Bold,63);Label(stamp,80,0,13,fg,Bold,79);break;
-    case 12:
-     Label(weekday,0,-18,44,fg,Italic,210);
-     Label(Spaced((stamp+"  "+now.Year).ToUpper(culture)),0,22,14,fg,Bold,207);break;
     default:
      Label(weekday+", "+stamp,0,0,id==5?21:18,fg,id==7?Serif:Bold,201);break;
    }
@@ -51,21 +42,21 @@ namespace Duo {
    int first=((int)new DateTime(now.Year,now.Month,1).DayOfWeek+6)%7;
    int count=DateTime.DaysInMonth(now.Year,now.Month);
    int rows=(first+count+6)/7;
-   var type=id==4||id==9||id==12?Serif:Bold;
+   var type=id==4?Serif:Bold;
    var chosen=accent;
    var selectedInk=markerInk;
    double height=opt.Natural(1).Height;
-   bool header=!week||id==6||height>=90;
+   bool header=!week||height>=90;
    if(header){
     string month=Capital(culture.DateTimeFormat.GetMonthName(now.Month));
     double y=week?-30:id==14?-77:-72;
-    if(id==14||id==6){
-     Label(month,-40,y,id==14?20:16,id==14?accent:fg,Bold,111);
+    if(id==14){
+     Label(month,-40,y,20,accent,Bold,111);
      Label(now.Year.ToString(),65,y,14,fg,Plain,51);
     }else Label(month+"  "+now.Year,0,y,16,fg,type,186);
    }
    // Leave room for the first and last day inside rounded week cards.
-   double step=!week||id==13||id==14?27:id==5||id==15||id==3?28:30;
+   double step=!week||id==14?27:id==5||id==15||id==3?28:30;
    for(int i=0;i<7;i++){
     double x=(i-3)*step;
     string name=culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((i+1)%7)).TrimEnd('.');
@@ -73,26 +64,20 @@ namespace Duo {
      bool today=i==weekday;
      double y=header?12:0;
      if(id==3)dc.DrawRoundedRectangle(today?chosen:dark?Ivory:Tile,null,new Rect(x-13,-11,26,22),4,4);
-     else if(today&&id==6)Dot(x,y+8,12,chosen);
      else if(today)dc.DrawRoundedRectangle(chosen,null,new Rect(x-13,y-21,26,42),13,13);
      Brush c=today?selectedInk:fg;
-     Label(name,x,y-(id==3?6:id==6?14:9),id==3?8:10,id==6?fg:c,Plain,25);
+     Label(name,x,y-(id==3?6:9),id==3?8:10,c,Plain,25);
      Label(now.AddDays(i-weekday).Day.ToString(),x,y+(id==3?5:8),id==3?10:14,c,type,25);
     }else Label(name,x,-45,10.5,fg,Plain,24);
    }
    if(week)return;
-   double dy=(id==14?133.0:id==6?120.0:115.0)/rows;
+   double dy=(id==14?133.0:115.0)/rows;
    for(int i=0;i<count;i++){
     int cell=i+first;
-    double x=(cell%7-3)*27,y=(id==6?-35:-33)+dy*(cell/7+.5);
+    double x=(cell%7-3)*27,y=-33+dy*(cell/7+.5);
     bool today=i+1==now.Day;
-    bool ring=today&&id==6;
-    if(ring){
-     double radius=Math.Min(11,dy/2);
-     dc.DrawEllipse(null,new Pen(dark?Strong[4]:RingMinutes,2),new Point(x,y),radius,radius);
-    }
-    else if(today)Dot(x,y,Math.Min(11,dy*.48),chosen);
-    Label((i+1).ToString(),x,y,13,today&&!ring?selectedInk:fg,today?Bold:type,24);
+    if(today)Dot(x,y,Math.Min(11,dy*.48),chosen);
+    Label((i+1).ToString(),x,y,13,today?selectedInk:fg,today?Bold:type,24);
    }
   }
   void NextPrayer(int id,string city,string name,string time,string remaining){
@@ -117,39 +102,33 @@ namespace Duo {
     IconMoon(-88,0,accent);
     Label(name.ToUpper(culture),-24,0,13,fg,Bold,84);Label(time,61,0,20,fg,Plain,73);return;
    }
-   if(id==13||id==15){
+   if(id==15){
     IconMoon(id==15?-39:0,id==15?-26:-39,accent);
     Label(name,id==15?16:0,id==15?-26:-15,14,fg,Bold,id==15?80:127);
-    Label(time,0,7,25,fg,id==13?Serif:Thin,128);
+    Label(time,0,7,25,fg,Thin,128);
     Label(wait,0,33,12,fg,Plain,124);return;
    }
-   if(id==6)Dot(-78,0,22,MinuteTrack);
-   IconMoon(-78,0,id==6?Cyan:accent);
-   if(id==5||id==10){
+   IconMoon(-78,0,accent);
+   if(id==5){
     Label(name+"  "+time,16,0,20,fg,Bold,151);
     return;
    }
-   var font=id==12?Serif:Bold;
+   var font=Bold;
    if(id==2){
     Label(name,-22,-12,14,fg,font,82);Label(time,-22,10,20,fg,font,82);
     Label(remaining,62,3,14,fg,Bold,73);return;
    }
-   bool top=id==6||id==12;
-   Label(name+"  "+time,18,top?10:-10,20,fg,font,150);
-   Label(wait,18,top?-13:13,13,fg,Plain,150);
+   Label(name+"  "+time,18,-10,20,fg,font,150);
+   Label(wait,18,13,13,fg,Plain,150);
   }
   void PrayerHighlight(int id,Rect bounds){
-   double radius=id==4?2:id==8?3:id==13||id==14?12:6;
+   double radius=id==4?2:id==8?3:id==14?12:6;
    dc.DrawRoundedRectangle(accent,null,bounds,radius,radius);
   }
   void ThemeList(int id,string title,string city,string[] names,DayTimes place,DateTime t,int active){
-   bool portal=id==9,panorama=id==14;
-   var type=portal||id==4||id==12?Serif:Bold;
-   if(portal){
-    IconMoon(0,-103,accent);
-    Label(city,0,-69,20,fg,Serif,159);
-    Label(title,0,-36,13,accent,Bold,175);
-   }else if(panorama){
+   bool panorama=id==14;
+   var type=id==4?Serif:Bold;
+   if(panorama){
     IconMoon(-76,-78,accent);Label(city,13,-78,17,fg,Bold,142);
     if(active<0)Label(title,0,-54,12,fg,Plain,178);
    }else{
@@ -157,7 +136,7 @@ namespace Duo {
     Label(title,0,-55,13,fg,Plain,183);
    }
    for(int i=0;i<5;i++){
-    double y=portal?-2+i*28:panorama?(active<0?-25+i*29:-42+i*31):-26+i*25;
+    double y=panorama?(active<0?-25+i*29:-42+i*31):-26+i*25;
     bool current=active==i;
     Brush text=current?markerInk:fg;
     const double halfWidth=88;
@@ -206,23 +185,14 @@ namespace Duo {
     }
     return;
    }
-   if(id==9){
-    IconSun(0,0,accent);
-    Label(up,-63,0,19,fg,Serif,74);Label(down,63,0,19,fg,Serif,74);
-   }
    if(opt.SunMode==1&&id!=8){
-    dc.PushTransform(new TranslateTransform(id==13||id==9?0:-78,id==13?-35:0));
+    dc.PushTransform(new TranslateTransform(-78,0));
     Ring(16,progress,fg==Dark||opt.Colors[2]==2?EdgeShade:Hinge,accent,2);
     dc.Pop();
    }
-   if(id==9)return;
-   if(id==13&&opt.SunMode==1){
-    IconSun(0,-35,fg);Label("↑ "+up,0,-4,18,fg,Bold,105);Label("↓ "+down,0,23,18,fg,Bold,100);return;
-   }
-   if(id==6)Dot(-78,0,14,HourTrack);
    if(id==4)Dot(-78,0,10,accent);
-   else if(id==5||id==6||id==10||id==12){
-    var sunInk=id==6?Apricot:accent;
+   else if(id==5){
+    var sunInk=accent;
     dc.PushTransform(new TranslateTransform(-78,0));
     dc.DrawGeometry(sunInk,null,HalfSun);
     Line(-12,6,12,6,sunInk,1.5);
@@ -233,10 +203,6 @@ namespace Duo {
     Label(L.T("Восход","Rise"),-22,-12,12,fg,Plain,62);
     Label(L.T("Закат","Set"),58,-12,12,fg,Plain,62);
     Label(up,-22,8,17,fg,Bold,67);Label(down,58,8,17,fg,Bold,67);return;
-   }
-   if(opt.SunMode==1&&(id==6||id==12)){
-    Label(id==12?L.T("Восход и закат","Sunrise and sunset"):L.T("Световой день","Daylight")+"  "+DayTimes.Time(duration),22,-12,12,fg,Plain,147);
-    Label(up+" – "+down,22,9,18,fg,id==12?Serif:Bold,147);return;
    }
    if(id==8&&opt.SunMode==1){
     for(int i=0;i<=28;i++)Line(-91+6.5*i,-7,-91+6.5*i,i%4==0?-17:-12,fg,1);

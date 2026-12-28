@@ -54,6 +54,9 @@
     <Compile Include="Services\DesktopMenu.cs" />
     <Compile Include="WidgetFace.cs" />
     <Compile Include="ThemeArt.cs" />
+    <Compile Include="PanelArt.cs" />
+    <Compile Include="PanelClock.cs" />
+    <Compile Include="PanelDays.cs" />
     <Compile Include="ThemeClocks.cs" />
     <Compile Include="ThemeDetails.cs" />
     <Compile Include="Core\ThemeLayouts.cs" />

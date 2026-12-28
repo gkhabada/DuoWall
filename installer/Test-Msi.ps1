@@ -31,8 +31,8 @@ $props=@(Read-Table Property)
 Assert-Check ($props -ccontains 'ProductName|DuoWall') 'product name'
 $version=($props -cmatch '^ProductVersion\|')[0].Split('|')[1]
 Assert-Check ($version -cmatch '^[0-9]+\.[0-9]+\.[0-9]+$') 'product version'
-Assert-Check ($version -ceq '6.4.4') 'expected 6.4.4'
-Assert-Check ($props -ccontains 'ProductCode|{3582C0AB-BB51-49FD-86A2-C142538D82B9}') '6.4.4 product identity'
+Assert-Check ($version -ceq '6.5.0') 'expected 6.5.0'
+Assert-Check ($props -ccontains 'ProductCode|{37FCF15B-09DB-4DD8-98ED-A843BE4F9B08}') '6.5.0 product identity'
 $family='{7247AE6B-4184-4240-B244-8259D2C6FC46}'
 Assert-Check ($props -ccontains "UpgradeCode|$family") 'upgrade family'
 $rules=@(Read-Table Upgrade)
