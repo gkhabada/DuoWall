@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.5.3
+
+- Adjust opacity independently for each clock, calendar, sun and prayer widget on each display. The slider covers 20% to 100% in 1% steps, with live preview, reset and undo.
+- Keep existing profiles at 100% by default. The editor keeps guides and selection outlines visible even at low opacity.
+
 ## 6.5.2
 
 - Fix a false failure in the widget guide tests on narrow build desktops. Check both inline and footer measurements and the exact caption width threshold. Editor behavior is unchanged. Check widget color fades at a fixed point on the animation timeline.

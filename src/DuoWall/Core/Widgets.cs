@@ -21,6 +21,7 @@ namespace Duo {
   internal bool Analog;
   internal bool Clock,Calendar,Seconds,Twelve;
   internal bool[] Plates={true,true,true,true};
+  internal int[] Opacity={100,100,100,100};
   // The legacy animation flag maps to Off (0) or Lift (1) without rewriting profiles.
   internal int DigitEffect=1;
   internal const int Parts=4;
@@ -47,6 +48,7 @@ namespace Duo {
   internal WidgetOptions Copy(){
    var o=(WidgetOptions)MemberwiseClone();
    o.Styles=(int[])Styles.Clone();o.Colors=(int[])Colors.Clone();o.Plates=(bool[])Plates.Clone();
+   o.Opacity=(int[])Opacity.Clone();
    o.Recent=(int[])Recent.Clone();o.Scale=(int[])Scale.Clone();o.Position=(Point[])Position.Clone();return o;
   }
   internal void Preset(int id,bool tall){
@@ -147,6 +149,7 @@ namespace Duo {
    return null;
   }
   internal void RestoreEdit(WidgetOptions from){
+   Opacity=(int[])from.Opacity.Clone();
    CopyGeometry(from);Styles=(int[])from.Styles.Clone();Colors=(int[])from.Colors.Clone();
    Format=from.Format;Clock=from.Clock;Calendar=from.Calendar;Seconds=from.Seconds;Twelve=from.Twelve;Plates=(bool[])from.Plates.Clone();Analog=from.Analog;DigitEffect=from.DigitEffect;
    Sun=from.Sun;Prayers=from.Prayers;Depth=from.Depth;City=from.City;SunCity=from.SunCity;
@@ -157,20 +160,23 @@ namespace Duo {
   }
   static int Unit(double value){return (int)Math.Round(value*10000);}
   internal string Encode(){
-   return "v4:"+string.Join(",",new[]{Style,Format,Colors[0],Clock?1:0,Calendar?1:0,Seconds?1:0,Twelve?1:0,DigitEffect,
+   // Keep the existing format until a widget actually needs a non-default opacity.
+   var fields=new[]{Style,Format,Colors[0],Clock?1:0,Calendar?1:0,Seconds?1:0,Twelve?1:0,DigitEffect,
     Scale[0],Scale[1],Unit(Position[0].X),Unit(Position[0].Y),Unit(Position[1].X),Unit(Position[1].Y),
-    Sun?1:0,Prayers?1:0,SunMode,PrayerMode,City,Depth?1:0,Scale[2],Scale[3],Unit(Position[2].X),Unit(Position[2].Y),Unit(Position[3].X),Unit(Position[3].Y),SunCity,Recent.Length}.Concat(Recent).Concat(Styles.Skip(1)).Concat(Colors.Skip(1)).Concat(new[]{Analog?1:0}).Concat(Plates.Select(show=>show?1:0)));
+    Sun?1:0,Prayers?1:0,SunMode,PrayerMode,City,Depth?1:0,Scale[2],Scale[3],Unit(Position[2].X),Unit(Position[2].Y),Unit(Position[3].X),Unit(Position[3].Y),SunCity,Recent.Length}.Concat(Recent).Concat(Styles.Skip(1)).Concat(Colors.Skip(1)).Concat(new[]{Analog?1:0}).Concat(Plates.Select(show=>show?1:0));
+   return Opacity.All(n=>n==100)?"v4:"+string.Join(",",fields):"v5:"+string.Join(",",fields.Concat(Opacity));
   }
   internal static WidgetOptions Parse(string value){
    if(value.Length>192)return null;
    // v2 has no plate fields, v3 stores only the clock. v4 stores one flag per widget.
+   bool v5=value.StartsWith("v5:",StringComparison.Ordinal);
    bool v4=value.StartsWith("v4:",StringComparison.Ordinal);
    bool v3=value.StartsWith("v3:",StringComparison.Ordinal);
-   var modern=v4||v3||value.StartsWith("v2:",StringComparison.Ordinal);
+   var modern=v5||v4||v3||value.StartsWith("v2:",StringComparison.Ordinal);
    var parts=(modern?value.Substring(3):value).Split(',');int[] max={StyleCount,2,5,1,1,1,1,1,7,7,10000,10000,10000,10000,1,1,2,2,DayTimes.Count-1,1,7,7,10000,10000,10000,10000};
    var v=new int[max.Length];
-   int plateCount=v4?Parts:v3?1:0;
-   int fields=parts.Length-(modern?7+plateCount:0);
+   int plateCount=v5||v4?Parts:v3?1:0;
+   int fields=parts.Length-(modern?7+plateCount:0)-(v5?Parts:0);
    if(modern){
     if(fields<28)return null;
     max[7]=3;
@@ -193,6 +199,11 @@ namespace Duo {
    var colors=Enumerable.Repeat(v[2],Parts).ToArray();
    bool analog=LegacyAnalog(v[0]);
    var plates=new[]{true,true,true,true};
+   var opacity=new[]{100,100,100,100};
+   if(v5)for(int i=0;i<Parts;i++){
+    if(!int.TryParse(parts[parts.Length-Parts+i],NumberStyles.None,CultureInfo.InvariantCulture,out opacity[i])||
+       opacity[i]<20||opacity[i]>100)return null;
+   }
    if(modern){
     for(int i=1;i<Parts;i++){
      if(!int.TryParse(parts[fields+i-1],NumberStyles.None,CultureInfo.InvariantCulture,out styles[i])||styles[i]<1||styles[i]>StyleCount||
@@ -206,7 +217,7 @@ namespace Duo {
      plates[i]=flag=="1";
     }
    }else foreach(int i in new[]{8,9,20,21})v[i]=LegacyScale[v[i]];
-   return new WidgetOptions{Styles=styles,Colors=colors,Plates=plates,Analog=analog,Format=v[1],Clock=v[3]==1,Calendar=v[4]==1,Seconds=v[5]==1,
+   return new WidgetOptions{Styles=styles,Colors=colors,Plates=plates,Opacity=opacity,Analog=analog,Format=v[1],Clock=v[3]==1,Calendar=v[4]==1,Seconds=v[5]==1,
     Twelve=v[6]==1,DigitEffect=v[7],Sun=v[14]==1,Prayers=v[15]==1,SunMode=v[16],PrayerMode=v[17],City=v[18],SunCity=sun,Recent=recent,Depth=v[19]==1,
     Scale=new[]{v[8],v[9],v[20],v[21]},
     Position=new[]{new Point(v[10]/10000.0,v[11]/10000.0),new Point(v[12]/10000.0,v[13]/10000.0),
@@ -257,7 +268,7 @@ namespace Duo {
      string id=line.Substring(0,35).ToUpperInvariant(),value=line.Substring(36);
      if(!Program.ValidMonitorKey(id)){broken=true;continue;}
      if(!seen.Add(id)){loaded.Remove(id);broken=true;continue;}
-     bool versioned=value.StartsWith("v2:",StringComparison.Ordinal)||value.StartsWith("v3:",StringComparison.Ordinal)||value.StartsWith("v4:",StringComparison.Ordinal);
+     bool versioned=value.StartsWith("v2:",StringComparison.Ordinal)||value.StartsWith("v3:",StringComparison.Ordinal)||value.StartsWith("v4:",StringComparison.Ordinal)||value.StartsWith("v5:",StringComparison.Ordinal);
      if(!versioned&&value.StartsWith("v",StringComparison.Ordinal)&&value.Contains(":"))future=true;
      var opt=modern==versioned&&value.IndexOf('\0')<0?WidgetOptions.Parse(value):null;
      if(opt==null){broken=true;continue;}

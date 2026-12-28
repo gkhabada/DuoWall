@@ -388,7 +388,7 @@ namespace Duo {
    File.WriteAllBytes(path,System.Text.Encoding.UTF8.GetBytes(first+"\r\n"+second+"\r\n"+second+"\r\n").Concat(new byte[]{255}).ToArray());
    store=new WidgetStore(partial);
    Assert(!store.Damaged&&store.Partial&&store.Get(a).Style==17&&store.Get(b).Style!=4,"duplicate and invalid UTF8 isolation");
-   File.WriteAllText(path,first+"\r\n"+b.Key+"|v5:newer");
+   File.WriteAllText(path,first+"\r\n"+b.Key+"|v6:newer");
    bool blocked=false;
    try{store.Save(a,x);}catch(IOException){blocked=true;}
    Assert(blocked&&store.Damaged&&File.ReadAllText(path).EndsWith("newer"),"external edit protection");
@@ -812,7 +812,40 @@ namespace Duo {
    }
    Console.WriteLine("6.5.0: prayer columns in all "+WidgetOptions.StyleCount+" styles OK");
   }
+  static void CheckOpacity(){
+   var o=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,Format=2,SunMode=2,PrayerMode=2};
+   var legacy=o.Encode();
+   Assert(legacy.StartsWith("v4:")&&WidgetOptions.Parse(legacy).Opacity.All(n=>n==100),"opacity default");
+   var copy=o.Copy();copy.Opacity[0]=20;
+   Assert(o.Opacity[0]==100,"opacity copied by reference");
+   copy.Opacity=new[]{20,47,83,100};
+   var encoded=copy.Encode();
+   Assert(encoded.StartsWith("v5:")&&WidgetOptions.Parse(encoded).Encode()==encoded,"opacity round trip");
+   foreach(string invalid in new[]{"19","101","-1","1.5","","99999999999999"})
+    Assert(WidgetOptions.Parse(encoded.Substring(0,encoded.LastIndexOf(',')+1)+invalid)==null,"invalid opacity "+invalid);
+   Assert(WidgetOptions.Parse(encoded+",20")==null&&WidgetOptions.Parse(encoded.Substring(0,encoded.LastIndexOf(',')))==null,"opacity field count");
+   var face=new WidgetFace();
+   var at=new DateTime(2026,12,28,8,49,0);
+   for(int id=1;id<=WidgetOptions.StyleCount;id++)for(int i=0;i<WidgetOptions.Parts;i++){
+    o.Style=id;
+    foreach(bool plate in new[]{true,false}){
+     o.Plates[i]=plate;
+     var bounds=o.Bounds(i,1920,1080);
+     o.Opacity[i]=20;
+     face.Set(o,i,true,at);
+     Assert(face.Opacity==.2&&bounds==o.Bounds(i,1920,1080),"opacity changed layout "+id+"/"+i);
+     var pixels=DigitFrame(face,o.Natural(i));
+     int alpha=0;
+     for(int j=3;j<pixels.Length;j+=4)alpha=Math.Max(alpha,pixels[j]);
+     Assert(alpha>0&&alpha<=52,"opacity pixels "+id+"/"+i+" plate="+plate+" alpha="+alpha);
+     o.Opacity[i]=100;face.Set(o,i,true,at);
+     Assert(face.Opacity==1,"reused widget opacity");
+    }
+   }
+   Console.WriteLine("Opacity: 17 styles, four widgets, with and without backgrounds, legacy and invalid profiles OK");
+  }
   static void CheckPanelThemes(){
+   CheckOpacity();
    var source=new WidgetOptions{Clock=true,Sun=true,Calendar=true,Prayers=true};
    string encoded=source.Encode();
    var v2="v2:"+encoded.Substring(3,encoded.Length-11);
@@ -1361,8 +1394,8 @@ namespace Duo {
    CheckStyleGallery();
    click("GalleryClose");Assert(!showStyles&&Get<Grid>("Viewer").IsEnabled,"return from gallery");
    Radio("Theme2").IsChecked=true;
-   Choose(tiles[0],3);Modify(o=>{o.Styles[3]=9;o.PrayerMode=2;o.Position[3]=new Point(.29,.69);});Capture("editor-dark");
-   Assert(Get<ScrollViewer>("InspectorScroll").ScrollableHeight<1,"room for all four widget rows");
+   Choose(tiles[0],3);Modify(o=>{o.Styles[3]=9;o.PrayerMode=2;o.Opacity[3]=65;o.Position[3]=new Point(.29,.69);});Capture("editor-dark");
+   Assert(Get<ScrollViewer>("InspectorScroll").ScrollableHeight<1,"room for all four widget rows, overflow="+Get<ScrollViewer>("InspectorScroll").ScrollableHeight);
    UndoPlacement();Assert(selected.Options.Encode()==saved,"restore after dark preview");
    Radio("Effect"+(int)motionBefore).IsChecked=true;
    window.MaxWidth=maxW;window.MaxHeight=maxH;window.Width=width;window.Height=height;Choose(tiles[0],1);Pump(50);
@@ -1503,6 +1536,23 @@ namespace Duo {
    Choose(tiles[0],0);Capture("widgets-clock");
    var plate=Box("WidgetPlate");
    var priorPlate=tiles[0].Options.Encode();
+   var opacity=Get<Slider>("WidgetOpacity");
+   Assert(opacity.Minimum==20&&opacity.Maximum==100&&opacity.Value==100,"opacity range");
+   for(int i=0;i<WidgetOptions.Parts;i++){
+    Choose(tiles[0],i,!tiles[0].Options.Enabled(i));
+    int value=20+17*i;
+    opacity.Value=value;
+    var state=new WidgetStore(profile);
+    var expected=WidgetOptions.Parse(priorPlate);
+    expected.Opacity[i]=value;
+    Assert(opacity.IsVisible&&Txt("OpacityValue").Text==value+" %"&&tiles[0].Faces[i].Opacity==value/100.0,"preview opacity "+i);
+    Assert(state.Get(layout[0]).Encode()==expected.Encode()&&state.Get(layout[1]).Opacity.All(n=>n==100),"per-monitor opacity "+i);
+    Btn("ResetOpacity").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    Assert(tiles[0].Options.Encode()==priorPlate&&opacity.Value==100,"opacity reset "+i);
+    UndoPlacement();
+    Assert(tiles[0].Options.Encode()==expected.Encode()&&opacity.Value==value,"opacity undo "+i);
+    opacity.Value=100;
+   }
    for(int i=0;i<4;i++){
     Choose(tiles[0],i,!tiles[0].Options.Enabled(i));
     Assert(plate.IsVisible&&plate.IsChecked==true,"background control "+i);

@@ -23,14 +23,14 @@ The demo uses illustrations and simulated display layouts. Wallpaper collections
 
 ## Get started
 
-Choose a file under **Assets** in [DuoWall 6.5.2](https://github.com/gkhabada/DuoWall/releases/tag/v6.5.2) or [build from source](#build-from-source).
+Choose a file under **Assets** in [DuoWall 6.5.3](https://github.com/gkhabada/DuoWall/releases/tag/v6.5.3) or [build from source](#build-from-source).
 
 | Package | What to do |
 | --- | --- |
-| `DuoWall-6.5.2-win-x64.msi` | Install for your account and open DuoWall from Start. |
-| `DuoWall-6.5.2-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
+| `DuoWall-6.5.3-win-x64.msi` | Install for your account and open DuoWall from Start. |
+| `DuoWall-6.5.3-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
 
-**DuoWall 6.5.2 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.5.2-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
+**DuoWall 6.5.3 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.5.3-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
 
 [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
@@ -91,7 +91,7 @@ Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Mo
 ### Set up widgets
 
 1. Open **Widgets**, select a display and enable the clock, calendar, sun or prayer times. The editor enlarges the selected display.
-2. Drag a widget or choose one of nine positions. Tab to the selected widget button and use the arrow keys to fine-tune its position. Set each widget’s color and size independently. Sizes range from 25% to 150% in 5% steps. Click the percentage to reset to 100%.
+2. Drag a widget or choose one of nine positions. Tab to the selected widget button and use the arrow keys to fine-tune its position. Set each widget’s color and size independently. Sizes range from 25% to 150% in 5% steps. Click the percentage to reset to 100%. Set **Opacity** from 20% to 100% for each widget on each display. Lower values fade both text and background. Click its percentage to restore the original appearance.
 3. Click the style name below the size slider. Compare **Current** and **Preview**, then select **Use style**. Press Esc to go back without saving. The arrows beside the style name apply adjacent styles immediately. Changing styles preserves saved positions and scales. If widgets overlap, the preview highlights them. Drag a widget or choose **Arrange** to adjust the layout.
 4. **Style all** copies the selected style to the other three widgets on this display, including disabled ones. Colors and visibility stay independent. **Undo** reverts the last edit.
 5. For a preset arrangement, expand a widget and select **Theme layout** below the preview. Compare the layout with your current display, then choose **Apply** or press Esc to cancel. This changes styles, formats, sizes and positions on that display. Colors, cities and visibility stay as set. Solar Path retains its original design and has no preset layout.
@@ -114,9 +114,9 @@ Start the slideshow to put widgets behind desktop icons. They stay on the deskto
 
 Export settings, copy your photos separately, then import the settings on the new PC. Review the folder paths before applying. DuoWall asks for replacements if a folder is missing. Configure display-specific folders and widgets on the new machine. Startup remains a local choice.
 
-### Settings recovery in 6.5.2
+### Settings recovery in 6.5.3
 
-The MSI saves an upgrade snapshot before removing the previous version. The portable app takes it on first use with an existing profile. DuoWall compares settings on first launch and leaves valid edits in place. Keep `settings-before-6.5.2.bin` private because it may contain local paths. The snapshot is local and unencrypted.
+The MSI saves an upgrade snapshot before removing the previous version. The portable app takes it on first use with an existing profile. DuoWall compares settings on first launch and leaves valid edits in place. Keep `settings-before-6.5.3.bin` private because it may contain local paths. The snapshot is local and unencrypted.
 
 DuoWall reads each display independently. Missing widget records can be recovered from `widgets-good-v1.txt` or the snapshot. Check the layout before editing. A damaged source is preserved as `widgets-rejected-v64.txt` before replacement. Inaccessible or newer formats remain protected. Display model hashes in `widget-displays-v1.txt` help reconnect a previously seen monitor when its Windows ID changes. Matching requires a unique model on both sides. Folder assignments still require exact IDs.
 
@@ -136,7 +136,7 @@ Use 64-bit Windows PowerShell from the repository root with .NET Framework 4.8 i
 .\scripts\release.ps1
 ```
 
-Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.5.2`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
+Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.5.3`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
 
 [Contributing and release checks](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) © 2026 DuoWall contributors
 

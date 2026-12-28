@@ -282,6 +282,7 @@ namespace Duo {
    Click("ThemeLayout",()=>ShowArrangement(false,true));
    Click("ZoomPart",()=>ShowArrangement(true));
    Click("ResetSize",()=>Modify(o=>o.Scale[part]=WidgetOptions.Normal));
+   Click("ResetOpacity",()=>Modify(o=>o.Opacity[part]=100));
    Click("SameStyle",()=>Modify(o=>o.Style=o.Styles[part]));
    Click("PrevSkin",()=>ShiftStyle(-1));
    Click("NextSkin",()=>ShiftStyle(1));
@@ -314,7 +315,23 @@ namespace Duo {
     if(!slider.IsMouseCaptureWithin)CommitSize();
    };
    slider.LostMouseCapture+=(s,e)=>CommitSize();
+
+   var opacity=Get<Slider>("WidgetOpacity");
+   opacity.ValueChanged+=(s,e)=>{
+    if(syncing||selected==null||!editing)return;
+    int percent=(int)Math.Round(opacity.Value);
+    Txt("OpacityValue").Text=percent+" %";
+    // During a drag update only the visual. Keep hit targets, layout and the profile intact.
+    selected.Faces[part].Opacity=percent/100.0;
+    if(!opacity.IsMouseCaptureWithin)CommitOpacity();
+   };
+   opacity.LostMouseCapture+=(s,e)=>CommitOpacity();
    RefreshEditor();
+  }
+  void CommitOpacity(){
+   if(syncing||!editing||selected==null||!tiles.Contains(selected))return;
+   int percent=(int)Math.Round(Get<Slider>("WidgetOpacity").Value);
+   if(widgets.Get(selected.Monitor).Opacity[part]!=percent)Modify(o=>o.Opacity[part]=percent);
   }
   void CommitSize(){
    if(syncing||!editing||selected==null||!tiles.Contains(selected))return;
@@ -571,12 +588,17 @@ namespace Duo {
    Btn("ZoomPart").Content=L.T("Крупнее","Zoom in");
    Btn("ZoomPart").ToolTip=L.T("Увеличить виджет в предпросмотре","Zoom in on the widget preview");
    Btn("ResetSize").ToolTip=L.T("Вернуть 100 %","Reset to 100%");
+   Btn("ResetOpacity").ToolTip=L.T("Вернуть непрозрачность 100 %","Reset opacity to 100%");
+   Txt("OpacityLabel").Text=L.T("Непрозрачность","Opacity");
+   var opacity=Get<Slider>("WidgetOpacity");
+   AutomationProperties.SetName(opacity,Txt("OpacityLabel").Text);
+   opacity.ToolTip=L.T("Меньше — прозрачнее. Меняет весь виджет вместе с фоном.","Lower values fade the whole widget, including its background.");
    ToolTipService.SetShowOnDisabled(Btn("SameStyle"),true);
    Btn("SameStyle").Content=L.T("Стиль для всех","Style all");
    Btn("SameStyle").ToolTip=L.T("Применить этот стиль ко всем четырём виджетам только на этом экране","Use this style for all four widgets on this display only");
    Btn("PrevSkin").ToolTip=L.T("Предыдущий стиль","Previous style");
    Btn("NextSkin").ToolTip=L.T("Следующий стиль","Next style");
-   foreach(string key in new[]{"PrevSkin","NextSkin","ResetSize","SameStyle","ColorButton"})AutomationProperties.SetName(Btn(key),(string)Btn(key).ToolTip);
+   foreach(string key in new[]{"PrevSkin","NextSkin","ResetSize","ResetOpacity","SameStyle","ColorButton"})AutomationProperties.SetName(Btn(key),(string)Btn(key).ToolTip);
    Txt("StyleLabel").Text=L.T("Стиль","Style");
    Btn("StylesButton").ToolTip=L.T("Открыть все стили","Open all styles");
    Box("WidgetPlate").Content=L.T("Показывать фон","Show background");
@@ -795,7 +817,7 @@ namespace Duo {
      enabledParts[i].IsChecked=on;
      bool open=partExpanded&&i==part;
      rowNames[i].SetResourceReference(TextBlock.ForegroundProperty,open?"Accent":"Ink");
-     parts[i].Height=open?(part==1?48:42):(!partExpanded||part==1?60:48);
+     parts[i].Height=open?(part==1?48:40):(!partExpanded||part==1?60:46);
      var help=open?L.T("Свернуть","Collapse"):L.T("Настроить","Edit");
      rowNames[i].Text=PartName(i)+(i==0&&on&&o.Depth&&t.Faces[0].Hidden?L.T(" · скрыты"," · hidden"):"");
      chevrons[i].Text=open?"\uE70D":"\uE76C";
@@ -850,6 +872,8 @@ namespace Duo {
     var slider=Get<Slider>("WidgetSize");
     AutomationProperties.SetName(slider,Txt("ScaleLabel").Text);
     slider.Value=o.Scale[part];Txt("ScaleValue").Text=WidgetOptions.Sizes[o.Scale[part]]+" %";
+    Get<Slider>("WidgetOpacity").Value=o.Opacity[part];
+    Txt("OpacityValue").Text=o.Opacity[part]+" %";
     Mark(Get<StackPanel>("ColorChoices"),o.Colors[part]);
     bool place=!inspectOff&&!(part==2&&o.Docked);
     Get<UniformGrid>("Placement").Visibility=VisibleIf(place);

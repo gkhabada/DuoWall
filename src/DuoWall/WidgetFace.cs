@@ -68,6 +68,7 @@ namespace Duo {
   internal void Set(WidgetOptions options,int index,bool light,DateTime time,Geometry clip=null){
    if(Blending&&(light!=nextLight||index!=part||options.Colors[index]!=0||options.Styles[index]!=opt.Styles[part]||options.Plates[index]!=opt.Plates[part]))EndTone();
    EndDigits();
+   Opacity=options.Opacity[index]/100.0;
    mask=clip;frame=options.Natural(index);frost=null;
    opt=options;part=index;bright=light;now=time;InvalidateVisual();
   }
