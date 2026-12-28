@@ -189,12 +189,13 @@ namespace Duo {
   DrawingContext dc;
   CultureInfo culture;
   Brush fg,accent;
-  void Label(string value,double x,double y,double size,Brush color,Typeface font,double limit=206){
+  void Label(string value,double x,double y,double size,Brush color,Typeface font,double limit=206,TextAlignment align=TextAlignment.Center){
    var t=new FormattedText(value,culture,FlowDirection.LeftToRight,font,size,color,1);
    double k=Math.Min(1,limit/Math.Max(t.Width,1));
    dc.PushTransform(new TranslateTransform(x,y));
    dc.PushTransform(new ScaleTransform(k,k));
-   dc.DrawText(t,new Point(-t.Width/2,-t.Height/2-size*.03));dc.Pop();dc.Pop();
+   double left=align==TextAlignment.Left?0:align==TextAlignment.Right?-t.Width:-t.Width/2;
+   dc.DrawText(t,new Point(left,-t.Height/2-size*.03));dc.Pop();dc.Pop();
   }
   void Dot(double x,double y,double radius,Brush brush){dc.DrawEllipse(brush,null,new Point(x,y),radius,radius);}
   void Line(double x,double y,double a,double b,Brush color,double width){

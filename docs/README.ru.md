@@ -23,14 +23,14 @@
 
 ## Установка
 
-Выберите файл в разделе **Assets** на странице [DuoWall 6.4.3](https://github.com/gkhabada/DuoWall/releases/tag/v6.4.3) или [соберите приложение из исходников](#сборка).
+Выберите файл в разделе **Assets** на странице [DuoWall 6.4.4](https://github.com/gkhabada/DuoWall/releases/tag/v6.4.4) или [соберите приложение из исходников](#сборка).
 
 | Файл | Как запустить |
 | --- | --- |
-| `DuoWall-6.4.3-win-x64.msi` | Установите для своей учётной записи и откройте DuoWall через меню «Пуск». |
-| `DuoWall-6.4.3-win-x64-portable.zip` | Распакуйте папку целиком и запустите `DuoWall.exe`. |
+| `DuoWall-6.4.4-win-x64.msi` | Установите для своей учётной записи и откройте DuoWall через меню «Пуск». |
+| `DuoWall-6.4.4-win-x64-portable.zip` | Распакуйте папку целиком и запустите `DuoWall.exe`. |
 
-**У DuoWall 6.4.3 нет цифровой подписи.** Чтобы проверить скачанный файл, выполните в PowerShell `Get-FileHash .\DuoWall-6.4.3-win-x64.msi -Algorithm SHA256` и сравните результат со строкой в `SHA256SUMS.txt`. Для архива укажите имя ZIP-файла. Контрольная сумма сама по себе не подтверждает личность издателя.
+**У DuoWall 6.4.4 нет цифровой подписи.** Чтобы проверить скачанный файл, выполните в PowerShell `Get-FileHash .\DuoWall-6.4.4-win-x64.msi -Algorithm SHA256` и сравните результат со строкой в `SHA256SUMS.txt`. Для архива укажите имя ZIP-файла. Контрольная сумма сама по себе не подтверждает личность издателя.
 
 [Code signing policy](../CODE_SIGNING.md) · [Политика конфиденциальности](../PRIVACY.md) · Обе страницы на английском
 
@@ -129,7 +129,7 @@ DuoWall проверяет содержимое файлов с расширен
 .\scripts\release.ps1
 ```
 
-Приложение появится в `artifacts\app\DuoWall.exe`, установщик, архив и контрольные суммы — в `artifacts\release\6.4.3`. Для работы в Visual Studio откройте `DuoWall.sln` с установленным пакетом .NET Framework 4.8 Targeting Pack.
+Приложение появится в `artifacts\app\DuoWall.exe`, установщик, архив и контрольные суммы — в `artifacts\release\6.4.4`. Для работы в Visual Studio откройте `DuoWall.sln` с установленным пакетом .NET Framework 4.8 Targeting Pack.
 
 [Как внести изменения](../CONTRIBUTING.md) · [Безопасность](../SECURITY.md) · [Лицензия MIT](../LICENSE) © 2026 DuoWall contributors
 

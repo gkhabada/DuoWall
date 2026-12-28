@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.4.4
+
+- Align prayer names to the left and times to the right across all 15 list styles, including the highlighted row.
+
 ## 6.4.3
 
 - Detect JPEG, PNG and BMP data independently of the supported file extension, without modifying original images.

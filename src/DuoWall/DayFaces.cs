@@ -56,9 +56,23 @@ namespace Duo {
     if(filled)PrayerHighlight(id,new Rect(x-cell/2,y-18,cell,37));
     else if(active)dc.DrawRoundedRectangle(Make(35,128,203,185),new Pen(accent,.65),
      new Rect(x-cell/2,y-(row?18:13),cell,row?37:26),6,6);
-    Label(names[i],x-(row?0:54),y-(row?7:0),row?9.5:15,c,active?Bold:classic?Serif:Plain,inset?35:row?37:76);
-    Label(DayTimes.Time(place.Prayer(t,i))+(place.Prayer(t,i)>=1440?"+":""),x+(row?0:58),y+(row?7:0),row?11:16,c,active?Bold:Plain,inset?35:row?37:65);
+    int minutes=place.Prayer(t,i);
+    var nameFont=active?Bold:classic?Serif:Plain;
+    if(!row){
+     PrayerLine(names[i],minutes,y,cell/2,c,nameFont,active?Bold:Plain,16);
+     continue;
+    }
+    Label(names[i],x,y-7,9.5,c,nameFont,inset?35:37);
+    Label(PrayerTime(minutes),x,y+7,11,c,active?Bold:Plain,inset?35:37);
    }
+  }
+  static string PrayerTime(int minutes){
+   return DayTimes.Time(minutes)+(minutes>=1440?"+":"");
+  }
+  void PrayerLine(string name,int minutes,double y,double halfWidth,Brush ink,Typeface nameFont,Typeface timeFont,double timeSize){
+   double edge=halfWidth-14;
+   Label(name,-edge,y,15,ink,nameFont,78,TextAlignment.Left);
+   Label(PrayerTime(minutes),edge,y,timeSize,ink,timeFont,68,TextAlignment.Right);
   }
   double SunProgress(out int rise,out int set){
    var place=DayTimes.Get(opt.SunCity);

@@ -160,10 +160,9 @@ namespace Duo {
     double y=portal?-2+i*28:panorama?(active<0?-25+i*29:-42+i*31):-26+i*25;
     bool current=active==i;
     Brush text=current?markerInk:fg;
-    if(current)PrayerHighlight(id,new Rect(-88,y-12,176,24));
-    int minutes=place.Prayer(t,i);
-    Label(names[i],-46,y,15,text,type,78);
-    Label(DayTimes.Time(minutes)+(minutes>=1440?"+":""),51,y,15,text,Bold,68);
+    const double halfWidth=88;
+    if(current)PrayerHighlight(id,new Rect(-halfWidth,y-12,halfWidth*2,24));
+    PrayerLine(names[i],place.Prayer(t,i),y,halfWidth,text,type,Bold,15);
    }
   }
   static Geometry SunCurve(double w,double h){

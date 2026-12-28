@@ -11,6 +11,10 @@ using System.Windows.Threading;
 using System.Windows.Controls;
 
 namespace Duo {
+ sealed partial class WidgetFace {
+  // Test-only access. The production build does not include this file.
+  internal ClockGroup DigitTimelineForTest{get{return digits.Group;}}
+ }
  partial class Program {
   static int checks;
   static void Assert(bool b,string tag){checks++;if(!b)throw new Exception(tag);}
@@ -630,22 +634,25 @@ namespace Duo {
     face.Set(o,0,true,t.AddMinutes(1));var last=DigitFrame(face,sz);
     Assert(!first.SequenceEqual(last),"minute did not change");
     face.StartDigits(t,true);
-    bool intermediate=false;
-    var watch=Stopwatch.StartNew();
-    while(watch.ElapsedMilliseconds<1800&&face.ChangingDigits){
-     Pump(20);
-     var frame=DigitFrame(face,sz);
-     if(!intermediate&&!frame.SequenceEqual(first)&&!frame.SequenceEqual(last)){
-      intermediate=true;
-      for(int y=0;y<sz.Height;y++){
-       int offset=y*(int)sz.Width*4;
-       for(int x=0;x<175*4;x++)
-        if(frame[offset+x]!=first[offset+x]||last[offset+x]!=first[offset+x])
-         throw new Exception("unchanged digits moved "+effect+" at "+x/4+","+y);
-      }
-     }
+    // Sample a known frame even when the dispatcher is busy during the full suite.
+    var clock=face.DigitTimelineForTest;
+    var duration=clock.Children[0].Timeline.Duration.TimeSpan;
+    Assert(duration>TimeSpan.Zero,"digit duration "+effect);
+    clock.Controller.Pause();
+    clock.Controller.SeekAlignedToLastTick(TimeSpan.FromTicks(duration.Ticks/2),TimeSeekOrigin.BeginTime);
+    var frame=DigitFrame(face,sz);
+    Assert(!frame.SequenceEqual(first)&&!frame.SequenceEqual(last),"digit midpoint "+effect);
+    for(int y=0;y<sz.Height;y++){
+     int offset=y*(int)sz.Width*4;
+     for(int x=0;x<175*4;x++)
+      if(frame[offset+x]!=first[offset+x]||last[offset+x]!=first[offset+x])
+       throw new Exception("unchanged digits moved "+effect+" at "+x/4+","+y);
     }
-    Assert(intermediate&&!face.ChangingDigits&&last.SequenceEqual(DigitFrame(face,sz)),"digit motion completion "+effect);
+    clock.Controller.Resume();
+    var watch=Stopwatch.StartNew();
+    while(watch.ElapsedMilliseconds<1800&&face.ChangingDigits)Pump(20);
+    Assert(!face.ChangingDigits,"digit timeline did not finish "+effect);
+    Assert(last.SequenceEqual(DigitFrame(face,sz)),"wrong final digit frame "+effect);
    }
    Console.WriteLine("6.4: digit motion, rollover, stable geometry and cleanup OK");
   }
@@ -672,8 +679,36 @@ namespace Duo {
     Assert(new Rect(o.Natural(2)).Contains(bounds),"golden hour sun overflow "+bounds);
    }
   }
+  static IEnumerable<Rect> TextExtents(Drawing drawing,Matrix transform){
+   var group=drawing as DrawingGroup;
+   if(group!=null){
+    if(group.Transform!=null)transform.Prepend(group.Transform.Value);
+    foreach(var child in group.Children)
+     foreach(var bounds in TextExtents(child,transform))yield return bounds;
+   }
+   var text=drawing as GlyphRunDrawing;
+   if(text==null)yield break;
+   var run=text.GlyphRun;
+   var left=run.BaselineOrigin;
+   var right=new Point(left.X+run.AdvanceWidths.Sum(),left.Y);
+   yield return new Rect(transform.Transform(left),transform.Transform(right));
+  }
+  static void CheckPrayerColumns(){
+   var o=new WidgetOptions{Prayers=true,PrayerMode=2,City=0};
+   var at=new DateTime(2026,12,23,5,36,0,DateTimeKind.Utc);
+   for(int id=1;id<=WidgetOptions.StyleCount;id++){
+    o.Style=id;
+    var text=TextExtents(RenderWidget(o,3,true,at),Matrix.Identity).ToArray();
+    // Five names and five times, including the highlighted row. Allow for glyph rounding.
+    double center=o.Natural(3).Width/2,edge=id==ThemeLayouts.SolarPath?81:74;
+    Assert(text.Count(r=>Math.Abs(r.Left-(center-edge))<.5)>=5,"prayer names "+id);
+    Assert(text.Count(r=>Math.Abs(r.Right-(center+edge))<.5)>=5,"prayer times "+id);
+   }
+   Console.WriteLine("6.4.4: prayer columns in all 15 styles OK");
+  }
   static void CheckThemeLayouts(){
    CheckDigitEffects();
+   CheckPrayerColumns();
    CheckMatchingCards();
    CheckMonthCards();
    var source=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,Seconds=true,Twelve=true};
