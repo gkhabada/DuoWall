@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.5.2
+
+- Fix a false failure in the widget guide tests on narrow build desktops. Check both inline and footer measurements and the exact caption width threshold. Editor behavior is unchanged. Check widget color fades at a fixed point on the animation timeline.
+
 ## 6.5.1
 
 - Show temporary alignment guides and equal gaps in the widget editor. Enable soft snapping or use Ctrl while dragging. Esc cancels the move.

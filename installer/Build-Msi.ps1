@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Source,[Parameter(Mandatory)][string]$Output,[Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference='Stop'
-if($Version -ne '6.5.1' -or (Test-Path -LiteralPath $Output)){throw 'Invalid version or existing MSI'}
+if($Version -ne '6.5.2' -or (Test-Path -LiteralPath $Output)){throw 'Invalid version or existing MSI'}
 $Source=(Resolve-Path -LiteralPath $Source).Path
 $work=Split-Path -Parent $Source
 $cleanup=Join-Path $work 'StartupCleanup.exe'
@@ -84,7 +84,7 @@ foreach($k in $summaryValues.Keys){[void](Invoke-Msi $summary Property @($k,$sum
 Add-Table Property 'Property CHAR(72) NOT NULL,Value CHAR(0) NOT NULL LOCALIZABLE' Property
 $upgrade='{7247AE6B-4184-4240-B244-8259D2C6FC46}'
 $props=@{
- ProductName='DuoWall';ProductCode='{82EC2DC4-90C8-43DF-AFD5-B10B73AFBC21}';UpgradeCode=$upgrade
+ ProductName='DuoWall';ProductCode='{1758832D-08F8-4F60-9295-57FB342AE9A2}';UpgradeCode=$upgrade
  ProductVersion=$Version;Manufacturer='DuoWall contributors';ProductLanguage='1033'
  ARPNOMODIFY='1';ARPPRODUCTICON='Duo.ico';DefaultUIFont='Body';INSTALLLEVEL='1'
  SecureCustomProperties='PREVIOUSVERSION;NEWERVERSION'

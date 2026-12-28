@@ -7,8 +7,8 @@ using System.Security.Cryptography;
 namespace Duo {
  // Shared by the per-user MSI helper and the portable app. No paths from the package or snapshot.
  internal static class WidgetSnapshot {
-  internal const string Name="settings-before-6.5.1.bin";
-  const string Checked="settings-checked-6.5.1.txt";
+  internal const string Name="settings-before-6.5.2.bin";
+  const string Checked="settings-checked-6.5.2.txt";
   // Order is part of the on-disk format. Each signed length is -1 (absent) or bounded.
   static readonly string[] Names={"widgets-v64.txt","widgets-v63.txt","widgets-v61.txt","widgets-v6.txt",
    "preferences-v4.txt","preferences-v3.txt","preferences.txt","monitors-v5.txt","language.txt",

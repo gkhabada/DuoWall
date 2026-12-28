@@ -14,6 +14,7 @@ namespace Duo {
  sealed partial class WidgetFace {
   // Test-only access. The production build does not include this file.
   internal ClockGroup DigitTimelineForTest{get{return digits.Group;}}
+  internal AnimationClock[] ToneClocksForTest{get{return new[]{outgoing,incoming};}}
  }
  partial class Program {
   static int checks;
@@ -339,9 +340,14 @@ namespace Duo {
    File.WriteAllLines(file,new[]{first,second});
    File.WriteAllText(Path.Combine(dir,"preferences-v4.txt"),"before");
    File.WriteAllText(Path.Combine(dir,"other.txt"),"not a setting");
+   // An older version's snapshot and verification marker must not suppress the new backup.
+   string previous=Path.Combine(dir,"settings-before-6.5.1.bin");
+   File.WriteAllBytes(previous,new byte[]{42});
+   File.WriteAllBytes(Path.Combine(dir,"settings-checked-6.5.1.txt"),new byte[]{1});
    Assert(WidgetSnapshot.Profile(root)==dir,"empty directory shadowed legacy profile");
    WidgetSnapshot.Prepare(dir);
    var snap=WidgetSnapshot.Load(dir);
+   Assert(File.ReadAllBytes(previous).SequenceEqual(new byte[]{42}),"previous snapshot changed");
    Assert(snap.Count==2&&snap["widgets-v64.txt"].SequenceEqual(File.ReadAllBytes(file)),"bounded upgrade snapshot");
    File.WriteAllText(Path.Combine(dir,"preferences-v4.txt"),"after");
    File.WriteAllText(file,first+"\r\n"+b.Key+"|v4:1");
@@ -1159,7 +1165,18 @@ namespace Duo {
     resize(1120,5);
    }finally{gallery.Width=saved;window.UpdateLayout();}
   }
+  static void CheckGapLabels(){
+   // A 616 DIP preview of a 1920 px desktop had 142 px gaps, just too narrow for captions.
+   foreach(double gap in new[]{142*616.0/1920,45.99,46.0,52.0}){
+    var boxes=new[]{new Rect(200,100,80,60),new Rect(120-gap,100,80,60),new Rect(280+gap,100,80,60)};
+    var g=WidgetGuides.Find(boxes,3,false,480,260,new Guide(),1920.0/616);
+    int pixels=(int)Math.Round(gap*1920/616);
+    Assert(g.Exact&&g.Spacing&&!g.HideMarks&&g.First==pixels&&g.Second==pixels,"gap measurement "+gap);
+    Assert(g.Labels==(gap>=46),"caption threshold "+gap+" DIP, labels="+g.Labels);
+   }
+  }
   static void GuideMath(){
+   CheckGapLabels();
    var empty=new Guide();
    var boxes=new Rect[4];
    Assert(!WidgetGuides.Magnetic(GuideMode.Lines,false)&&WidgetGuides.Magnetic(GuideMode.Lines,true)&&
@@ -1260,8 +1277,9 @@ namespace Duo {
    var o=t.Options;
    o.Clock=o.Calendar=o.Sun=true;o.Prayers=false;o.SunMode=2;o.Depth=false;
    o.Style=1;o.Format=1;o.Analog=false;
-   o.Scale=new[]{11,11,11,11};
-   o.Position[1]=new Point(.18,.44);o.Position[2]=new Point(.82,.44);
+   // Leave room for captions even at the minimum editor width. Test tight spacing separately.
+   o.Scale=new[]{9,9,9,9};
+   o.Position[1]=new Point(.15,.44);o.Position[2]=new Point(.85,.44);
    Controls();PositionWidgets(t);
    drag.Raw=new Point(w/2+2,h*.44+2);drag.Moved=true;MoveDrag(false);
    Assert(Math.Abs(o.Position[0].X*w-w/2-2)<.01&&Math.Abs(o.Position[0].Y*h-h*.44-2)<.01,"guides moved widget");
@@ -1269,15 +1287,16 @@ namespace Duo {
    Capture("guides-near");
    MoveDrag(true);
    Assert(layer.X.Exact&&layer.Y.Exact&&layer.X.Spacing&&Math.Abs(o.Position[0].X-.5)<.0001&&Math.Abs(o.Position[0].Y-.44)<.0001,"Ctrl snap "+o.Position[0]+" "+layer.X.Spacing+" "+layer.Y.Delta);
-   Assert(o.Position[1]==new Point(.18,.44)&&o.Position[2]==new Point(.82,.44),"neighbours moved");
-   Assert(layer.X.Labels&&layer.X.First==layer.X.Second&&!Txt("DragHint").Text.Contains("Интервалы"),"inline gap measurements");
+   Assert(o.Position[1]==new Point(.15,.44)&&o.Position[2]==new Point(.85,.44),"neighbours moved");
+   Assert(layer.X.Labels&&layer.X.First==layer.X.Second&&!Txt("DragHint").Text.Contains("Интервалы"),"inline gap measurements, preview="+w+" gap="+(layer.X.GapTo-layer.X.GapFrom));
    Assert(((WidgetHandle)t.Handles[0]).Dragging&&t.Handles[0].CornerRadius.TopLeft>5,"drag outline");
    Capture("guides-row");
-   o.Position[1]=new Point(.22,.44);o.Position[2]=new Point(.78,.44);
+   o.Position[1]=new Point(.25,.44);o.Position[2]=new Point(.75,.44);
    PositionWidgets(t);MoveDrag(true);
-   Assert(layer.X.Spacing&&!layer.X.Labels&&Txt("DragHint").Text.Contains("Интервалы"),"tight gaps in footer");
+   Assert(layer.X.Exact&&layer.X.Spacing&&!layer.X.Labels&&layer.X.First==layer.X.Second&&
+    Txt("DragHint").Text=="Интервалы "+layer.X.First+" · "+layer.X.Second+" пкс","tight gaps in footer, preview="+w+" hint="+Txt("DragHint").Text);
    Capture("guides-tight");
-   o.Position[1]=new Point(.18,.44);o.Position[2]=new Point(.82,.44);
+   o.Position[1]=new Point(.15,.44);o.Position[2]=new Point(.85,.44);
    PositionWidgets(t);MoveDrag(true);
    MoveDrag(false);Assert(!layer.Y.Exact,"Ctrl release");
    o.SunMode=0;MoveDrag(false);
@@ -1299,7 +1318,7 @@ namespace Duo {
    BeginDrag(other,0,new Vector());
    var column=other.Options;
    column.Clock=column.Calendar=column.Sun=true;column.Prayers=false;column.SunMode=2;column.Depth=false;
-   column.Style=1;column.Format=1;column.Analog=false;column.Scale=new[]{11,11,11,11};
+   column.Style=1;column.Format=1;column.Analog=false;column.Scale=new[]{9,9,9,9};
    column.Position[1]=new Point(.5,.2);column.Position[2]=new Point(.5,.8);
    Controls();PositionWidgets(other);
    var top=PreviewBox(other,1);var bottom=PreviewBox(other,2);
@@ -1694,18 +1713,25 @@ namespace Duo {
     native.BlendTo(true,fx,.5,.5,true);
     native.Set(o,1,true,now);
     Assert(face.Blending&&native.Blending,"missing colour clocks");
-    int mid=0,shellMid=0;
-    var watch=Stopwatch.StartNew();
-    while(watch.ElapsedMilliseconds<2000&&native.Blending){
-     Pump(45);
-     int a=CardTone(face),b=CardTone(native);
-     if(a>dark+12&&a<205)mid++;
-     if(b>dark+12&&b<205)shellMid++;
-     if(watch.ElapsedMilliseconds<350)Assert(Math.Abs(b-dark)<4,"colour ahead of Explorer");
+    // Sample both real opacity clocks at a known frame. A busy dispatcher can
+    // advance past the entire fade between two reads of a rendered pixel.
+    var reveal=face.ToneClocksForTest;
+    var shell=native.ToneClocksForTest;
+    foreach(var clock in shell)Assert(clock.Timeline.BeginTime==TimeSpan.FromMilliseconds(550),"Explorer delay");
+    Assert(Math.Abs(CardTone(native)-dark)<4,"colour ahead of Explorer");
+    foreach(var clock in reveal.Concat(shell)){
+     var duration=clock.Timeline.Duration.TimeSpan;
+     Assert(duration>TimeSpan.Zero,"missing tone duration");
+     clock.Controller.Pause();
+     clock.Controller.SeekAlignedToLastTick(TimeSpan.FromTicks(duration.Ticks/2),TimeSeekOrigin.BeginTime);
     }
-    Assert(mid>0&&shellMid>0,"abrupt widget colour change "+mid+"/"+shellMid);
+    int mid=CardTone(face),shellMid=CardTone(native);
+    Assert(mid>dark+12&&mid<205&&shellMid>dark+12&&shellMid<205,"abrupt widget colour change "+mid+"/"+shellMid);
+    foreach(var clock in reveal.Concat(shell))clock.Controller.Resume();
+    var watch=Stopwatch.StartNew();
+    while(watch.ElapsedMilliseconds<3000&&(native.Blending||reveal[1].CurrentState!=ClockState.Filling))Pump(20);
     Assert(!native.Blending&&CardTone(native)>215,"native final colour or clock cleanup");
-    Assert(CardTone(face)>215,"reveal lost final tone before hand-off");
+    Assert(reveal[1].CurrentState==ClockState.Filling&&CardTone(face)>215,"reveal lost final tone before hand-off");
     face.EndTone();Assert(CardTone(face)==dark,"cancelled reveal changed widget");
     face.BlendTo(true,fx,.5,.5,false);face.Set(o,1,true,now);face.EndTone();
     Assert(!face.Blending&&CardTone(face)>215,"interrupted transition lost committed tone");

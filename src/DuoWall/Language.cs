@@ -27,7 +27,7 @@ namespace Duo {
   }
   void SetupLanguage(){
    Localize();
-   Txt("AboutVersion").Text="DuoWall 6.5.1   ·   © 2026 DuoWall contributors";
+   Txt("AboutVersion").Text="DuoWall 6.5.2   ·   © 2026 DuoWall contributors";
    Radio("Lang"+language).IsChecked=true;
    for(int i=0;i<3;i++){
     int choice=i;
