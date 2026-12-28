@@ -20,7 +20,7 @@ namespace Duo {
   internal int Style{get{return Styles[0];}set{for(int i=0;i<Parts;i++)Styles[i]=value;}}
   internal bool Analog;
   internal bool Clock,Calendar,Seconds,Twelve;
-  internal bool ClockPlate=true;
+  internal bool[] Plates={true,true,true,true};
   // The legacy animation flag maps to Off (0) or Lift (1) without rewriting profiles.
   internal int DigitEffect=1;
   internal const int Parts=4;
@@ -46,7 +46,7 @@ namespace Duo {
   internal static int DefaultFormat(int id){return Formats[id-1];}
   internal WidgetOptions Copy(){
    var o=(WidgetOptions)MemberwiseClone();
-   o.Styles=(int[])Styles.Clone();o.Colors=(int[])Colors.Clone();
+   o.Styles=(int[])Styles.Clone();o.Colors=(int[])Colors.Clone();o.Plates=(bool[])Plates.Clone();
    o.Recent=(int[])Recent.Clone();o.Scale=(int[])Scale.Clone();o.Position=(Point[])Position.Clone();return o;
   }
   internal void Preset(int id,bool tall){
@@ -76,9 +76,7 @@ namespace Duo {
    if(part==0&&Depth&&sample!=null&&sample.Ridge!=null)area.Y=sample.Ridge.Align(area,w,h,fit);
    return area;
   }
-  internal static Point Center(double x,double y,double w,double h,Size size,bool snap){
-   if(snap&&Math.Abs(x-w/2)<6)x=w/2;
-   if(snap&&Math.Abs(y-h/2)<6)y=h/2;
+  internal static Point Center(double x,double y,double w,double h,Size size){
    return new Point(Math.Max(size.Width/2,Math.Min(w-size.Width/2,x))/w,Math.Max(size.Height/2,Math.Min(h-size.Height/2,y))/h);
   }
   // Geometry is evaluated in display pixels, including any clock/sun attachment.
@@ -103,7 +101,7 @@ namespace Duo {
    var origin=Position[index];var best=origin;double cost=double.MaxValue;
    var size=Bounds(index,w,h,light,fit).Size;
    for(int y=0;y<=12;y++)for(int x=0;x<=12;x++){
-    var p=Center(w*x/12,h*y/12,w,h,size,false);
+    var p=Center(w*x/12,h*y/12,w,h,size);
     double d=(p-origin).LengthSquared;
     if(d>=cost)continue;
     Position[index]=p;
@@ -150,7 +148,7 @@ namespace Duo {
   }
   internal void RestoreEdit(WidgetOptions from){
    CopyGeometry(from);Styles=(int[])from.Styles.Clone();Colors=(int[])from.Colors.Clone();
-   Format=from.Format;Clock=from.Clock;Calendar=from.Calendar;Seconds=from.Seconds;Twelve=from.Twelve;ClockPlate=from.ClockPlate;Analog=from.Analog;DigitEffect=from.DigitEffect;
+   Format=from.Format;Clock=from.Clock;Calendar=from.Calendar;Seconds=from.Seconds;Twelve=from.Twelve;Plates=(bool[])from.Plates.Clone();Analog=from.Analog;DigitEffect=from.DigitEffect;
    Sun=from.Sun;Prayers=from.Prayers;Depth=from.Depth;City=from.City;SunCity=from.SunCity;
    SunMode=from.SunMode;PrayerMode=from.PrayerMode;Recent=(int[])from.Recent.Clone();
   }
@@ -159,18 +157,20 @@ namespace Duo {
   }
   static int Unit(double value){return (int)Math.Round(value*10000);}
   internal string Encode(){
-   return "v3:"+string.Join(",",new[]{Style,Format,Colors[0],Clock?1:0,Calendar?1:0,Seconds?1:0,Twelve?1:0,DigitEffect,
+   return "v4:"+string.Join(",",new[]{Style,Format,Colors[0],Clock?1:0,Calendar?1:0,Seconds?1:0,Twelve?1:0,DigitEffect,
     Scale[0],Scale[1],Unit(Position[0].X),Unit(Position[0].Y),Unit(Position[1].X),Unit(Position[1].Y),
-    Sun?1:0,Prayers?1:0,SunMode,PrayerMode,City,Depth?1:0,Scale[2],Scale[3],Unit(Position[2].X),Unit(Position[2].Y),Unit(Position[3].X),Unit(Position[3].Y),SunCity,Recent.Length}.Concat(Recent).Concat(Styles.Skip(1)).Concat(Colors.Skip(1)).Concat(new[]{Analog?1:0,ClockPlate?1:0}));
+    Sun?1:0,Prayers?1:0,SunMode,PrayerMode,City,Depth?1:0,Scale[2],Scale[3],Unit(Position[2].X),Unit(Position[2].Y),Unit(Position[3].X),Unit(Position[3].Y),SunCity,Recent.Length}.Concat(Recent).Concat(Styles.Skip(1)).Concat(Colors.Skip(1)).Concat(new[]{Analog?1:0}).Concat(Plates.Select(show=>show?1:0)));
   }
   internal static WidgetOptions Parse(string value){
    if(value.Length>192)return null;
-   // v2 profiles default to the theme's plate. v3 adds the per-monitor clock switch.
+   // v2 has no plate fields, v3 stores only the clock. v4 stores one flag per widget.
+   bool v4=value.StartsWith("v4:",StringComparison.Ordinal);
    bool v3=value.StartsWith("v3:",StringComparison.Ordinal);
-   var modern=v3||value.StartsWith("v2:",StringComparison.Ordinal);
+   var modern=v4||v3||value.StartsWith("v2:",StringComparison.Ordinal);
    var parts=(modern?value.Substring(3):value).Split(',');int[] max={StyleCount,2,5,1,1,1,1,1,7,7,10000,10000,10000,10000,1,1,2,2,DayTimes.Count-1,1,7,7,10000,10000,10000,10000};
    var v=new int[max.Length];
-   int fields=parts.Length-(modern?(v3?8:7):0);
+   int plateCount=v4?Parts:v3?1:0;
+   int fields=parts.Length-(modern?7+plateCount:0);
    if(modern){
     if(fields<28)return null;
     max[7]=3;
@@ -192,6 +192,7 @@ namespace Duo {
    var styles=Enumerable.Repeat(v[0],Parts).ToArray();
    var colors=Enumerable.Repeat(v[2],Parts).ToArray();
    bool analog=LegacyAnalog(v[0]);
+   var plates=new[]{true,true,true,true};
    if(modern){
     for(int i=1;i<Parts;i++){
      if(!int.TryParse(parts[fields+i-1],NumberStyles.None,CultureInfo.InvariantCulture,out styles[i])||styles[i]<1||styles[i]>StyleCount||
@@ -199,9 +200,13 @@ namespace Duo {
     }
     if(parts[fields+6]!="0"&&parts[fields+6]!="1")return null;
     analog=parts[fields+6]=="1";
-    if(v3&&parts[fields+7]!="0"&&parts[fields+7]!="1")return null;
+    for(int i=0;i<plateCount;i++){
+     string flag=parts[fields+7+i];
+     if(flag!="0"&&flag!="1")return null;
+     plates[i]=flag=="1";
+    }
    }else foreach(int i in new[]{8,9,20,21})v[i]=LegacyScale[v[i]];
-   return new WidgetOptions{Styles=styles,Colors=colors,ClockPlate=!v3||parts[fields+7]=="1",Analog=analog,Format=v[1],Clock=v[3]==1,Calendar=v[4]==1,Seconds=v[5]==1,
+   return new WidgetOptions{Styles=styles,Colors=colors,Plates=plates,Analog=analog,Format=v[1],Clock=v[3]==1,Calendar=v[4]==1,Seconds=v[5]==1,
     Twelve=v[6]==1,DigitEffect=v[7],Sun=v[14]==1,Prayers=v[15]==1,SunMode=v[16],PrayerMode=v[17],City=v[18],SunCity=sun,Recent=recent,Depth=v[19]==1,
     Scale=new[]{v[8],v[9],v[20],v[21]},
     Position=new[]{new Point(v[10]/10000.0,v[11]/10000.0),new Point(v[12]/10000.0,v[13]/10000.0),
@@ -210,66 +215,211 @@ namespace Duo {
  }
  sealed class WidgetStore {
   readonly Dictionary<string,WidgetOptions> options=new Dictionary<string,WidgetOptions>();
-  readonly string file,prior,previous,legacy;
+  readonly Dictionary<string,string> models=new Dictionary<string,string>(),aliases=new Dictionary<string,string>();
+  static readonly string[] Files={"widgets-v64.txt","widgets-v63.txt","widgets-v61.txt","widgets-v6.txt"};
+  const string Mirror="widgets-good-v1.txt",Displays="widget-displays-v1.txt";
+  readonly string home,file;
+  byte[] original;
+  bool preserve,validMap=true;
+  MonitorInfo[] connected=new MonitorInfo[0];
   internal bool Damaged{get;private set;}
-  internal WidgetStore(string home){
-   legacy=Path.Combine(home,"widgets-v6.txt");
-   previous=Path.Combine(home,"widgets-v61.txt");
-   prior=Path.Combine(home,"widgets-v63.txt");
-   file=Path.Combine(home,"widgets-v64.txt");
+  internal bool Restored{get;private set;}
+  internal bool BackupWarning{get;private set;}
+  internal bool Changed{get;private set;}
+  internal bool Partial{get;private set;}
+  internal bool Ambiguous{get;private set;}
+  internal WidgetStore(string dir){
+   home=Local.Folder(dir);file=Path.Combine(home,Files[0]);
+   Optional(delegate{Changed=!WidgetSnapshot.Verify(home);});
    Read();
+   validMap=Optional(ReadModels);
+  }
+  bool Optional(Action action){
+   try{action();return true;}
+   catch(IOException){}
+   catch(UnauthorizedAccessException){}
+   catch(System.Security.SecurityException){}
+   catch(System.ComponentModel.Win32Exception){}
+   catch(System.Security.Cryptography.CryptographicException){}
+   BackupWarning=true;return false;
+  }
+  byte[] Bytes(string name){return WidgetSnapshot.Read(Path.Combine(home,name),32768);}
+  // Replacement characters invalidate only the affected row. Never accept duplicate keys.
+  static Dictionary<string,WidgetOptions> Parse(byte[] data,bool modern,out bool broken,out bool future){
+   var loaded=new Dictionary<string,WidgetOptions>();
+   var seen=new HashSet<string>();
+   broken=future=false;
+   using(var reader=new StringReader(System.Text.Encoding.UTF8.GetString(data))){
+    string line;int rows=0;
+    while((line=reader.ReadLine())!=null){
+     if(++rows>128){future=broken=true;break;}
+     if(line.Length<37||line[35]!='|'){broken=true;continue;}
+     string id=line.Substring(0,35).ToUpperInvariant(),value=line.Substring(36);
+     if(!Program.ValidMonitorKey(id)){broken=true;continue;}
+     if(!seen.Add(id)){loaded.Remove(id);broken=true;continue;}
+     bool versioned=value.StartsWith("v2:",StringComparison.Ordinal)||value.StartsWith("v3:",StringComparison.Ordinal)||value.StartsWith("v4:",StringComparison.Ordinal);
+     if(!versioned&&value.StartsWith("v",StringComparison.Ordinal)&&value.Contains(":"))future=true;
+     var opt=modern==versioned&&value.IndexOf('\0')<0?WidgetOptions.Parse(value):null;
+     if(opt==null){broken=true;continue;}
+     loaded.Add(id,opt);
+    }
+   }
+   if(loaded.Count==0)broken=true;
+   return loaded;
+  }
+  bool Merge(byte[] data,bool modern){
+   if(data==null)return false;
+   bool broken,future;
+   var copy=Parse(data,modern,out broken,out future);
+   if(broken){BackupWarning=true;return false;}
+   foreach(var entry in copy){
+    if(options.ContainsKey(entry.Key))continue;
+    if(options.Count>=128){Damaged=true;return false;}
+    options.Add(entry.Key,entry.Value);Restored=true;
+   }
+   return true;
   }
   void Read(){
-   var loaded=new Dictionary<string,WidgetOptions>();
-   Damaged=true;
-   try{
-    string input=null;
-    foreach(var path in new[]{file,prior,previous,legacy}){
-     try{if(!Local.Ordinary(path))return;input=path;break;}
-     catch(FileNotFoundException){}
-    }
-    if(input==null)throw new FileNotFoundException();
-    using(var stream=new FileStream(input,FileMode.Open,FileAccess.Read,FileShare.Read)){
-     if(stream.Length>32768)return;
-     using(var reader=new StreamReader(stream,new System.Text.UTF8Encoding(false,true),false)){
-      string line;
-      while((line=reader.ReadLine())!=null){
-       if(line.Length<37||line[35]!='|'||loaded.Count>=128)return;
-       string id=line.Substring(0,35).ToUpperInvariant();
-       var value=line.Substring(36);
-       if((input==file)!=(value.StartsWith("v2:",StringComparison.Ordinal)||value.StartsWith("v3:",StringComparison.Ordinal)))return;
-       var opt=WidgetOptions.Parse(value);
-       if(opt==null||loaded.ContainsKey(id)||!Program.ValidMonitorKey(id))return;
-       loaded.Add(id,opt);
-      }
+   options.Clear();original=null;preserve=Damaged=Partial=Restored=false;
+   byte[] mirror=null;
+   bool readable=Optional(delegate{mirror=Bytes(Mirror);});
+   bool primary=Optional(delegate{original=Bytes(Files[0]);});
+   if(!primary)Damaged=true;
+   if(original!=null){
+    bool broken,future;
+    var current=Parse(original,true,out broken,out future);
+    foreach(var item in current)options.Add(item.Key,item.Value);
+    preserve=Partial=broken;Damaged=future;
+   }
+   bool complete=Merge(mirror,true);
+   if(!complete||Partial||Changed){
+    Optional(delegate{
+     var snapshot=WidgetSnapshot.Load(home);
+     byte[] saved;
+     if(!complete&&snapshot.TryGetValue(Mirror,out saved))Merge(saved,true);
+     foreach(var name in Files){
+      if(!snapshot.TryGetValue(name,out saved))continue;
+      if(name==Files[0]&&original!=null&&saved.SequenceEqual(original))break;
+      if(name==Files[0]||(options.Count==0&&original==null&&Bytes(name)==null))Merge(saved,name==Files[0]);
+      break;
      }
-    }
-   }catch(FileNotFoundException){}
-   catch(IOException){return;}
-   catch(UnauthorizedAccessException){return;}
-   catch(System.Text.DecoderFallbackException){return;}
-   options.Clear();
-   foreach(var item in loaded)options[item.Key]=item.Value;
-   Damaged=false;
+    });
+   }
+   if(original==null&&options.Count==0&&primary){
+    if(!Optional(delegate{
+     foreach(var name in Files.Skip(1)){
+      var data=Bytes(name);
+      if(data==null)continue;
+      bool broken,future;
+      var legacy=Parse(data,false,out broken,out future);
+      foreach(var item in legacy)options.Add(item.Key,item.Value);
+      Partial=broken;Damaged=future||legacy.Count==0;break;
+     }
+    }))Damaged=true;
+   }
+   if(options.Count==0&&(Partial||!readable||mirror!=null))Damaged=true;
+   if(!Damaged&&!Partial&&original!=null&&options.Count>0&&readable){
+    var expected=System.Text.Encoding.UTF8.GetBytes(string.Join(Environment.NewLine,Lines())+Environment.NewLine);
+    if(mirror==null||!mirror.SequenceEqual(expected))UpdateMirror();
+   }
+  }
+  IEnumerable<string> Lines(){
+   return options.Select(k=>k.Key+"|"+k.Value.Encode());
+  }
+  void UpdateMirror(){
+   Optional(delegate{Local.Write(Path.Combine(home,Mirror),Lines());});
   }
   internal bool Recover(){
    if(!Damaged)return false;
    Read();
    if(Damaged)throw new IOException();
+   Bind(connected);
    return true;
+  }
+  // Match a Windows DISPLAY model only when both sides are unique. Never use screen order.
+  static string Model(MonitorInfo m){
+   var pieces=m.Id.ToUpperInvariant().Split('#');
+   if(pieces.Length<3||pieces[0]!=@"\\?\DISPLAY"||pieces[1].Length!=7||pieces[2].Length==0)return null;
+   string model=pieces[1];
+   if(model=="PNP0000"||model=="XXX0000"||
+      !model.Take(3).All(c=>c>='A'&&c<='Z')||!model.Skip(3).All(Uri.IsHexDigit))return null;
+   return Library.Digest(model);
+  }
+  void ReadModels(){
+   var data=Bytes(Displays);
+   if(data==null)return;
+   using(var reader=new StringReader(System.Text.Encoding.UTF8.GetString(data))){
+    string line;
+    while((line=reader.ReadLine())!=null){
+     var pair=line.Split('|');
+     if(pair.Length!=2||!pair.All(Program.ValidMonitorKey)||models.Count>=128||models.ContainsKey(pair[0]))throw new IOException();
+     models.Add(pair[0],pair[1]);
+    }
+   }
+  }
+  void WriteModels(){
+   Optional(delegate{Local.Write(Path.Combine(home,Displays),models.Select(k=>k.Key+"|"+k.Value));});
+  }
+  internal void Bind(IEnumerable<MonitorInfo> monitors){
+   connected=monitors.ToArray();aliases.Clear();Ambiguous=false;
+   if(!validMap)return;
+   bool changed=false;
+   foreach(var group in connected.GroupBy(Model)){
+    if(group.Key==null)continue;
+    foreach(var m in group){
+     if(options.ContainsKey(m.Key)&&!models.ContainsKey(m.Key)&&models.Count<128){
+      models.Add(m.Key,group.Key);changed=true;
+     }
+    }
+    var matches=models.Where(k=>k.Value==group.Key&&options.ContainsKey(k.Key)).Select(k=>k.Key).ToArray();
+    if(matches.Length==0)continue;
+    foreach(var m in group.Where(x=>!options.ContainsKey(x.Key))){
+     if(group.Count()==1&&matches.Length==1&&!connected.Any(x=>x.Key==matches[0]))aliases[m.Key]=matches[0];
+     else Ambiguous=true;
+    }
+   }
+   if(changed&&!Damaged)WriteModels();
+  }
+  string Key(MonitorInfo monitor){
+   string id=monitor.Key,owner;
+   return aliases.TryGetValue(id,out owner)?owner:id;
   }
   internal WidgetOptions Get(MonitorInfo monitor){
    WidgetOptions o;
-   if(options.TryGetValue(monitor.Key,out o))return o;
+   if(options.TryGetValue(Key(monitor),out o))return o;
    o=new WidgetOptions();o.Preset(monitor.Tall?15:1,monitor.Tall);
    return o;
   }
   internal void Save(MonitorInfo m,WidgetOptions next){
-   string id=m.Key;
-   if(Damaged)throw new IOException();
-   if((File.Exists(file)&&!Local.Ordinary(file))||(!options.ContainsKey(id)&&options.Count>=128))throw new IOException();
-   var lines=options.Where(k=>k.Key!=id).Select(k=>k.Key+"|"+k.Value.Encode()).Concat(new[]{id+"|"+next.Encode()});
-   Local.Write(file,lines);options[id]=next.Copy();Damaged=false;
+   string id=Key(m);
+   if(Damaged||(!options.ContainsKey(id)&&options.Count>=128))throw new IOException();
+   Local.Folder(home);
+   var current=Bytes(Files[0]);
+   if((original==null)!=(current==null)||(current!=null&&!current.SequenceEqual(original))){
+    Damaged=true;throw new IOException();
+   }
+   // Retain a damaged source before the first explicit edit. Never replace a different rescue copy.
+   if(preserve){
+    const string rescue="widgets-rejected-v64.txt";
+    var saved=Bytes(rescue);
+    if(saved==null){
+     using(var f=new FileStream(Path.Combine(home,rescue),FileMode.CreateNew,FileAccess.Write,FileShare.None)){
+      f.Write(original,0,original.Length);f.Flush(true);
+     }
+     saved=Bytes(rescue);
+    }
+    if(!original.SequenceEqual(saved))throw new IOException();
+   }
+   string row=id+"|"+next.Encode();
+   var lines=options.Where(k=>k.Key!=id).Select(k=>k.Key+"|"+k.Value.Encode()).Concat(new[]{row}).ToArray();
+   Local.Write(file,lines);
+   original=System.Text.Encoding.UTF8.GetBytes(string.Join(Environment.NewLine,lines)+Environment.NewLine);
+   options[id]=next.Copy();preserve=Restored=Partial=false;
+   UpdateMirror();
+   if(validMap&&!models.ContainsKey(id)&&models.Count<128){
+    var model=Model(m);
+    if(model!=null){models.Add(id,model);WriteModels();}
+   }
   }
  }
 
@@ -305,9 +455,9 @@ namespace Duo {
   }
   internal bool PanelLight(WidgetOptions o,int part,Rect area,double width,double height,bool fit,int matte){
    int style=o.Styles[part];
-   if(!ThemeLayouts.SharedTone(style))return Bright(area,width,height,fit,matte);
+   if(!o.Plates[part]||!ThemeLayouts.SharedTone(style))return Bright(area,width,height,fit,matte);
    int light=0,count=0;
-   for(int i=0;i<4;i++)if(o.Enabled(i)&&o.Styles[i]==style&&o.Colors[i]==0){
+   for(int i=0;i<4;i++)if(o.Enabled(i)&&o.Plates[i]&&o.Styles[i]==style&&o.Colors[i]==0){
     var r=i==part?area:o.Bounds(i,width,height,this,fit);
     light+=Sum(r,width,height,fit,matte);count+=63;
    }

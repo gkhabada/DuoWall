@@ -55,11 +55,17 @@ namespace Duo {
    for(int i=0;i<WidgetOptions.Parts;i++)if((mask&(1<<i))!=0)
     t.Handles[i].BorderBrush=(Brush)window.FindResource("Warning");
    var hint=Txt("DragHint");
-   hint.SetResourceReference(TextBlock.ForegroundProperty,mask==0?"Muted":"Warning");
-   hint.Text=mask!=0?L.T("Виджеты пересекаются. Попробуйте «Расставить».","Widgets overlap. Try Arrange."):
+   if(hint.Tag==null||(bool)hint.Tag!=(mask!=0)){
+    hint.Tag=mask!=0;
+    hint.ToolTip=mask==0?L.T("Перетащите виджет. Esc отменяет перемещение.","Drag a widget. Esc cancels the move."):L.T("Попробуйте «Расставить».","Try Arrange.");
+    hint.SetResourceReference(TextBlock.ForegroundProperty,mask==0?"Muted":"Warning");
+   }
+   hint.Text=mask!=0?L.T("Виджеты пересекаются","Widgets overlap"):
+    drag!=null&&drag.Tile==t&&drag.Gaps!=null?drag.Gaps:
     part==2&&o.Docked?L.T("Солнце следует за часами","Sun follows the clock"):
-    o.Enabled(part)?L.T("Перетащите виджет, чтобы переместить его","Drag a widget to move it"):
-    L.T("Изменения сохраняются автоматически","Changes are saved automatically");
+    o.Enabled(part)?(opt.Guides==GuideMode.Off?L.T("Свободное перемещение","Free movement"):
+     opt.Guides==GuideMode.Lines?L.T("Ctrl — привязка","Ctrl to snap"):L.T("Ctrl — без привязки","Ctrl to move freely")):
+    L.T("Автосохранение","Auto-save");
   }
   bool fullPreview;
   static StackPanel IconLabel(string glyph,string title){
@@ -86,6 +92,8 @@ namespace Duo {
    inspector.Margin=new Thickness(0,0,width<920?14:24,0);
    double space=width-(fullPreview?0:inspector.Width+inspector.Margin.Right);
    bool compact=space<585;
+   Txt("GuideTitle").Visibility=VisibleIf(space>=600);
+   Get<Border>("GuideSymbol").Visibility=VisibleIf(space<600);
    var wall=Btn("EditorWall");wall.Width=compact?136:162;
    EditorCommand(wall,"\uE8B1",L.T("Сменить фон","Change photo"),L.T("Сменить фото на выбранном экране","Change the selected display only"));
    Box("EditorTransition").Width=compact?132:147;
@@ -105,7 +113,165 @@ namespace Duo {
    panel.Visibility=VisibleIf(panel.Visibility!=Visibility.Visible);
    if(panel.Visibility==Visibility.Visible){panel.UpdateLayout();panel.BringIntoView();}
   }
+  sealed class WidgetDrag {
+   internal Tile Tile;
+   internal int Index;
+   internal Vector Offset;
+   internal Point Raw;
+   internal bool Moved;
+   internal string Gaps;
+   internal int First=-1,Second=-1;
+   internal readonly Rect[] Boxes=new Rect[WidgetOptions.Parts];
+   internal readonly GuideLayer Layer=new GuideLayer();
+   internal Guide HeldX,HeldY;
+  }
+  WidgetDrag drag;
+  void SetupDrag(){
+   window.Deactivated+=(s,e)=>CancelDrag();
+   window.PreviewKeyDown+=(s,e)=>{
+    if(drag==null)return;
+    if(e.Key==Key.LeftCtrl||e.Key==Key.RightCtrl){if(!e.IsRepeat&&drag.Moved)MoveDrag(true);return;}
+    if(e.Key!=Key.Escape)e.Handled=true;
+   };
+   window.PreviewKeyUp+=(s,e)=>{
+    if(drag!=null&&drag.Moved&&(e.Key==Key.LeftCtrl||e.Key==Key.RightCtrl))
+     MoveDrag((Keyboard.Modifiers&ModifierKeys.Control)!=0);
+   };
+  }
+  void SetupGuideModes(){
+   var group=Get<Grid>("GuideModes");group.Children.Clear();
+   Txt("GuideTitle").Text=L.T("Выравнивание","Alignment");
+   var symbol=Get<Border>("GuideSymbol");
+   symbol.ToolTip=L.T("Выравнивание виджетов при перетаскивании","Widget alignment while dragging");
+   AutomationProperties.SetName(symbol,(string)symbol.ToolTip);
+   AutomationProperties.SetName(group,L.T("Выравнивание при перетаскивании","Alignment while dragging"));
+   string[] labels={L.T("Выкл.","Off"),L.T("Линии","Guides"),L.T("Привязка","Snap")};
+   string[] tips={
+    L.T("Свободное перемещение без линий и привязки","Move freely without guides or snapping"),
+    L.T("Линии по краям и центрам. Пунктир — рядом, сплошная линия — совпадение. Золотые метки показывают интервалы. Удерживайте Ctrl для привязки.","Align edges and centers. Dashed lines mean nearby, solid lines mean aligned. Gold marks show gaps. Hold Ctrl to snap."),
+    L.T("Мягкая привязка к линиям и равным интервалам. Удерживайте Ctrl для свободного движения.","Snap gently to guides and equal gaps. Hold Ctrl to move freely.")};
+   for(int i=0;i<labels.Length;i++){
+    int index=i;
+    var b=Command("GuideMode"+i,labels[i],labels[i],()=>{
+     if(opt.Guides==(GuideMode)index)return;
+     var old=opt.Guides;
+     opt.Guides=(GuideMode)index;
+     try{opt.Save(config);}catch{opt.Guides=old;throw;}
+     MarkGuideMode(group);CheckOverlap(selected);
+    });
+    b.SetResourceReference(Button.StyleProperty,"Quiet");
+    b.Padding=new Thickness(1);b.Margin=new Thickness(1);b.Height=32;b.FontSize=13;
+    b.ToolTip=tips[i];AutomationProperties.SetHelpText(b,tips[i]);
+    Grid.SetColumn(b,i);group.Children.Add(b);
+   }
+   MarkGuideMode(group);
+  }
+  void MarkGuideMode(Grid group){
+   Mark(group,(int)opt.Guides);
+   for(int i=0;i<group.Children.Count;i++)
+    AutomationProperties.SetItemStatus(group.Children[i],i==(int)opt.Guides?L.T("Выбрано","Selected"):"");
+  }
+  void BeginDrag(Tile t,int index,Vector offset){
+   drag=new WidgetDrag{Tile=t,Index=index,Offset=offset};
+   t.Options=t.Options.Copy();
+   ((WidgetHandle)t.Handles[index]).Dragging=true;
+   if(opt.Guides!=GuideMode.Off){
+    Panel.SetZIndex(drag.Layer,5);
+    t.Frame.Children.Add(drag.Layer);
+   }
+  }
+  void FinishDrag(bool commit){
+   var d=drag;if(d==null)return;
+   drag=null;
+   var t=d.Tile;
+   var box=t.Handles[d.Index];
+   ((WidgetHandle)box).Dragging=false;
+   Point position=t.Options.Position[d.Index];
+   t.Frame.Children.Remove(d.Layer);
+   if(box.IsMouseCaptured)box.ReleaseMouseCapture();
+   t.Options=widgets.Get(t.Monitor);
+   if(commit&&d.Moved&&editing&&!showStyles&&selected==t&&tiles.Contains(t)&&position!=t.Options.Position[d.Index]){
+    Modify(o=>o.Position[d.Index]=position);
+   }else PositionWidgets(t);
+  }
+  void CancelDrag(){FinishDrag(false);}
+  static Rect PreviewBox(Tile t,int i){
+   var b=t.Handles[i];
+   return new Rect(Canvas.GetLeft(b),Canvas.GetTop(b),b.Width,b.Height);
+  }
+  // The Sun may be above the clock near the bottom edge. Use the actual union in either case.
+  static Rect GroupBox(Tile t,int i){
+   var r=PreviewBox(t,i);
+   if(i==0&&t.Options.Docked)r.Union(PreviewBox(t,2));
+   return r;
+  }
+  int GuideBoxes(WidgetDrag d){
+   var t=d.Tile;
+   var m=t.Monitor;var o=t.Options;
+   var r=o.Bounds(d.Index,m.W,m.H,t.Light,opt.Fit);
+   if(d.Index==0&&o.Docked)r.Union(o.Bounds(2,m.W,m.H,t.Light,opt.Fit));
+   r.Scale(t.Frame.Width/m.W,t.Frame.Height/m.H);
+   d.Boxes[0]=r;
+   int n=1;
+   for(int i=0;i<WidgetOptions.Parts;i++){
+    if(i==d.Index||!t.Options.Enabled(i)||i==2&&t.Options.Docked||i==0&&t.Faces[0].Hidden)continue;
+    d.Boxes[n++]=GroupBox(t,i);
+   }
+   return n;
+  }
+  void MoveDrag(bool ctrl){
+   var d=drag;var t=d.Tile;var o=t.Options;int i=d.Index;
+   double w=t.Frame.Width,h=t.Frame.Height;
+   if(!(w>0&&h>0)||selected!=t||!editing||showStyles){CancelDrag();return;}
+   var size=PreviewBox(t,i).Size;
+   var raw=WidgetOptions.Center(d.Raw.X,d.Raw.Y,w,h,size);
+   o.Position[i]=raw;
+   if(opt.Guides==GuideMode.Off){PositionWidgets(t);return;}
+   int count=GuideBoxes(d);
+   bool snap=WidgetGuides.Magnetic(opt.Guides,ctrl);
+   if(!snap)d.HeldX=d.HeldY=new Guide();
+   var x=WidgetGuides.Find(d.Boxes,count,false,w,h,d.HeldX,t.Monitor.W/w);
+   var y=WidgetGuides.Find(d.Boxes,count,true,h,w,d.HeldY,t.Monitor.H/h);
+   if(snap){
+    // Leave vertical positioning to the skyline when depth is enabled.
+    double dx=x.Delta,dy=i==0&&o.Depth?0:y.Delta;
+    d.HeldX=x;d.HeldY=y;
+    if(Math.Abs(dx)>.001||Math.Abs(dy)>.001){
+     var proposed=WidgetOptions.Center(raw.X*w+dx,raw.Y*h+dy,w,h,size);
+     var m=t.Monitor;int affected=1<<i;
+     if(i==0&&o.Docked)affected|=4;
+     int before=o.Conflicts(m.W,m.H,t.Light,opt.Fit);
+     bool dock=i==0&&o.Docked;
+     bool above=dock&&o.Bounds(2,m.W,m.H,t.Light,opt.Fit).Top<raw.Y*m.H;
+     o.Position[i]=proposed;
+     int after=o.Conflicts(m.W,m.H,t.Light,opt.Fit);
+     bool flipped=dock&&above!=(o.Bounds(2,m.W,m.H,t.Light,opt.Fit).Top<proposed.Y*m.H);
+     if(flipped||((after&affected)!=0&&((before&affected)==0||(after&~before)!=0))){
+      o.Position[i]=raw;d.HeldX=d.HeldY=new Guide();
+     }else{
+      count=GuideBoxes(d);
+      x=WidgetGuides.Find(d.Boxes,count,false,w,h,new Guide(),t.Monitor.W/w);
+      y=WidgetGuides.Find(d.Boxes,count,true,h,w,new Guide(),t.Monitor.H/h);
+     }
+    }
+   }
+   var g=x.Spacing?x:y;
+   if(g.Spacing&&!g.Labels){
+    int first=g.First,second=g.Second;
+    if(first!=d.First||second!=d.Second){
+     d.First=first;d.Second=second;
+     d.Gaps=L.T("Интервалы ","Gaps ")+first+" · "+second+L.T(" пкс"," px");
+    }
+   }else{d.Gaps=null;d.First=-1;}
+   PositionWidgets(t);
+   if(i==0&&t.Faces[0].Hidden){
+    x=y=d.HeldX=d.HeldY=new Guide();d.Gaps=null;CheckOverlap(t);
+   }
+   d.Layer.Boxes=d.Boxes;d.Layer.Count=count;
+   d.Layer.X=x;d.Layer.Y=y;d.Layer.InvalidateVisual();
+  }
   void SetupWidgets(){
+   SetupDrag();
    Get<Grid>("Root").SizeChanged+=(s,e)=>{if(e.WidthChanged)EditorLayout();};
    Click("ExpandEditor",()=>{fullPreview=!fullPreview;EditorLayout();});
    Click("PositionButton",()=>TogglePanel(Get<DockPanel>("PositionPanel"),Get<StackPanel>("ColorPanel")));
@@ -135,7 +301,7 @@ namespace Duo {
    Click("DemoButton",PlayDemo);
    SetupTownSearch();Click("PlacePicker",ChooseTown);
    Box("Depth").Click+=(s,e)=>Modify(o=>o.Depth=Box("Depth").IsChecked==true);
-   Box("ClockPlate").Click+=(s,e)=>Modify(o=>o.ClockPlate=Box("ClockPlate").IsChecked==true);
+   Box("WidgetPlate").Click+=(s,e)=>Modify(o=>o.Plates[part]=Box("WidgetPlate").IsChecked==true);
    Box("Seconds").Click+=(s,e)=>Modify(o=>o.Seconds=Box("Seconds").IsChecked==true);
 
    var slider=Get<Slider>("WidgetSize");
@@ -159,6 +325,7 @@ namespace Duo {
    Modify(o=>o.Styles[part]=(o.Styles[part]-1+WidgetOptions.StyleCount+delta)%WidgetOptions.StyleCount+1);
   }
   void BackFromWidgets(){
+   if(drag!=null){CancelDrag();return;}
    if(townTile!=null){CloseTown();return;}
    if(arranging||zooming){Styles(false);return;}
    if(candidate!=null){Styles(true);return;}
@@ -172,6 +339,7 @@ namespace Duo {
    Btn("WidgetsButton").Focus();
   }
   void RefreshEditor(){
+   CancelDrag();
    CloseTown();
    if(!tiles.Contains(selected)){
     var id=selected==null?null:selected.Monitor.Id;
@@ -287,32 +455,27 @@ namespace Duo {
    for(int i=0;i<WidgetOptions.Parts;i++){
     int index=i;
     var face=t.Faces[i]=new WidgetFace();
-    var box=t.Handles[i]=new Border{Child=face,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(5),
+    var box=t.Handles[i]=new WidgetHandle{Child=face,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(5),
      Background=Brushes.Transparent,Cursor=Cursors.SizeAll};
     t.Overlay.Children.Add(box);
-    Vector offset=new Vector();
     box.MouseLeftButtonDown+=(s,e)=>{
-     if(!editing)return;
+     if(!editing||showStyles||drag!=null)return;
      e.Handled=true;Choose(t,index);
      if(index==2&&t.Options.Docked)return;
-     offset=e.GetPosition(t.Overlay)-new Point(Canvas.GetLeft(box)+box.Width/2,Canvas.GetTop(box)+box.Height/2);
-     if(box.CaptureMouse())t.Options=t.Options.Copy();
+     Vector offset=e.GetPosition(t.Overlay)-new Point(Canvas.GetLeft(box)+box.Width/2,Canvas.GetTop(box)+box.Height/2);
+     if(box.CaptureMouse())BeginDrag(t,index,offset);
     };
     box.MouseMove+=(s,e)=>{
-     if(!box.IsMouseCaptured||e.LeftButton!=MouseButtonState.Pressed||!editing)return;
-     Point center=e.GetPosition(t.Overlay)-offset;
-     t.Options.Position[index]=WidgetOptions.Center(center.X,center.Y,t.Frame.Width,t.Frame.Height,new Size(box.Width,box.Height),true);
-     PositionWidgets(t);
+     if(drag==null||drag.Tile!=t||drag.Index!=index||!box.IsMouseCaptured)return;
+     if(e.LeftButton!=MouseButtonState.Pressed){CancelDrag();return;}
+     drag.Raw=e.GetPosition(t.Overlay)-drag.Offset;drag.Moved=true;
+     MoveDrag((Keyboard.Modifiers&ModifierKeys.Control)!=0);
     };
     box.MouseLeftButtonUp+=(s,e)=>{
-     if(!box.IsMouseCaptured)return;
-     e.Handled=true;
-     Point position=t.Options.Position[index];
-     bool changed=position!=widgets.Get(t.Monitor).Position[index];
-     box.ReleaseMouseCapture();
-     if(t==selected&&changed)Modify(o=>o.Position[index]=position);
+     if(drag==null||drag.Tile!=t||drag.Index!=index||!box.IsMouseCaptured)return;
+     e.Handled=true;FinishDrag(true);
     };
-    box.LostMouseCapture+=(s,e)=>{t.Options=widgets.Get(t.Monitor);PositionWidgets(t);};
+    box.LostMouseCapture+=(s,e)=>{if(drag!=null&&drag.Tile==t&&drag.Index==index)CancelDrag();};
    }
   }
   void PositionWidgets(Tile t){
@@ -334,6 +497,12 @@ namespace Duo {
     Panel.SetZIndex(box,active?1:0);
     var r=o.Bounds(i,t.Monitor.W,t.Monitor.H,t.Light,opt.Fit);
     box.Width=r.Width*sx;box.Height=r.Height*sy;Canvas.SetLeft(box,r.Left*sx);Canvas.SetTop(box,r.Top*sy);
+    if(current){
+     int style=o.Styles[i];
+     bool card=o.Plates[i]&&!(i==0&&(o.Analog&&style==1||!o.Analog&&style==3));
+     double radius=card?ThemeLayouts.PanelRadius(style)*box.Width/224+1:5;
+     box.CornerRadius=new CornerRadius(Math.Min(radius,Math.Min(box.Width,box.Height)/2));
+    }
     t.Faces[i].Configure(o,i,t.Light,r,t.Monitor.W,t.Monitor.H,opt.Fit,matte);
     if(i==0&&t.Faces[i].Hidden){
      if(!active)box.Visibility=Visibility.Collapsed;
@@ -378,6 +547,8 @@ namespace Duo {
    });
   }
   void BuildInspector(){
+   Txt("DragHint").Tag=null;
+   SetupGuideModes();
    var tabs=Get<StackPanel>("ScreenTabs");tabs.Children.Clear();
    foreach(var tile in tiles){
     var m=tile.Monitor;
@@ -408,7 +579,7 @@ namespace Duo {
    foreach(string key in new[]{"PrevSkin","NextSkin","ResetSize","SameStyle","ColorButton"})AutomationProperties.SetName(Btn(key),(string)Btn(key).ToolTip);
    Txt("StyleLabel").Text=L.T("Стиль","Style");
    Btn("StylesButton").ToolTip=L.T("Открыть все стили","Open all styles");
-   Box("ClockPlate").Content=L.T("Показывать фон часов","Show clock background");
+   Box("WidgetPlate").Content=L.T("Показывать фон","Show background");
    Box("Seconds").Content=L.T("Показывать секунды","Show seconds");
    Txt("ColorLabel").Text=L.T("Цвет виджета","Widget color");
    var rows=Get<StackPanel>("PartRows");rows.Children.Clear();
@@ -443,7 +614,7 @@ namespace Duo {
       double w=selected.Frame.Width,h=selected.Frame.Height;
       if(!(w>0&&h>0))return;
       var r=n.Bounds(index,w,h);
-      n.Position[index]=WidgetOptions.Center(r.Left+r.Width/2+dx*w*.01,r.Top+r.Height/2+dy*h*.01,w,h,r.Size,false);
+      n.Position[index]=WidgetOptions.Center(r.Left+r.Width/2+dx*w*.01,r.Top+r.Height/2+dy*h*.01,w,h,r.Size);
      });
     };
     row.Children.Add(edit);
@@ -672,7 +843,7 @@ namespace Duo {
     Box("Depth").IsChecked=o.Depth;
     Txt("DepthHelp").Visibility=VisibleIf(part==0&&o.Depth&&o.Clock);
     if(o.Depth&&o.Clock)DepthHint(t);
-    Box("ClockPlate").Visibility=VisibleIf(part==0);Box("ClockPlate").IsChecked=o.ClockPlate;
+    Box("WidgetPlate").IsChecked=o.Plates[part];
     Box("Seconds").Visibility=VisibleIf(part==0);Box("Seconds").IsChecked=o.Seconds;
 
     Txt("ScaleLabel").Text=L.T("Размер","Size");

@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.5.1
+
+- Show temporary alignment guides and equal gaps in the widget editor. Enable soft snapping or use Ctrl while dragging. Esc cancels the move.
+- Back up local settings before an MSI upgrade and check them on first launch. Portable builds take the snapshot on first launch with an existing profile.
+- Read each display independently and recover missing widget records from a valid local copy. Keep valid edits and disabled widgets.
+- Remember display models and reuse widget settings after a Windows display ID change only for unique matches.
+- Toggle the calendar, sun and prayer backgrounds independently, just like the clock.
+
 ## 6.5.0
 
 - Refresh all 15 existing widget themes and add Mountain sunset and Surf. Ice now uses the Aurora design.

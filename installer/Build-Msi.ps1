@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Source,[Parameter(Mandatory)][string]$Output,[Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference='Stop'
-if($Version -ne '6.5.0' -or (Test-Path -LiteralPath $Output)){throw 'Invalid version or existing MSI'}
+if($Version -ne '6.5.1' -or (Test-Path -LiteralPath $Output)){throw 'Invalid version or existing MSI'}
 $Source=(Resolve-Path -LiteralPath $Source).Path
 $work=Split-Path -Parent $Source
 $cleanup=Join-Path $work 'StartupCleanup.exe'
@@ -33,7 +33,7 @@ try{
  $bytes=[Text.Encoding]::ASCII.GetBytes($sourceText)
  $stream.Write($bytes,0,$bytes.Length)
 }finally{$stream.Dispose()}
-& "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /warnaserror+ /codepage:65001 "/out:$cleanup" "$PSScriptRoot\StartupCleanup.cs" "$PSScriptRoot\..\src\DuoWall\Services\DesktopMenu.cs" "$attributes"
+& "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /warnaserror+ /codepage:65001 "/out:$cleanup" "$PSScriptRoot\StartupCleanup.cs" "$PSScriptRoot\..\src\DuoWall\Services\DesktopMenu.cs" "$PSScriptRoot\..\src\DuoWall\Core\WidgetSnapshot.cs" "$attributes"
 if($LASTEXITCODE){throw 'Startup cleanup compilation failed'}
 Assert-Product $cleanup
 $files=[ordered]@{App='DuoWall.exe';Light='Duo.ico';Dark='DuoDark.ico';License='LICENSE.txt';Readme='README.txt'}
@@ -84,7 +84,7 @@ foreach($k in $summaryValues.Keys){[void](Invoke-Msi $summary Property @($k,$sum
 Add-Table Property 'Property CHAR(72) NOT NULL,Value CHAR(0) NOT NULL LOCALIZABLE' Property
 $upgrade='{7247AE6B-4184-4240-B244-8259D2C6FC46}'
 $props=@{
- ProductName='DuoWall';ProductCode='{37FCF15B-09DB-4DD8-98ED-A843BE4F9B08}';UpgradeCode=$upgrade
+ ProductName='DuoWall';ProductCode='{82EC2DC4-90C8-43DF-AFD5-B10B73AFBC21}';UpgradeCode=$upgrade
  ProductVersion=$Version;Manufacturer='DuoWall contributors';ProductLanguage='1033'
  ARPNOMODIFY='1';ARPPRODUCTICON='Duo.ico';DefaultUIFont='Body';INSTALLLEVEL='1'
  SecureCustomProperties='PREVIOUSVERSION;NEWERVERSION'
@@ -112,6 +112,7 @@ Add-Row Binary @('StartupCleanup',(Get-Item -LiteralPath $cleanup))
 Add-Table CustomAction 'Action CHAR(72) NOT NULL,Type SHORT NOT NULL,Source CHAR(72),Target CHAR(0)' Action
 # Embedded EXE, impersonated and synchronous. Cleanup failure must not block removal.
 $deferred=2+1024+64
+Add-Row CustomAction @('BackupSettings',2,'StartupCleanup','/backup')
 Add-Row CustomAction @('CleanStartup',($deferred+512),'StartupCleanup','/uninstall')
 Add-Row CustomAction @('CleanStartupNoRollback',$deferred,'StartupCleanup','/uninstall')
 Add-Table Directory 'Directory CHAR(72) NOT NULL,Directory_Parent CHAR(72),DefaultDir CHAR(255) NOT NULL LOCALIZABLE' Directory
@@ -175,6 +176,7 @@ foreach($seq in 'InstallExecuteSequence','InstallUISequence','AdminUISequence','
   $steps['InstallValidate']=1400
   $steps['InstallInitialize']=1500
   if($seq -eq 'InstallExecuteSequence'){
+   Add-Row $seq @('BackupSettings','PREVIOUSVERSION AND NOT Installed AND NOT REMOVE',1450)
    $steps['RemoveExistingProducts']=1510
    $steps['ProcessComponents']=1600
    $steps['UnpublishFeatures']=1800

@@ -213,6 +213,17 @@ namespace Duo {
    }
    if(!SettingsOpen&&WidgetWarning())return;
    if(widgets.Damaged){Status(WidgetReadError,true);return;}
+   if(widgets.Partial||widgets.Restored){
+    Status(widgets.Partial?L.T("Часть записей виджетов повреждена. Проверьте раскладку экранов.","Some widget entries are damaged. Check your displays."):
+     L.T("Виджеты загружены из резервной копии. Проверьте раскладку.","Widgets loaded from backup. Check your layout."),true);return;
+   }
+   if(widgets.Changed||widgets.BackupWarning){
+    Status(widgets.Changed?L.T("Настройки отличаются от копии до обновления. Проверьте их.","Settings differ from the pre-update copy. Review them."):
+     L.T("Проверьте доступ к резервной копии настроек.","Check access to the settings backup."),true);return;
+   }
+   if(widgets.Ambiguous){
+    Status(L.T("Несколько похожих мониторов. Проверьте виджеты нового экрана.","Similar displays detected. Check widgets on the new display."),true);return;
+   }
    if(!SettingsOpen&&!editing&&!running&&!NeedsSetup&&lib!=null&&lib.Complete){
     Status(desktop.Captured?L.T("Выбранные фото появятся на рабочем столе после нажатия «Продолжить».","Click Resume to put the selected photos on your desktop."):
      L.T("Чтобы установить выбранные обои и включить автосмену, нажмите «Запустить».","Click Start to apply these wallpapers and start the slideshow."));return;

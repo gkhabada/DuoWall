@@ -65,6 +65,8 @@
     <EmbeddedResource Include="Core\Schedules.txt"><LogicalName>Schedules.txt</LogicalName></EmbeddedResource>
     <Compile Include="WidgetStyles.cs" />
     <Compile Include="Core\Widgets.cs" />
+    <Compile Include="Core\WidgetGuides.cs" />
+    <Compile Include="Core\WidgetSnapshot.cs" />
     <Compile Include="Services\Recovery.cs" />
     <Compile Include="Window.cs" />
     <Compile Include="Language.cs" />

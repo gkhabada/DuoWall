@@ -97,7 +97,9 @@ namespace Duo {
   bool Displays(){return SetLayout(desktop.Read());}
   bool SetLayout(List<MonitorInfo> monitors){
    if(monitors.Count==0||Desktop.SameLayout(layout,monitors))return false;
+   CancelDrag();
    layout=monitors.OrderBy(m=>m.X).ThenBy(m=>m.Y).ThenBy(m=>m.Key).ToList();
+   widgets.Bind(layout);
    ++layoutRevision;++ticket;loading=false;StopMotion();Unload();RetainWidgets();
    BuildTiles();return true;
   }
@@ -222,6 +224,7 @@ namespace Duo {
     var m=t.Monitor;
     double fit=scale-gap/Math.Min(m.W,m.H);
     double width=Math.Max(1,m.W*fit),height=Math.Max(1,m.H*fit);
+    if(drag!=null&&drag.Tile==t&&(t.Frame.Width!=width||t.Frame.Height!=height))CancelDrag();
     t.Frame.Width=width;t.Frame.Height=height;
     Canvas.SetLeft(t.Frame,(area.ActualWidth-w*scale+m.W*scale-width)/2+(m.X-x)*scale);
     Canvas.SetTop(t.Frame,(area.ActualHeight-h*scale+m.H*scale-height)/2+(m.Y-y)*scale);

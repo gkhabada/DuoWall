@@ -152,6 +152,7 @@ namespace Duo {
   public string Wide="",Tall="";
   public int Theme,Minutes=30;
   public Transition Motion;
+  public GuideMode Guides=GuideMode.Lines;
   public bool Alternate=true;
   public bool Fit,Battery,Shuffle=true,Daylight=true,Colors=false,Quiet=true;
   public int[] Keys={0x0327,0,0,0,0};
@@ -166,6 +167,7 @@ namespace Duo {
      case 'W':Wide=value;break;
      case 'T':Tall=value;break;
      case 'E':if(int.TryParse(value,out v)&&v>=0&&Enum.IsDefined(typeof(Transition),v))Motion=(Transition)v;break;
+     case 'G':if(value=="0"||value=="1"||value=="2")Guides=(GuideMode)(value[0]-'0');break;
      case 'U':Alternate=value=="1";break;
      case 'L':if(int.TryParse(value,out v)&&v>=0&&v<=2)Theme=v;break;
      case 'M':if(int.TryParse(value,out v)&&v>=1&&v<=1440)Minutes=v;break;
@@ -189,7 +191,7 @@ namespace Duo {
    return mod>=1&&mod<=7&&(mod&3)!=0&&((k>=0x25&&k<=0x28)||(k>=48&&k<=57)||(k>=65&&k<=90)||(k>=112&&k<=122)||k==32);
   }
   public void Save(string p){Local.Write(p,Lines());}
-  public string[] Lines(){return new[]{"W"+Wide,"T"+Tall,"L"+Theme,"M"+Minutes,Fit?"A1":"A0",Battery?"B1":"B0","H"+string.Join(",",Keys),Shuffle?"S1":"S0",Daylight?"D1":"D0",Colors?"C1":"C0",Quiet?"Q1":"Q0","E"+(int)Motion,Alternate?"U1":"U0"};}
+  public string[] Lines(){return new[]{"W"+Wide,"T"+Tall,"L"+Theme,"M"+Minutes,Fit?"A1":"A0",Battery?"B1":"B0","H"+string.Join(",",Keys),Shuffle?"S1":"S0",Daylight?"D1":"D0",Colors?"C1":"C0",Quiet?"Q1":"Q0","E"+(int)Motion,Alternate?"U1":"U0","G"+(int)Guides};}
  }
  class Scene {
   public readonly string Wide,Tall;

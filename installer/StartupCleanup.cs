@@ -15,10 +15,14 @@ namespace Duo {
 
   // This binary is embedded in the MSI only. Never run or expand a registry command.
   static int Main(string[] args){
-   if(args.Length!=1||args[0]!="/uninstall")return 1;
+   if(args.Length!=1||(args[0]!="/uninstall"&&args[0]!="/backup"))return 1;
    try{
     string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
      Environment.SpecialFolderOption.DoNotVerify);
+    if(args[0]=="/backup"){
+     WidgetSnapshot.Prepare(WidgetSnapshot.Profile(local));
+     return 0;
+    }
     if(!String.IsNullOrEmpty(local))DesktopMenu.Remove(Path.Combine(local,"Programs","DuoWall","DuoWall.exe"));
     using(var key=Registry.CurrentUser.OpenSubKey(RunKey,true)){
      if(key==null)return 0;

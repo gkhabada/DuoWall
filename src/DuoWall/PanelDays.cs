@@ -23,17 +23,18 @@ namespace Duo {
       c.DrawEllipse(tint,P(mark,1.2),new Point(40,y),24,24);
       PosterNumber(date[0],32,y,.127);PosterNumber(date[1],48,y,.127);
      }else if(height){
-      dot(41,y,24,mark);text(now.Day.ToString(),41,y,23,reverse,Bold);
+      dot(41,y,24,mark);text(now.Day.ToString(),41,y,23,reverse,Bold,highlight:true);
      }else if(swiss){
       round(9,9,65,h-18,5,red);
-      text(now.Day.ToString(),41,y,47,Charcoal,starke,0,62);
+      text(now.Day.ToString(),41,y,47,Charcoal,starke,0,62,true);
      }else if(flip){
       for(int i=0;i<2;i++){
        double x=9+i*31;
-       round(x,y-27,28,54,3,TileColor);text(date[i].ToString(),x+14,y,33,ink,din);
+       if(!halo)round(x,y-27,28,54,3,TileColor);
+       text(date[i].ToString(),x+14,y,33,ink,din);
       }
      }else if(kyoto)text(now.Day.ToString(),40,y,37,mark,font);
-     else{if(Continuous)round(16,y-24,48,48,13.2,mark);else if(HoneyMeadow)Bloom(40,y,24*1.12,mark);else if(Camellia)CamelliaDate(40,y,24);else dot(40,y,24,mark);text(now.Day.ToString(),40,y,22,reverse,Bold);}
+     else{if(Continuous)round(16,y-24,48,48,13.2,mark);else if(HoneyMeadow)Bloom(40,y,24*1.12,mark);else if(Camellia)CamelliaDate(40,y,24);else dot(40,y,24,mark);text(now.Day.ToString(),40,y,22,reverse,Bold,highlight:true);}
      double left=height?77:swiss?85:flip?80:75;
      text(Title(day.GetDayName(now.DayOfWeek)),left,y-10,style<=3?16:15.2,ink,font,-1,212-left);
      text(name+" "+year,left,y+11,swiss?14:13,soft,swiss?book:flip?din:Plain,-1,212-left);
@@ -80,7 +81,7 @@ namespace Duo {
       line(x-12,h*.612,x+12,h*.612,B(dark?"#26FFFFFF":"#29141619"),.65);
      }
      string dayName=Title(day.GetAbbreviatedDayName((DayOfWeek)((j+1)%7)).TrimEnd('.'));
-     text(dayName,x,head,swiss||style>=5?11.3:flip&&week?11.2:11,picked?coal:soft,height?Bold:swiss?book:flip?din:Plain,0,25);
+     text(dayName,x,head,swiss||style>=5?11.3:flip&&week?11.2:11,picked?coal:soft,height?Bold:swiss?book:flip?din:Plain,0,25,picked);
     }
     for(int j=0;j<(week?7:count);j++){
      int slot=week?j:j+offset;
@@ -101,7 +102,7 @@ namespace Duo {
      var date=week?monday.AddDays(j):first.AddDays(j);
      double size=height?(week?13:12.75):flip?(week?13.3:13):kyoto&&!week?12.85:13.2;
      text(date.Day.ToString(),x,y,size,active&&!Poster?reverse:date.Month!=now.Month&&style<=2?soft:ink,
-      swiss?(active?starke:book):flip?(active&&!week?Bold:din):active?Bold:kyoto?serif:Plain);
+      swiss?(active?starke:book):flip?(active&&!week?Bold:din):active?Bold:kyoto?serif:Plain,highlight:active&&!Poster);
     }
    }
    Brush Rule{get{return B(dark?"#41464C":"#C9C1B5");}}
@@ -172,7 +173,7 @@ namespace Duo {
        if(h>=88){SunIcon(x,h*.28,east);text(time,x,h*.635,20,ink,Bold);}
        else{SunIcon(east?26:149,h/2,east);text(time,east?45:207,h/2,15.4,ink,Bold,east?-1:1,57);}
       }else if(flip){
-       round(x-50,7,100,h-14,3,TileColor);
+       if(!halo)round(x-50,7,100,h-14,3,TileColor);
        SunIcon(h>=80?x:x-30,h>=80?h*.27:h/2,east);
        text(time,h>=80?x:x+12,h>=80?h*.64:h/2,h>=80?21:16.3,ink,din,0,64);
       }else{
@@ -289,7 +290,7 @@ namespace Duo {
     text(wait,224-left,top,11.8,soft,swiss?book:flip?din:Plain,1,maxWait);
     if(single){
      if(swiss)dot(20,h*.664,5,red);
-     if(flip)round(8,h*.43,208,h*.57-7,3,TileColor);
+     if(flip&&!halo)round(8,h*.43,208,h*.57-7,3,TileColor);
      if(LandscapePanel||Poster||Orbit||Camellia||HoneyMeadow||PanoramaPanel||AuroraIce)RaySun(21,h*.655,8.5,mark);
      else if(style==6)dot(21,h*.655,5,mark);
      else if(style>=4)dot(20,h*.655,4.4,mark);
@@ -307,7 +308,7 @@ namespace Duo {
      string time=PrayerTime(place.Prayer(local,i));
      if(row){
       double w=(compact?ScaleColumns:ColumnWidths)[i],mid=x+w/2;
-      if(flip)round(x+1,h*.372,w-2,h*.536,2,next?red:TileColor);
+      if(flip&&(!halo||next))round(x+1,h*.372,w-2,h*.536,2,next?red:TileColor);
       else if(next){
        if(Poster||Orbit)c.DrawRoundedRectangle(tint,P(mark,1.1),new Rect(x+.5,h*.373,w-1,h*.527),Orbit?6:9,Orbit?6:9);
        else if(compact)round(x+1,h*.393,w-2,h*.478,HoneyMeadow||SoftDial?13:Continuous?12:Dotted||Camellia||Elbrus?7:10,mark);
@@ -316,12 +317,12 @@ namespace Duo {
       }
       Brush color=next&&!Poster&&!Orbit?reverse:ink;
       text(names[i],mid,h*(style<=2?.532:flip?.516:compact?.518:.515),height?11.35:swiss?11.5:flip?11.4:compact?11.45:11.55,color,
-       next?(swiss?starke:Bold):swiss?book:flip?din:Plain,0,w-(flip?4:3));
-      text(time,mid,h*(style<=2?.748:flip?.758:compact?.742:.755),height?12.25:style<=3?12.6:compact?12.45:12.55,color,swiss?starke:flip?din:compact&&!next?Plain:Bold,0,w-(flip?3:2));
+       next?(swiss?starke:Bold):swiss?book:flip?din:Plain,0,w-(flip?4:3),next&&!Poster&&!Orbit);
+      text(time,mid,h*(style<=2?.748:flip?.758:compact?.742:.755),height?12.25:style<=3?12.6:compact?12.45:12.55,color,swiss?starke:flip?din:compact&&!next?Plain:Bold,0,w-(flip?3:2),next&&!Poster&&!Orbit);
       x+=w;
      }else{
       double y=top+(height?30:31)+i*(h-top-(height?55:56))/4;
-      if(flip)round(8,y-12,208,24,2,next?red:TileColor);
+      if(flip&&(!halo||next))round(8,y-12,208,24,2,next?red:TileColor);
       else if(next){
        if(Poster||Orbit)c.DrawRoundedRectangle(tint,P(mark,1),new Rect(9,y-12,206,24),Orbit?7:12,Orbit?7:12);
        else if(Camellia){round(11,y-12,202,24,7,mark);dot(20,y,2,reverse);}
@@ -330,8 +331,8 @@ namespace Duo {
        else round(height?8:9,y-13,height?208:206,26,height?13:11,mark);
       }
       Brush color=next&&!swiss&&!kyoto&&!Poster&&!Orbit?reverse:ink;
-      text(names[i],swiss||kyoto||Dotted||Camellia?27:flip?16:compact?20:18,y,14,color,next?(swiss?starke:Bold):swiss?book:flip?din:kyoto?serif:Plain,-1,95);
-      text(time,compact?204:height||style>=4?206:208,y,14,color,kyoto?(next?Bold:serif):style>=5&&!next?Plain:heading,1,75);
+      text(names[i],swiss||kyoto||Dotted||Camellia?27:flip?16:compact?20:18,y,14,color,next?(swiss?starke:Bold):swiss?book:flip?din:kyoto?serif:Plain,-1,95,next&&!swiss&&!kyoto&&!Poster&&!Orbit);
+      text(time,compact?204:height||style>=4?206:208,y,14,color,kyoto?(next?Bold:serif):style>=5&&!next?Plain:heading,1,75,next&&!swiss&&!kyoto&&!Poster&&!Orbit);
      }
     }
    }

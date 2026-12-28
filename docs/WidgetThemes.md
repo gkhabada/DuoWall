@@ -20,7 +20,7 @@
 | 16 Mountain sunset | C · Mountain sunset | Layered ridges, peach and plum shades and a dotted solar arc |
 | 17 Surf | B · Surf | Sea reflections, waves and 28-unit corners |
 
-The clock background switch is shared across styles on one monitor. Other monitors retain their own choice. The switch leaves clock size and position unchanged.
+Each widget has its own **Show background** switch per display, shared across styles. Turning it off keeps the size, position, current date and next prayer markers. Automatic text color uses the wallpaper under that widget. Older profiles retain their clock setting and start with backgrounds enabled for the other widgets.
 
 All 17 styles use a consistent width of 224 design units at 100%. Arrange automatically fits four matching widgets into a portrait stack or aligned landscape columns. Theme layout previews a complete composition. Applying a single style preserves saved positions and scales.
 

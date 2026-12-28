@@ -69,11 +69,12 @@ namespace Duo {
    string[] lines=Local.Lines(path);
    var candidate=new Options();
    int count=candidate.Lines().Length;
-   if((lines.Length<count-1||lines.Length>count+1)||(lines[0]!=SettingsHeader&&lines[0]!="DvaVida v4"))throw new IOException(L.T("Выберите файл настроек DuoWall версии 4.","Choose a DuoWall v4 settings file."));
+   if((lines.Length<count-2||lines.Length>count+1)||(lines[0]!=SettingsHeader&&lines[0]!="DvaVida v4"))throw new IOException(L.T("Выберите файл настроек DuoWall версии 4.","Choose a DuoWall v4 settings file."));
    var data=lines.Skip(1).ToArray();
-   // Older exports lacked the transition (4.3) and screen mode (4.4).
-   if(data.Length==count-2)data=data.Concat(new[]{"E0"}).ToArray();
-   if(data.Length==count-1)data=data.Concat(new[]{"U0"}).ToArray();
+   // Preserve strict field ordering for older exports (4.3, 4.4 and 6.5.1).
+   if(data.Length==count-3)data=data.Concat(new[]{"E0"}).ToArray();
+   if(data.Length==count-2)data=data.Concat(new[]{"U0"}).ToArray();
+   if(data.Length==count-1)data=data.Concat(new[]{"G1"}).ToArray();
    candidate.Parse(data);
    var keys=candidate.Keys.Where(k=>k!=0).ToArray();
    if(!candidate.Lines().SequenceEqual(data)||keys.Distinct().Count()!=keys.Length)throw new IOException(L.T("Проверьте значения в файле настроек.","Check the values in the settings file."));

@@ -91,7 +91,7 @@ namespace Duo {
    }
    if(auto)fg=dark?(id==8?Pine:Dark):White;
    markerInk=dark&&id!=3?White:Dark;
-   if(part==0&&!opt.ClockPlate){
+   if(!opt.Plates[part]){
     if(auto)fg=bright?Dark:White;
    }else if(id==8){
     if(part==0&&opt.Analog){

@@ -7,6 +7,25 @@ namespace Duo {
   internal const int Amber=7,Atlas=8,Mihrab=9,Poster=10,SolarPath=11,Etude=12,Herbarium=13,Panorama=14,Ice=15,Sunset=16,Surf=17;
   internal static bool UsesPanel(int id){return id>=1&&id<=WidgetOptions.StyleCount;}
   internal static bool SharedTone(int id){return id==1||id==5||id==6||id==Amber||id==Atlas||id==Mihrab||id==Poster||id==SolarPath||id==Etude||id==Herbarium||id==Panorama||id==Ice||id==Sunset||id==Surf;}
+  internal static double PanelRadius(int style){
+   switch(style){
+    case Ice:return 30;
+    case Panorama:return 17;
+    case Surf:return 28;
+    case Herbarium:case Amber:return 26;
+    case Etude:return 18;
+    case SolarPath:return 14;
+    case Poster:return 16;
+    case Atlas:return 20;
+    case Sunset:return 19;
+    case 1:return 24;
+    case 2:return 10;
+    case 3:return 5;
+    case 4:return 12;
+    case 6:return 22;
+    default:return 23;
+   }
+  }
   internal static Size Measure(WidgetOptions o,int part){
    int id=o.Styles[part];
    int height=part==0?(o.Analog?150:id<=3?100:142):

@@ -13,7 +13,7 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyProduct("DuoWall")]
 [assembly: AssemblyDescription("Offline wallpapers for multiple displays")]
 [assembly: AssemblyVersion("4.0.0.0")]
-[assembly: AssemblyFileVersion("6.5.0.0")]
+[assembly: AssemblyFileVersion("6.5.1.0")]
 [assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
 
 namespace Duo {
@@ -159,12 +159,7 @@ namespace Duo {
      }
      var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
      string local=Local.Folder(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
-     string legacy=Path.Combine(local,"DvaVida");
-     var dir=Path.Combine(local,"DuoWall");
-     if(!Directory.Exists(dir)&&Directory.Exists(legacy)){
-      Local.Folder(legacy);
-      if(File.Exists(Path.Combine(legacy,"preferences-v4.txt"))||File.Exists(Path.Combine(legacy,"preferences-v3.txt"))||File.Exists(Path.Combine(legacy,"preferences.txt")))dir=legacy;
-     }
+     string dir=WidgetSnapshot.Profile(local);
      Directory.CreateDirectory(dir);
      var program=new Program(dir,false);app.MainWindow=program.window;
      using(var change=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,DesktopMenu.Signal))

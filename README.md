@@ -23,14 +23,14 @@ The demo uses illustrations and simulated display layouts. Wallpaper collections
 
 ## Get started
 
-Choose a file under **Assets** in [DuoWall 6.5.0](https://github.com/gkhabada/DuoWall/releases/tag/v6.5.0) or [build from source](#build-from-source).
+Choose a file under **Assets** in [DuoWall 6.5.1](https://github.com/gkhabada/DuoWall/releases/tag/v6.5.1) or [build from source](#build-from-source).
 
 | Package | What to do |
 | --- | --- |
-| `DuoWall-6.5.0-win-x64.msi` | Install for your account and open DuoWall from Start. |
-| `DuoWall-6.5.0-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
+| `DuoWall-6.5.1-win-x64.msi` | Install for your account and open DuoWall from Start. |
+| `DuoWall-6.5.1-win-x64-portable.zip` | Extract the whole folder and open `DuoWall.exe`. No setup required. |
 
-**DuoWall 6.5.0 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.5.0-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
+**DuoWall 6.5.1 is unsigned.** Compare the output of `Get-FileHash .\DuoWall-6.5.1-win-x64.msi -Algorithm SHA256` with the corresponding entry in `SHA256SUMS.txt`. For the portable build, use the ZIP filename. A checksum alone cannot verify the publisher.
 
 [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
@@ -54,11 +54,11 @@ In **Settings → Folders**, hover over **Skipped** or the ⓘ next to the count
 | Stay focused | Pause for full-screen video, games or battery use. Choose a transition or switch effects off. Smooth transitions depend on Windows desktop support. |
 | Change your setup | Rotate, add or disconnect a display. Automatic folders follow orientation. An override stays with its monitor. |
 
-### New in 6.4
+### Settings and widget styles
 
 The [settings sidebar](docs/screenshots/widgets-settings.png) keeps all six sections in view. Use ↑ and ↓ when the sidebar has focus. Changes apply automatically. Close settings with **×** or **Esc**. DuoWall remembers the last section until you exit.
 
-Each widget now has its own style, size and color. Choose from [17 styles](docs/WidgetThemes.md), or use **Style all** for a matching set on one display. Use **Show clock background** to switch the background on or off for digital and analog clocks on this display. **Current** shows only enabled widgets. **Preview** lets you try a style before turning a widget on.
+Each widget now has its own style, size and color. Choose from [17 styles](docs/WidgetThemes.md), or use **Style all** for a matching set on one display. Use **Show background** separately for the clock, calendar, sun and prayer times on each display. Hiding a background preserves its position and size. **Current** shows only enabled widgets. **Preview** lets you try a style before turning a widget on.
 
 ![Independent widget styles on a sample display](docs/screenshots/mixed-editor.png)
 
@@ -72,10 +72,13 @@ In **Widgets**, select a display, choose **Sun** or **Prayers** and click the ci
 
 Sunrise and sunset cover **1,155 locations**. Prayer schedules cover **110**. Moscow and 17 more cities have 2026 tables. Tatarstan and Bashkortostan also have 2027 tables. Dagestan tables are undated. [Data sources and limitations](docs/Locations.md).
 
-### New in 6.2.0
+### Preview and alignment
 
 - While paused, new photos stay in preview until you resume.
 - Widget names open the controls. Use the switches to enable widgets. **Zoom in** enlarges the selected detail in the editor only.
+- **Guides** is the default for all displays. While dragging, dashed lines show nearby edges or centers. Solid lines indicate alignment. The attached sun moves with the clock.
+- Gold marks compare the two gaps between three widgets in a row or column. They turn solid when the gaps match to the nearest screen pixel. The measurements appear beside the marks or below the preview when space is tight.
+- Hold **Ctrl** to snap in **Guides**, or to move freely in **Snap**. **Off** disables both guides and snapping. **Esc** cancels a drag. Only dropping the widget saves its new position.
 - **Arrange** previews a layout for the selected display. It may reduce sizes to avoid collisions. **Apply** saves it, **Undo** reverts the last widget edit in the current session. Manual overlaps remain possible and are highlighted.
 
 - **Prayers** shows the next prayer, a row or a list. Check the source and date coverage. A plus sign marks a prayer after midnight.
@@ -111,6 +114,12 @@ Start the slideshow to put widgets behind desktop icons. They stay on the deskto
 
 Export settings, copy your photos separately, then import the settings on the new PC. Review the folder paths before applying. DuoWall asks for replacements if a folder is missing. Configure display-specific folders and widgets on the new machine. Startup remains a local choice.
 
+### Settings recovery in 6.5.1
+
+The MSI saves an upgrade snapshot before removing the previous version. The portable app takes it on first use with an existing profile. DuoWall compares settings on first launch and leaves valid edits in place. Keep `settings-before-6.5.1.bin` private because it may contain local paths. The snapshot is local and unencrypted.
+
+DuoWall reads each display independently. Missing widget records can be recovered from `widgets-good-v1.txt` or the snapshot. Check the layout before editing. A damaged source is preserved as `widgets-rejected-v64.txt` before replacement. Inaccessible or newer formats remain protected. Display model hashes in `widget-displays-v1.txt` help reconnect a previously seen monitor when its Windows ID changes. Matching requires a unique model on both sides. Folder assignments still require exact IDs.
+
 Both packages use `%LOCALAPPDATA%\DuoWall` for local state, or an existing `DvaVida` profile for compatibility. Exported settings contain local paths. Keep them private. See [Security and privacy](SECURITY.md).
 
 Choose **Exit** in the tray before updating, moving or removing DuoWall. For the portable version, disable startup before moving or deleting the folder. For the MSI version, uninstall through Windows Settings. Setup checks for .NET Framework 4.8 or later locally. On uninstall it tries to remove only its own startup entry. Your profile and photos stay on disk.
@@ -127,7 +136,7 @@ Use 64-bit Windows PowerShell from the repository root with .NET Framework 4.8 i
 .\scripts\release.ps1
 ```
 
-Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.5.0`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
+Run `artifacts\app\DuoWall.exe` for the standalone build. Packages and checksums go to `artifacts\release\6.5.1`. For Visual Studio, open `DuoWall.sln` with the .NET Framework 4.8 targeting pack installed.
 
 [Contributing and release checks](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE) © 2026 DuoWall contributors
 

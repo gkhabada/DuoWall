@@ -31,8 +31,8 @@ $props=@(Read-Table Property)
 Assert-Check ($props -ccontains 'ProductName|DuoWall') 'product name'
 $version=($props -cmatch '^ProductVersion\|')[0].Split('|')[1]
 Assert-Check ($version -cmatch '^[0-9]+\.[0-9]+\.[0-9]+$') 'product version'
-Assert-Check ($version -ceq '6.5.0') 'expected 6.5.0'
-Assert-Check ($props -ccontains 'ProductCode|{37FCF15B-09DB-4DD8-98ED-A843BE4F9B08}') '6.5.0 product identity'
+Assert-Check ($version -ceq '6.5.1') 'expected 6.5.1'
+Assert-Check ($props -ccontains 'ProductCode|{82EC2DC4-90C8-43DF-AFD5-B10B73AFBC21}') '6.5.1 product identity'
 $family='{7247AE6B-4184-4240-B244-8259D2C6FC46}'
 Assert-Check ($props -ccontains "UpgradeCode|$family") 'upgrade family'
 $rules=@(Read-Table Upgrade)
@@ -69,13 +69,19 @@ Assert-Check ($helper.GetName().Version.ToString() -ceq $exeVersion) 'StartupCle
 Write-Host "Verified embedded StartupCleanup.exe for DuoWall $exeVersion"
 
 $actions=@(Read-Table CustomAction)
-Assert-Check ($actions.Count -eq 2 -and $actions -contains 'CleanStartup|1602|StartupCleanup|/uninstall' -and $actions -contains 'CleanStartupNoRollback|1090|StartupCleanup|/uninstall') 'cleanup actions'
+Assert-Check ($actions.Count -eq 3 -and $actions -contains 'CleanStartup|1602|StartupCleanup|/uninstall' -and $actions -contains 'CleanStartupNoRollback|1090|StartupCleanup|/uninstall') 'cleanup actions'
+Assert-Check ($actions -contains 'BackupSettings|2|StartupCleanup|/backup') 'per-user backup action'
+$backupCondition='PREVIOUSVERSION AND NOT Installed AND NOT REMOVE'
 foreach($name in 'InstallUISequence','InstallExecuteSequence','AdminUISequence','AdminExecuteSequence'){
  $rows=@(Read-Table $name)
  if($name.StartsWith('Install')){
   Assert-Check ($rows -contains 'FindRelatedProducts||25') "$name upgrade discovery"
   Assert-Check ($rows -contains 'AppSearch||50' -and $rows -contains 'LaunchConditions||100') "$name prerequisites"
  }
+ $backup=@($rows -match '^BackupSettings\|')
+ if($name -eq 'InstallExecuteSequence'){
+  Assert-Check ($backup.Count -eq 1 -and $backup[0] -ceq "BackupSettings|$backupCondition|1450") 'backup before removal'
+ }else{Assert-Check ($backup.Count -eq 0) 'unexpected backup action'}
  $clean=@($rows -match '^CleanStartup')
  if($name -eq 'InstallExecuteSequence'){
   Assert-Check ($rows -contains 'InstallInitialize||1500' -and $rows -contains 'RemoveExistingProducts||1510' -and $rows -contains 'ProcessComponents||1600') 'transactional major upgrade'
@@ -105,7 +111,15 @@ Set-Field Installed ''
 Set-Field PREVIOUSVERSION '{491AB1F1-4F62-49BD-964C-6BC40CC80380}'
 Set-Field NEWERVERSION ''
 Test-Condition $guardCondition 1 'allow previous 6.3.0'
+Test-Condition $backupCondition 1 'backup on major upgrade'
+Set-Field Installed '1'
+Test-Condition $backupCondition 0 'no backup on repair'
+Set-Field Installed ''
+Set-Field REMOVE 'ALL'
+Test-Condition $backupCondition 0 'no backup on removal'
+Set-Field REMOVE ''
 Set-Field PREVIOUSVERSION ''
+Test-Condition $backupCondition 0 'no backup on clean install'
 Set-Field NEWERVERSION '1'
 Test-Condition $guardCondition 0 'block downgrade'
 Set-Field NEWERVERSION ''

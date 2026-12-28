@@ -324,6 +324,99 @@ namespace Duo {
    try{store.Recover();}catch(IOException){rejected=true;}
    Assert(store.Damaged&&rejected&&File.ReadAllText(invalidFile)==original+"invalid","damaged profile overwritten");
   }
+  void WidgetUpgrade651(){
+   var root=Directory.CreateDirectory(Path.Combine(profile,"upgrade651")).FullName;
+   var dir=Directory.CreateDirectory(Path.Combine(root,"DvaVida")).FullName;
+   Directory.CreateDirectory(Path.Combine(root,"DuoWall"));
+   string file=Path.Combine(dir,"widgets-v64.txt");
+   var a=M(@"\\?\DISPLAY#DEL4098#old",0,0);
+   var b=M(@"\\?\DISPLAY#GSM1234#other",1920,0,true);
+   var fresh=M(@"\\?\DISPLAY#DEL4098#new",1000,0,true);
+   var x=new WidgetOptions{Style=17,Clock=false,Calendar=true,Sun=true,Prayers=true,DigitEffect=3};
+   x.Styles[1]=10;x.Scale[1]=25;x.Plates[2]=false;x.Position[0]=new Point(.75,.11);
+   var y=new WidgetOptions{Style=4,Clock=true,Calendar=false,Analog=true};
+   string first=a.Key+"|"+x.Encode(),second=b.Key+"|"+y.Encode();
+   File.WriteAllLines(file,new[]{first,second});
+   File.WriteAllText(Path.Combine(dir,"preferences-v4.txt"),"before");
+   File.WriteAllText(Path.Combine(dir,"other.txt"),"not a setting");
+   Assert(WidgetSnapshot.Profile(root)==dir,"empty directory shadowed legacy profile");
+   WidgetSnapshot.Prepare(dir);
+   var snap=WidgetSnapshot.Load(dir);
+   Assert(snap.Count==2&&snap["widgets-v64.txt"].SequenceEqual(File.ReadAllBytes(file)),"bounded upgrade snapshot");
+   File.WriteAllText(Path.Combine(dir,"preferences-v4.txt"),"after");
+   File.WriteAllText(file,first+"\r\n"+b.Key+"|v4:1");
+   WidgetSnapshot.Prepare(dir);
+   var store=new WidgetStore(dir);
+   Assert(store.Changed&&store.Partial&&store.Restored&&!store.Damaged&&
+    store.Get(a).Encode()==x.Encode()&&store.Get(b).Encode()==y.Encode(),"snapshot restore one display");
+   Assert(File.ReadAllText(Path.Combine(dir,"preferences-v4.txt"))=="after"&&File.ReadAllText(file).EndsWith("v4:1"),"startup wrote user settings");
+   store.Bind(new[]{a,b});
+   y.Style=16;store.Save(b,y);
+   Assert(File.ReadAllText(Path.Combine(dir,"widgets-rejected-v64.txt")).EndsWith("v4:1"),"preserve rejected source");
+   File.WriteAllText(file,first);
+   store=new WidgetStore(dir);
+   Assert(!store.Changed&&store.Restored&&store.Get(b).Encode()==y.Encode(),"newest mirror wins over upgrade snapshot");
+   store.Bind(new[]{b,fresh});
+   Assert(store.Get(fresh).Encode()==x.Encode()&&!store.Ambiguous,"display id changed after rotation");
+   x.Styles[0]=12;store.Save(fresh,x);
+   store=new WidgetStore(dir);store.Bind(new[]{a,b});
+   Assert(store.Get(a).Encode()==x.Encode()&&store.Get(b).Encode()==y.Encode(),"reconnected original display");
+   store.Bind(new[]{a,fresh});
+   Assert(store.Ambiguous&&store.Get(fresh).Style!=12&&store.Get(a).Style==12,"ambiguous active display");
+   store.Save(fresh,new WidgetOptions{Clock=true,Style=8});
+   var third=M(@"\\?\DISPLAY#DEL4098#third",0,0);
+   store=new WidgetStore(dir);store.Bind(new[]{third});
+   Assert(store.Ambiguous&&store.Get(third).Style!=12&&store.Get(third).Style!=8,"ambiguous historical displays");
+   store.Bind(new[]{fresh,a});
+   Assert(store.Get(a).Style==12&&store.Get(fresh).Style==8,"exact match beats model");
+   var bytes=File.ReadAllBytes(file);
+   File.WriteAllText(file,"");
+   store=new WidgetStore(dir);
+   Assert(store.Restored&&store.Get(a).Encode()==x.Encode()&&store.Get(b).Encode()==y.Encode(),"empty profile restored");
+   string missing=Directory.CreateDirectory(Path.Combine(root,"missing")).FullName;
+   File.WriteAllBytes(Path.Combine(missing,"widgets-good-v1.txt"),bytes);
+   store=new WidgetStore(missing);
+   Assert(store.Restored&&store.Get(a).Encode()==x.Encode()&&!store.Damaged,"missing primary");
+   string partial=Directory.CreateDirectory(Path.Combine(root,"partial")).FullName;
+   string path=Path.Combine(partial,"widgets-v64.txt");
+   File.WriteAllBytes(path,System.Text.Encoding.UTF8.GetBytes(first+"\r\n"+second+"\r\n"+second+"\r\n").Concat(new byte[]{255}).ToArray());
+   store=new WidgetStore(partial);
+   Assert(!store.Damaged&&store.Partial&&store.Get(a).Style==17&&store.Get(b).Style!=4,"duplicate and invalid UTF8 isolation");
+   File.WriteAllText(path,first+"\r\n"+b.Key+"|v5:newer");
+   bool blocked=false;
+   try{store.Save(a,x);}catch(IOException){blocked=true;}
+   Assert(blocked&&store.Damaged&&File.ReadAllText(path).EndsWith("newer"),"external edit protection");
+   store=new WidgetStore(partial);
+   Assert(store.Damaged&&store.Get(a).Style==17,"unknown format must be read only");
+   string archive=Path.Combine(dir,WidgetSnapshot.Name);
+   var invalid=File.ReadAllBytes(archive);invalid[invalid.Length-1]^=1;
+   File.WriteAllBytes(archive,invalid);
+   blocked=false;try{WidgetSnapshot.Load(dir);}catch(IOException){blocked=true;}
+   Assert(blocked,"snapshot integrity");
+   string fallback=Directory.CreateDirectory(Path.Combine(root,"fallback")).FullName;
+   var source=Path.Combine(fallback,"widgets-v64.txt");
+   File.WriteAllLines(source,new[]{first,second});
+   WidgetSnapshot.Prepare(fallback);
+   File.WriteAllText(source,first);
+   File.WriteAllText(Path.Combine(fallback,"widgets-good-v1.txt"),"invalid");
+   var recovery=new WidgetStore(fallback);
+   Assert(recovery.BackupWarning&&recovery.Restored&&recovery.Get(b).Style==4&&recovery.Get(a).Style==17,"snapshot fallback after corrupt mirror");
+   string clean=Directory.CreateDirectory(Path.Combine(root,"clean")).FullName;
+   Assert(WidgetSnapshot.Profile(clean)==Path.Combine(clean,"DuoWall"),"clean profile path");
+   var empty=new WidgetStore(clean);
+   Assert(!empty.BackupWarning&&!empty.Damaged&&!empty.Restored&&!File.Exists(Path.Combine(clean,WidgetSnapshot.Name)),"clean install");
+   string noWrite=Directory.CreateDirectory(Path.Combine(root,"protected")).FullName;
+   var blockedFile=Path.Combine(noWrite,"widgets-v64.txt");
+   File.WriteAllText(blockedFile,first+"\r\ncorrupt");
+   File.WriteAllText(Path.Combine(noWrite,"widgets-rejected-v64.txt"),"original");
+   var protectedStore=new WidgetStore(noWrite);
+   blocked=false;
+   try{protectedStore.Save(a,y);}catch(IOException){blocked=true;}
+   Assert(blocked&&File.ReadAllText(blockedFile)==first+"\r\ncorrupt","never overwrite a different rescue copy");
+   var timer=Stopwatch.StartNew();
+   for(int i=0;i<10000;i++)store.Get(a);
+   Console.WriteLine("6.5.1: upgrade, per-display recovery, conflict handling and 10000 lookups in {0} ms OK",timer.ElapsedMilliseconds);
+  }
   void Cities630(){
    var speed=Stopwatch.StartNew();
    for(int i=0;i<100;i++)DayTimes.Search(i%2==0?"mos":"каз",false,new int[0]).ToArray();
@@ -716,9 +809,21 @@ namespace Duo {
   static void CheckPanelThemes(){
    var source=new WidgetOptions{Clock=true,Sun=true,Calendar=true,Prayers=true};
    string encoded=source.Encode();
-   var v2="v2:"+encoded.Substring(3,encoded.Length-5);
-   Assert(WidgetOptions.Parse(v2).ClockPlate,"old profile plate default");
-   Assert(WidgetOptions.Parse(encoded.Substring(0,encoded.Length-1)+"2")==null,"invalid clock plate");
+   var v2="v2:"+encoded.Substring(3,encoded.Length-11);
+   Assert(WidgetOptions.Parse(v2).Plates.All(x=>x),"old profile plate defaults");
+   var v3="v3:"+v2.Substring(3)+",0";
+   Assert(WidgetOptions.Parse(v3).Plates.SequenceEqual(new[]{false,true,true,true}),"old clock background");
+   Assert(WidgetOptions.Parse(v3+",1")==null,"extra old field");
+   for(int mask=0;mask<16;mask++){
+    var combo=source.Copy();
+    for(int i=0;i<4;i++)combo.Plates[i]=(mask&(1<<i))!=0;
+    var read=WidgetOptions.Parse(combo.Encode());
+    Assert(read!=null&&read.Plates.SequenceEqual(combo.Plates)&&source.Plates.All(x=>x),"independent backgrounds");
+   }
+   for(int i=1;i<=4;i++){
+    var bad=encoded.Split(',');bad[bad.Length-i]="2";
+    Assert(WidgetOptions.Parse(string.Join(",",bad))==null,"invalid background "+i);
+   }
    var mixed=source.Copy();
    mixed.Styles=new[]{16,7,15,16};
    Assert(WidgetOptions.Parse(mixed.Encode()).Styles.SequenceEqual(mixed.Styles),"sunset and legacy IDs");
@@ -728,9 +833,9 @@ namespace Duo {
    Assert(WidgetOptions.Parse(mixed.Encode())==null,"invalid clock theme");
    mixed.Styles[0]=7;mixed.Styles[3]=WidgetOptions.StyleCount+1;
    Assert(WidgetOptions.Parse(mixed.Encode())==null,"invalid prayer theme");
-   var hidden=source.Copy();hidden.ClockPlate=false;
+   var hidden=source.Copy();hidden.Plates[0]=false;
    source.RestoreEdit(hidden);
-   Assert(!WidgetOptions.Parse(source.Encode()).ClockPlate,"clock plate restore and round trip");
+   Assert(!WidgetOptions.Parse(source.Encode()).Plates[0],"clock plate restore and round trip");
    int count=0;
    for(int style=1;style<=WidgetOptions.StyleCount;style++)foreach(bool tall in new[]{true,false})
    for(int mode=0;mode<6;mode++)for(int fmt=0;fmt<3;fmt++)
@@ -743,7 +848,7 @@ namespace Duo {
     var stored=WidgetOptions.Parse(plan.Encode());
     Assert(stored.Conflicts(w,h,null,false)==0,"overlap "+style);
     var bounds=Enumerable.Range(0,4).Select(i=>stored.Bounds(i,w,h)).ToArray();
-    stored.ClockPlate=false;
+    stored.Plates=new bool[4];
     for(int i=0;i<4;i++){
      Assert(Math.Abs(bounds[i].Width-224*1080.0/410)<.01,"panel width "+style);
      Assert(stored.Bounds(i,w,h)==bounds[i],"plate moved widget "+style);
@@ -752,11 +857,21 @@ namespace Duo {
     count++;
    }
    for(int style=1;style<=WidgetOptions.StyleCount;style++)foreach(bool analog in new[]{false,true}){
-    var o=new WidgetOptions{Style=style,Clock=true,Analog=analog,ClockPlate=false};
+    var o=new WidgetOptions{Style=style,Clock=true,Analog=analog};o.Plates[0]=false;
     var time=new DateTime(2026,3,7,23,59,59);
     var frame=RenderWidget(o,0,true,time);
-    o.ClockPlate=true;
+    o.Plates[0]=true;
     Assert(!frame.Bounds.IsEmpty&&frame.Bounds!=RenderWidget(o,0,true,time).Bounds,"clock plate "+style);
+   }
+   for(int style=1;style<=WidgetOptions.StyleCount;style++)foreach(bool light in new[]{false,true})
+   for(int mode=0;mode<3;mode++)for(int part=1;part<4;part++){
+    var o=new WidgetOptions{Style=style,Calendar=true,Sun=true,Prayers=true,Format=mode,SunMode=mode,PrayerMode=mode};
+    var at=new DateTime(2026,12,28,8,49,0);
+    var sz=o.Natural(part);
+    var framed=RenderWidget(o,part,light,at);
+    o.Plates[part]=false;
+    var bare=RenderWidget(o,part,light,at);
+    Assert(o.Natural(part)==sz&&!bare.Bounds.IsEmpty&&bare.Bounds.Width<framed.Bounds.Width,"floating content "+style+"/"+part+"/"+mode);
    }
    Console.WriteLine("Panel themes: {0} layouts, floating clocks and profile compatibility OK",count);
   }
@@ -997,9 +1112,9 @@ namespace Duo {
    }
    var mixed=t.Options.Encode();
    var invalid=mixed.Split(',');
-   invalid[invalid.Length-1]="2";Assert(WidgetOptions.Parse(string.Join(",",invalid))==null,"invalid clock type");
-   invalid=mixed.Split(',');invalid[invalid.Length-2]="6";Assert(WidgetOptions.Parse(string.Join(",",invalid))==null,"invalid color");
-   invalid=mixed.Split(',');invalid[invalid.Length-7]="0";Assert(WidgetOptions.Parse(string.Join(",",invalid))==null,"invalid calendar theme");
+   invalid[invalid.Length-5]="2";Assert(WidgetOptions.Parse(string.Join(",",invalid))==null,"invalid clock type");
+   invalid=mixed.Split(',');invalid[invalid.Length-6]="6";Assert(WidgetOptions.Parse(string.Join(",",invalid))==null,"invalid color");
+   invalid=mixed.Split(',');invalid[invalid.Length-10]="0";Assert(WidgetOptions.Parse(string.Join(",",invalid))==null,"invalid calendar theme");
    invalid=mixed.Split(',');invalid[8]="26";Assert(WidgetOptions.Parse(string.Join(",",invalid))==null,"invalid clock scale");
    Btn("SameStyle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Assert(t.Options.Styles.All(x=>x==5)&&tiles[1].Options.Encode()==other,"apply to display");
@@ -1044,6 +1159,157 @@ namespace Duo {
     resize(1120,5);
    }finally{gallery.Width=saved;window.UpdateLayout();}
   }
+  static void GuideMath(){
+   var empty=new Guide();
+   var boxes=new Rect[4];
+   Assert(!WidgetGuides.Magnetic(GuideMode.Lines,false)&&WidgetGuides.Magnetic(GuideMode.Lines,true)&&
+    WidgetGuides.Magnetic(GuideMode.Snap,false)&&!WidgetGuides.Magnetic(GuideMode.Snap,true)&&
+    !WidgetGuides.Magnetic(GuideMode.Off,true),"guide modifiers");
+   Assert(new Options().Guides==GuideMode.Lines,"default guides");
+   foreach(bool vertical in new[]{false,true}){
+    Func<double,double,double,double,Rect> rect=(p,q,w,h)=>vertical?new Rect(q,p,h,w):new Rect(p,q,w,h);
+    Func<int,Guide> find=n=>WidgetGuides.Find(boxes,n,vertical,640,420,empty);
+    boxes[0]=rect(272,20,100,100);
+    var hold=find(1);
+    Assert(hold.Found&&!hold.Exact&&hold.Delta==-2,"preview center");
+    boxes[0]=rect(274,20,100,100);
+    Assert(!find(1).Found&&WidgetGuides.Find(boxes,1,vertical,640,420,hold).Delta==-4,"hysteresis");
+    boxes[0]=rect(276,20,100,100);
+    Assert(!WidgetGuides.Find(boxes,1,vertical,640,420,hold).Found,"release outside threshold");
+    boxes[0]=rect(1,20,100,100);Assert(find(1).Delta==-1,"leading screen edge");
+    boxes[0]=rect(538,20,100,100);Assert(find(1).Delta==2,"trailing screen edge");
+    boxes[1]=rect(100,270,120,100);
+    foreach(double anchor in new[]{100.0,130,160}){
+     boxes[0]=rect(anchor-2,20,60,100);Assert(find(2).Delta==2,"display edge or center alignment");
+    }
+    var set=new[]{rect(20,40,70,120),rect(116,70,90,60),rect(232,50,80,100)};
+    for(int i=0;i<3;i++){
+     boxes[0]=set[i];boxes[1]=set[(i+1)%3];boxes[2]=set[(i+2)%3];
+     boxes[0].Offset(vertical?0:2,vertical?2:0);
+     var gap=find(3);
+     Assert(gap.Spacing&&gap.Delta==-2&&!gap.Exact,"unequal sizes, all gap positions");
+     boxes[0]=set[i];gap=find(3);
+     Assert(gap.Spacing&&gap.Exact&&gap.GapTo-gap.GapFrom==26&&gap.Gap2To-gap.Gap2From==26,"exact interval ticks");
+    }
+    boxes[3]=rect(95,50,12,100);Assert(!find(4).Spacing,"intervening widget");
+    boxes[0]=rect(232,190,80,100);Assert(!find(3).Spacing,"another row");
+    boxes[0]=rect(232,40,80,30);boxes[1]=rect(20,40,70,120);boxes[2]=rect(116,40,90,60);
+    Assert(find(3).Spacing,"same top edge");
+    boxes[0]=rect(232,130,80,30);boxes[2]=rect(116,100,90,60);
+    Assert(find(3).Spacing,"same bottom edge");
+    boxes[0]=rect(202,290,80,40);boxes[1]=rect(203,30,74,40);boxes[2]=rect(180,150,120,40);
+    Assert(find(3).Shared&&find(3).Delta==-2,"prefer shared center over single edge");
+    boxes[0]=rect(100.2,40,30,60);boxes[1]=rect(30,40,30,60);boxes[2]=rect(170,40,30,60);
+    var portrait=WidgetGuides.Find(boxes,3,vertical,250,140,empty,1920.0/250);
+    Assert(portrait.Spacing&&!portrait.Exact&&portrait.First==309&&portrait.Second==306,"small preview false positive");
+    boxes[0]=rect(100,40,30,60);
+    portrait=WidgetGuides.Find(boxes,3,vertical,250,140,empty,1920.0/250);
+    Assert(portrait.Exact&&portrait.First==307&&portrait.Second==307,"rounded monitor gaps");
+    double unit=708.0/1920,width=460*unit;
+    double left=96*unit,middle=left+width+100.5*unit,right=middle+width+100.5*unit;
+    boxes[0]=rect(middle,90,width,60);boxes[1]=rect(left,90,width,60);boxes[2]=rect(right,90,width,60);
+    var half=WidgetGuides.Find(boxes,3,vertical,708,400,empty,1/unit);
+    Assert(half.Spacing&&half.Exact&&half.First==101&&half.Second==101,"symmetric half-pixel gaps");
+    boxes[0]=rect(40.2,40,60,30);
+    var center=WidgetGuides.Find(boxes,1,vertical,140,250,empty,1080.0/140);
+    Assert(center.Found&&!center.Exact,"center precision");
+    boxes[0]=rect(160,100,80,60);boxes[1]=rect(40,100,80,60);boxes[2]=rect(280,100,80,60);
+    boxes[3]=rect(100,35,80,60);
+    var side=WidgetGuides.Find(boxes,4,vertical,420,237,empty);
+    Assert(side.Spacing&&!side.HideMarks&&side.Start>160,"fourth widget covering ticks");
+    var hidden=WidgetGuides.Find(boxes,4,vertical,420,168,empty);
+    Assert(hidden.Spacing&&hidden.HideMarks&&!hidden.Labels,"both sides obstructed");
+    boxes[0]=rect(160,100.3,80,60);boxes[2]=rect(280,100.6,80,60);
+    var row=find(3);
+    Assert(row.Spacing&&row.Exact&&row.First==40&&row.Second==40,"hand-aligned row");
+    boxes[0]=rect(180,100,80,60);boxes[2]=rect(320,100,80,60);boxes[3]=rect(125,40,50,40);
+    var caption=find(4);
+    Assert(caption.Labels&&caption.Start>160&&!caption.LabelA.IntersectsWith(boxes[3]),"fourth widget covering label");
+   }
+   var timer=Stopwatch.StartNew();
+   for(int i=0;i<10000;i++){
+    WidgetGuides.Find(boxes,4,false,640,420,empty);WidgetGuides.Find(boxes,4,true,420,640,empty);
+   }
+   Console.WriteLine("6.5.1: 10000 two-axis guide calculations for four boxes in {0} ms",timer.ElapsedMilliseconds);
+  }
+  static bool SameGroup(Rect expected,Rect actual){
+   // The union of scaled boxes and a scaled union can differ by a rounding bit.
+   return Math.Abs(expected.Left-actual.Left)<.00001&&Math.Abs(expected.Right-actual.Right)<.00001&&
+    Math.Abs(expected.Top-actual.Top)<.00001&&Math.Abs(expected.Bottom-actual.Bottom)<.00001;
+  }
+  void CheckGuides(){
+   GuideMath();
+   var t=selected;var m=t.Monitor;var saved=t.Options.Encode();
+   var old=t.Undo;int previousPart=part;
+   var bar=Get<Grid>("GuideModes");
+   Action<int> set=i=>((Button)bar.Children[i]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+   Assert(bar.IsVisible&&bar.Children.Count==3&&opt.Guides==GuideMode.Lines,"guide control");
+   Choose(t,0);
+   set(2);
+   var settings=new Options();settings.Read(config);
+   Assert(settings.Guides==GuideMode.Snap,"guide setting not saved");
+   set(0);
+   int count=t.Frame.Children.Count;
+   BeginDrag(t,0,new Vector());
+   double w=t.Frame.Width,h=t.Frame.Height;
+   drag.Raw=new Point(w/2+2,h/2+2);drag.Moved=true;MoveDrag(true);
+   Assert(Math.Abs(t.Options.Position[0].X*w-w/2-2)<.01&&count==t.Frame.Children.Count,"off disables old center magnet");
+   CancelDrag();set(1);
+   BeginDrag(t,0,new Vector());var layer=drag.Layer;
+   Assert(!layer.IsHitTestVisible&&t.Frame.Children.Contains(layer),"guide overlay");
+   var o=t.Options;
+   o.Clock=o.Calendar=o.Sun=true;o.Prayers=false;o.SunMode=2;o.Depth=false;
+   o.Style=1;o.Format=1;o.Analog=false;
+   o.Scale=new[]{11,11,11,11};
+   o.Position[1]=new Point(.18,.44);o.Position[2]=new Point(.82,.44);
+   Controls();PositionWidgets(t);
+   drag.Raw=new Point(w/2+2,h*.44+2);drag.Moved=true;MoveDrag(false);
+   Assert(Math.Abs(o.Position[0].X*w-w/2-2)<.01&&Math.Abs(o.Position[0].Y*h-h*.44-2)<.01,"guides moved widget");
+   Assert(layer.X.Spacing&&layer.Y.Found&&!layer.Y.Exact,"near row and gaps "+layer.X.Spacing+" "+layer.Y.Found+" "+layer.Y.Delta);
+   Capture("guides-near");
+   MoveDrag(true);
+   Assert(layer.X.Exact&&layer.Y.Exact&&layer.X.Spacing&&Math.Abs(o.Position[0].X-.5)<.0001&&Math.Abs(o.Position[0].Y-.44)<.0001,"Ctrl snap "+o.Position[0]+" "+layer.X.Spacing+" "+layer.Y.Delta);
+   Assert(o.Position[1]==new Point(.18,.44)&&o.Position[2]==new Point(.82,.44),"neighbours moved");
+   Assert(layer.X.Labels&&layer.X.First==layer.X.Second&&!Txt("DragHint").Text.Contains("Интервалы"),"inline gap measurements");
+   Assert(((WidgetHandle)t.Handles[0]).Dragging&&t.Handles[0].CornerRadius.TopLeft>5,"drag outline");
+   Capture("guides-row");
+   o.Position[1]=new Point(.22,.44);o.Position[2]=new Point(.78,.44);
+   PositionWidgets(t);MoveDrag(true);
+   Assert(layer.X.Spacing&&!layer.X.Labels&&Txt("DragHint").Text.Contains("Интервалы"),"tight gaps in footer");
+   Capture("guides-tight");
+   o.Position[1]=new Point(.18,.44);o.Position[2]=new Point(.82,.44);
+   PositionWidgets(t);MoveDrag(true);
+   MoveDrag(false);Assert(!layer.Y.Exact,"Ctrl release");
+   o.SunMode=0;MoveDrag(false);
+   Assert(GuideBoxes(drag)==2&&SameGroup(GroupBox(t,0),drag.Boxes[0]),"docked sun as a group "+GroupBox(t,0)+" vs "+drag.Boxes[0]);
+   drag.Raw=new Point(w/2,h);MoveDrag(false);
+   Assert(PreviewBox(t,2).Top<PreviewBox(t,0).Top&&GuideBoxes(drag)==2&&SameGroup(GroupBox(t,0),drag.Boxes[0]),"sun above clock");
+   BackFromWidgets();
+   Assert(!((WidgetHandle)t.Handles[0]).Dragging,"clear drag outline");
+   Assert(editing&&drag==null&&!t.Frame.Children.Contains(layer)&&t.Options.Encode()==saved&&t.Undo==old,"escape cancels drag");
+   set(2);BeginDrag(t,0,new Vector());drag.Moved=true;drag.Raw=new Point(w/2+2,h*.32);MoveDrag(false);
+   Assert(Math.Abs(t.Options.Position[0].X-.5)<.0001,"soft snap");
+   MoveDrag(true);Assert(Math.Abs(t.Options.Position[0].X-.5)>.0001,"Ctrl bypass");
+   Assert(new WidgetStore(profile).Get(m).Encode()==saved,"drag wrote early");
+   FinishDrag(true);Assert(t.Options.Encode()!=saved&&drag==null&&t.Frame.Children.Count==count,"drop did not commit");
+   UndoPlacement();Assert(t.Options.Encode()==saved,"undo after snap");
+   t.Undo=old;set(1);Choose(t,previousPart);
+   var other=tiles[1];string second=other.Options.Encode();
+   Choose(other,0,true,false);Pump(50);
+   BeginDrag(other,0,new Vector());
+   var column=other.Options;
+   column.Clock=column.Calendar=column.Sun=true;column.Prayers=false;column.SunMode=2;column.Depth=false;
+   column.Style=1;column.Format=1;column.Analog=false;column.Scale=new[]{11,11,11,11};
+   column.Position[1]=new Point(.5,.2);column.Position[2]=new Point(.5,.8);
+   Controls();PositionWidgets(other);
+   var top=PreviewBox(other,1);var bottom=PreviewBox(other,2);
+   drag.Raw=new Point(other.Frame.Width/2+1,(top.Bottom+bottom.Top)/2+1);
+   drag.Moved=true;MoveDrag(true);
+   Assert(drag.Layer.Y.Spacing&&drag.Layer.Y.Exact&&drag.Layer.X.Exact&&drag.Layer.Y.Labels,"column guides");
+   Radio("Theme2").IsChecked=true;Capture("guides-column");Radio("Theme1").IsChecked=true;
+   CancelDrag();Assert(other.Options.Encode()==second&&t.Options.Encode()==saved,"guide display isolation");
+   Choose(t,previousPart);Pump(40);
+  }
   void CheckEditorHeader(){
    var saved=selected.Options.Encode();var width=window.Width;var height=window.Height;
    var motionBefore=opt.Motion;
@@ -1071,6 +1337,7 @@ namespace Duo {
    ((Button)tabs.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Choose(tiles[0],1);
    Assert(selected.Options.Encode()==saved,"editor controls changed profile");
    Radio("Theme1").IsChecked=true;Capture("editor-light");
+   CheckGuides();
    click("StylesButton");Capture("editor-styles");
    CheckStyleGallery();
    click("GalleryClose");Assert(!showStyles&&Get<Grid>("Viewer").IsEnabled,"return from gallery");
@@ -1151,7 +1418,7 @@ namespace Duo {
    string bad=Directory.CreateDirectory(Path.Combine(profile,"bad-widgets")).FullName;
    File.WriteAllText(Path.Combine(bad,"widgets-v6.txt"),new string('X',33000));
    Assert(new WidgetStore(bad).Damaged,"oversize");
-   WidgetSafetyChecks(white,black);
+   WidgetSafetyChecks(white,black);WidgetUpgrade651();
    foreach(bool tall in new[]{true,false})for(int id=1;id<=WidgetOptions.StyleCount;id++)for(int format=0;format<3;format++){
     var o=new WidgetOptions{Clock=true,Calendar=true,Seconds=true,Twelve=true};
     o.Preset(id,tall);o.Format=format;
@@ -1163,7 +1430,7 @@ namespace Duo {
       var r=o.Bounds(p,w,h);
       Assert(r.Width>prior&&new Rect(0,0,w,h).Contains(r),"widget bounds "+id);
       prior=r.Width;
-      var pos=WidgetOptions.Center(-200,2000,w,h,r.Size,true);
+      var pos=WidgetOptions.Center(-200,2000,w,h,r.Size);
       Assert(pos.X>0&&pos.Y<1,"drag clamp");
       o.Position[p]=pos;
       Assert(WidgetOptions.Parse(o.Encode()).Encode()==o.Encode(),"settings");
@@ -1215,14 +1482,19 @@ namespace Duo {
    Modify(o=>{o.Clock=true;o.Preset(1,false);});
    Choose(tiles[1],1);Modify(o=>{o.Clock=o.Calendar=true;o.Preset(15,true);o.Seconds=true;});
    Choose(tiles[0],0);Capture("widgets-clock");
-   var plate=Box("ClockPlate");
+   var plate=Box("WidgetPlate");
    var priorPlate=tiles[0].Options.Encode();
-   Assert(plate.IsVisible&&plate.IsChecked==true,"clock plate control");
-   plate.IsChecked=false;plate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-   var storedPlates=new WidgetStore(profile);
-   Assert(!tiles[0].Options.ClockPlate&&!storedPlates.Get(layout[0]).ClockPlate&&storedPlates.Get(layout[1]).ClockPlate,"per-monitor plate");
-   plate.IsChecked=true;plate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-   Assert(tiles[0].Options.Encode()==priorPlate,"clock plate affected other settings");
+   for(int i=0;i<4;i++){
+    Choose(tiles[0],i,!tiles[0].Options.Enabled(i));
+    Assert(plate.IsVisible&&plate.IsChecked==true,"background control "+i);
+    plate.IsChecked=false;plate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    var storedPlates=new WidgetStore(profile);
+    var saved=storedPlates.Get(layout[0]);
+    Assert(!saved.Plates[i]&&saved.Plates.Count(x=>x)==3&&storedPlates.Get(layout[1]).Plates.All(x=>x),"per-monitor background "+i);
+    UndoPlacement();
+    Assert(tiles[0].Options.Encode()==priorPlate&&plate.IsChecked==true,"background undo "+i);
+   }
+   Choose(tiles[0],0);
    Styles(true);Capture("widgets-gallery");
    Assert(Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards").Children.Count==WidgetOptions.StyleCount,"gallery");
    Styles(false);Choose(tiles[1],1);
@@ -1232,6 +1504,7 @@ namespace Duo {
    Modify(o=>{o.Seconds=false;o.DigitEffect=0;o.Scale[1]=1;});
    Radio("Theme1").IsChecked=true;Capture("widgets-date");Editor610();
    window.Width=845;window.Height=565;Capture("widgets-small");CheckEditor620();
+   Assert(Get<Border>("GuideSymbol").IsVisible&&Get<Border>("GuideSymbol").ToolTip!=null,"compact guide icon");
    Btn("WidgetsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
    Assert(!editing&&!showStyles&&Get<System.Windows.Controls.Primitives.UniformGrid>("StyleCards").Children.Count==0,"close editor");
    window.Width=1180;window.Height=820;
@@ -1383,6 +1656,19 @@ namespace Duo {
    using(var fx=new WallpaperMotion(Transition.Fade,false))
    using(var wave=new WallpaperMotion(Transition.Wave,false))
    using(var bloom=new WallpaperMotion(Transition.Bloom,false)){
+    for(int id=2;id<=4;id++)for(int part=0;part<WidgetOptions.Parts;part++){
+     var options=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,Style=id};
+     var probe=new WidgetFace();
+     probe.Set(options,part,false,DateTime.Today);
+     probe.BlendTo(true,fx,.5,.5,false);
+     Assert(!probe.Blending,"fixed plate palette "+id+"/"+part);
+     var floating=options.Copy();floating.Plates[part]=false;
+     probe.Set(floating,part,false,DateTime.Today);
+     probe.BlendTo(true,fx,.5,.5,false);
+     Assert(probe.Blending,"automatic floating palette "+id+"/"+part);
+     probe.Set(options,part,true,DateTime.Today);
+     Assert(!probe.Blending,"stale floating palette");
+    }
     var meadow=new WidgetOptions{Clock=true,Calendar=true,Sun=true,Prayers=true,Style=ThemeLayouts.Herbarium};
     for(int part=0;part<WidgetOptions.Parts;part++){
      var plant=new WidgetFace();
@@ -1877,6 +2163,15 @@ namespace Duo {
    var legacy=Path.Combine(profile,"legacy.txt");
    Local.Write(legacy,new[]{"DvaVida v4"}.Concat(old));
    Assert(ReadSettings(legacy).Wide==wide,"legacy import");
+   foreach(int removed in new[]{1,2,3}){
+    var compat=Path.Combine(profile,"prior-"+removed+".txt");
+    Local.Write(compat,new[]{SettingsHeader}.Concat(opt.Lines().Take(opt.Lines().Length-removed)));
+    Assert(ReadSettings(compat).Guides==GuideMode.Lines,"legacy guide default");
+   }
+   var invalidGuide=Path.Combine(profile,"bad-guides.txt");
+   Local.Write(invalidGuide,new[]{SettingsHeader}.Concat(opt.Lines().Select(l=>l.StartsWith("G")?"G3":l)));
+   bool rejectedGuide=false;try{ReadSettings(invalidGuide);}catch(IOException){rejectedGuide=true;}
+   Assert(rejectedGuide,"invalid guide import");
    Radio("Lang2").IsChecked=true;
    Assert((string)Btn("Next").Content=="Сменить оба","Russian");
    Radio("Lang1").IsChecked=true;

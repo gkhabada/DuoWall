@@ -349,11 +349,22 @@
     <Grid x:Name="EditorTools" Grid.Column="1" Grid.Row="1" Visibility="Collapsed" Margin="0,12,0,0">
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <DockPanel>
-      <TextBlock x:Name="ScreenDimensions" Style="{StaticResource Detail}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-      <TextBlock x:Name="DragHint" FontSize="13" TextAlignment="Right" VerticalAlignment="Center" TextWrapping="Wrap"/>
+      <Border DockPanel.Dock="Right" Background="{DynamicResource Well}" CornerRadius="10" Padding="2" Margin="8,0,0,0" VerticalAlignment="Center">
+       <Grid x:Name="GuideModes">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="64"/><ColumnDefinition Width="84"/></Grid.ColumnDefinitions>
+       </Grid>
+      </Border>
+      <Border x:Name="GuideSymbol" DockPanel.Dock="Right" Width="24" Height="32" Background="Transparent" VerticalAlignment="Center" Visibility="Collapsed">
+       <Path Data="M9,1 V17 M2,4 H16 V7 H2 Z M5,11 H13 V14 H5 Z" Stroke="{DynamicResource Muted}" StrokeThickness="1.25" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <TextBlock DockPanel.Dock="Right" x:Name="GuideTitle" FontSize="13" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="8,0,2,0"/>
+      <StackPanel VerticalAlignment="Center">
+       <TextBlock x:Name="ScreenDimensions" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+       <TextBlock x:Name="DragHint" FontSize="13" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
      </DockPanel>
-     <Button x:Name="Arrange" Grid.Row="1" HorizontalAlignment="Left" Margin="0,16,0,0" Style="{StaticResource EditorAction}" Height="44"/>
-     <Button x:Name="ThemeLayout" Grid.Row="1" HorizontalAlignment="Right" Margin="0,16,0,0" Style="{StaticResource EditorAction}" Height="44" Visibility="Collapsed"/>
+     <Button x:Name="Arrange" Grid.Row="1" HorizontalAlignment="Left" Margin="0,10,0,0" Style="{StaticResource EditorAction}" Height="44"/>
+     <Button x:Name="ThemeLayout" Grid.Row="1" HorizontalAlignment="Right" Margin="0,10,0,0" Style="{StaticResource EditorAction}" Height="44" Visibility="Collapsed"/>
     </Grid>
     <Border x:Name="Inspector" Grid.RowSpan="2" Width="340" Margin="0,0,24,0" CornerRadius="15" Background="{DynamicResource Paper}" BorderThickness="1" BorderBrush="{DynamicResource Edge}" Visibility="Collapsed">
      <ScrollViewer x:Name="InspectorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,6">
@@ -385,7 +396,6 @@
          </Grid></Border>
         </StackPanel>
         <CheckBox x:Name="Seconds"/>
-             <CheckBox x:Name="ClockPlate"/>
         <CheckBox x:Name="Depth"/>
         <TextBlock x:Name="DepthHelp" Style="{StaticResource Detail}" Margin="0,2,0,4"/>
         <DockPanel Margin="1,10,0,2">
@@ -394,7 +404,10 @@
         </DockPanel>
         <Slider x:Name="WidgetSize" Minimum="0" Maximum="25" SmallChange="1" IsMoveToPointEnabled="True" TickFrequency="1" IsSnapToTickEnabled="True" LargeChange="1" Style="{StaticResource SizeSlider}"/>
         <DockPanel><TextBlock Text="150 %" DockPanel.Dock="Right" Style="{StaticResource Detail}"/><TextBlock Text="25 %" Style="{StaticResource Detail}"/></DockPanel>
-        <TextBlock x:Name="StyleLabel" Margin="0,6,0,2" FontWeight="SemiBold"/>
+        <DockPanel Margin="0,6,0,5">
+         <CheckBox x:Name="WidgetPlate" DockPanel.Dock="Right" Margin="0" MinHeight="24"/>
+         <TextBlock x:Name="StyleLabel" VerticalAlignment="Center" FontWeight="SemiBold"/>
+        </DockPanel>
         <Border Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Outline}" BorderThickness="1" CornerRadius="9">
          <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="1"/><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>

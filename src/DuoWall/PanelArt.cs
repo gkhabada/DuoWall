@@ -91,7 +91,7 @@ namespace Duo {
    void end(){c.Pop();}
    internal Panel(WidgetFace face,int id,int color,bool darkInk){
     owner=face;opt=face.opt;now=face.now;c=face.dc;culture=face.culture;style=id;
-    halo=face.part==0&&!opt.ClockPlate;
+    halo=!opt.Plates[face.part];
     dark=color!=0||halo||ThemeLayouts.SharedTone(id)?!darkInk:id==3;
     reverse=dark?Dark:White;
     switch(id){
@@ -185,12 +185,22 @@ namespace Duo {
     }
     if(color!=0)ink=face.fg;
    }
-   void text(string s,double x,double y,double size,Brush color,Typeface font=null,int align=0,double width=999){
+   void text(string s,double x,double y,double size,Brush color,Typeface font=null,int align=0,double width=999,bool highlight=false){
+    if(halo&&owner.part!=0&&!highlight){
+     if(font==Plain)font=Bold;
+     if(color==soft)color=ink;
+    }
     var t=new FormattedText(s,culture,FlowDirection.LeftToRight,font??Plain,size,color,1);
     double k=Math.Min(1,width/Math.Max(1,t.Width));
     begin(x,y);c.PushTransform(new ScaleTransform(k,k));
     var origin=new Point(align==0?-t.Width/2:align==1?-t.Width:0,-t.Height/2-size*.038);
-    if(halo){
+    if(halo&&owner.part!=0){
+     // A small outline keeps text legible over busy photos. Skip text on solid highlights.
+     if(!highlight){
+      var contour=t.BuildGeometry(origin);
+      c.DrawGeometry(null,P(B(dark?"#AE0B2030":"#C2FAFDFF"),Math.Min(2.4,size*.15)),contour);
+     }
+    }else if(halo){
      var path=t.BuildGeometry(origin);
      c.DrawGeometry(null,P(B(dark?"#210F1716":"#30F8FBFF"),7.5),path);
      c.DrawGeometry(null,P(B(dark?"#450B283D":"#58F8FBFF"),4),path);
@@ -214,7 +224,7 @@ namespace Duo {
     }
    }
    void Background(int id,double h){
-    double radius=AuroraIce?30:Elbrus?17:Surf?28:HoneyMeadow?26:Camellia?18:Orbit?14:Poster?16:Atlas?20:Amber?26:Sunset?19:style==1?24:style==2?10:style==3?5:style==4?12:style==6?22:23;
+    double radius=ThemeLayouts.PanelRadius(style);
     double inset=LandscapePanel||Poster||Orbit||Camellia||HoneyMeadow||PanoramaPanel||AuroraIce?.5:style==1?.45:style==2?.4:style==5?.55:style==6?.4:.3;
     Geometry shape=new RectangleGeometry(new Rect(inset,inset,224-inset*2,h-inset*2),radius,radius);
     if(style==1&&id<6&&opt.Analog)shape=new EllipseGeometry(new Point(112,h/2),h/2-.6,h/2-.6);
