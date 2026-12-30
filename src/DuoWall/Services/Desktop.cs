@@ -68,8 +68,8 @@ namespace Duo {
    var monitors=Read();
    position=api.GetPosition();
    uint status=api.GetStatus();
-   bool configured=Convert.ToInt32(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers","BackgroundType",0))==2;
-   if((status&2)!=0||((status&1)!=0&&configured)){
+   if((status&2)!=0||((status&1)!=0&&Convert.ToInt32(Microsoft.Win32.Registry.GetValue(
+       @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers","BackgroundType",0))==2)){
     api.GetSlideshowOptions(out options,out interval);
     slides=api.GetSlideshow();
     if(slides==IntPtr.Zero)throw new Exception(L.T("Не удалось сохранить прежнее слайд-шоу.","Could not save your previous slideshow."));
@@ -108,10 +108,18 @@ namespace Duo {
     api.SetSlideshow(slides);
     api.SetSlideshowOptions(options,interval);
    }else{
+    // Enable is desktop-wide. Never hide a valid picture on another screen
+    // or change a display that was connected after the last selection.
+    bool solid=true;
     foreach(var m in Read()){
      var was=original.FirstOrDefault(x=>x.Id==m.Id);
-     if(was!=null) api.SetWallpaper(m.Id,was.Wallpaper??"");
+     if(was==null){solid=false;continue;}
+     var path=StaticWallpaper(was.Wallpaper,false);
+     if(path.Length==0)continue;
+     api.SetWallpaper(m.Id,path);
+     solid=false;
     }
+    if(solid)api.Enable(false);
    }
    Forget();ClearJournal();
   }

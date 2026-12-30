@@ -22,13 +22,21 @@ namespace Duo {
   static extern int SHCreateShellItemArrayFromIDLists(uint count,IntPtr[] list,out IntPtr items);
   public string Journal;
   string[] originals;
-  static string SafePath(string path,bool folderAllowed){
+  // Explorer can still report a deleted picture. Only a missing previous
+  // static image is optional. New selections and slides keep strict checks.
+  static string StaticWallpaper(string path,bool decode=true){
+   try{return SafePath(path??"",false,decode);}
+   catch(FileNotFoundException){return "";}
+   catch(DirectoryNotFoundException){return "";}
+  }
+  static string SafePath(string path,bool folderAllowed,bool decode=true){
    if(path.Length==0&&!folderAllowed)return path;
    if(path.Length>=260||path.IndexOf(':',2)>=0||path.IndexOfAny(new[]{'\r','\n'})>=0)throw new IOException(L.T("Недопустимый путь фона.","Invalid wallpaper path."));
    Local.Folder(Path.GetDirectoryName(path)??path);
    if(folderAllowed&&Directory.Exists(path))return Local.Folder(path);
    if(!Library.Extension(path)||!Local.Ordinary(path))throw new IOException(L.T("Фон недоступен.","Wallpaper unavailable."));
-   Local.Decode(path,0);return path;
+   if(decode)Local.Decode(path,0);
+   return path;
   }
   string[] Snapshot(){
    var lines=new List<string>{"DvaVida4",position.ToString()};
@@ -49,7 +57,10 @@ namespace Duo {
     }finally{Marshal.ReleaseComObject(array);}
    }else{
     lines.Add("static");
-    foreach(var m in original){lines.Add(m.Id);lines.Add(SafePath(m.Wallpaper??"",false));}
+    foreach(var m in original){
+     m.Wallpaper=StaticWallpaper(m.Wallpaper);
+     lines.Add(m.Id);lines.Add(m.Wallpaper);
+    }
    }
    return lines.ToArray();
   }
@@ -100,7 +111,7 @@ namespace Duo {
     slides=Recreate(lines.Skip(7).ToArray());interval=ms;options=flags;original=current;
    }else if(lines[4]=="static"&&lines.Length<=69&&lines.Length%2==1){
     var saved=new List<MonitorInfo>();
-    for(int i=5;i<lines.Length;i+=2)saved.Add(new MonitorInfo{Id=lines[i],Wallpaper=SafePath(lines[i+1],false)});
+    for(int i=5;i<lines.Length;i+=2)saved.Add(new MonitorInfo{Id=lines[i],Wallpaper=StaticWallpaper(lines[i+1])});
     original=saved;
    }else return false;
    position=pos;originals=lines.Skip(2).ToArray();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.5.5
+
+- Keep playback working when Windows still reports the path to a deleted previous picture, including during recovery.
+- Restore a solid desktop color on exit or Restore. Keep available per-display originals if another screen lost its picture.
+
 ## 6.5.4
 
 - Compare the current, automatic and theme layouts in one Arrange preview. Only Apply saves an arrangement.

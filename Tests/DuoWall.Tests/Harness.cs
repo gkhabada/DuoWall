@@ -11,6 +11,98 @@ using System.Windows.Threading;
 using System.Windows.Controls;
 
 namespace Duo {
+ partial class Desktop {
+  internal Desktop(IDesktopWallpaper shell,string journal){api=shell;Journal=journal;}
+ }
+ sealed class TestWallpaper:IDesktopWallpaper {
+  public string[] Files;
+  public int Disabled;
+  public TestWallpaper(string left,string right){Files=new[]{left,right};}
+  public void SetWallpaper(string id,string path){
+   if(String.IsNullOrEmpty(path)||!File.Exists(path))throw new IOException("Invalid restore path");
+   Files[id=="left"?0:1]=path;
+  }
+  public string GetWallpaper(string id){return Files[id=="left"?0:1];}
+  public string GetMonitorDevicePathAt(uint i){return i==0?"left":"right";}
+  public uint GetMonitorDevicePathCount(){return 2;}
+  public RectNative GetMonitorRECT(string id){
+   int x=id=="left"?0:1920;
+   return new RectNative{Left=x,Right=x+1920,Bottom=1080};
+  }
+  public void SetBackgroundColor(uint color){throw new NotSupportedException();}
+  public uint GetBackgroundColor(){return 0x135724;}
+  public void SetPosition(int pos){}
+  public int GetPosition(){return 4;}
+  public uint GetStatus(){return 0;}
+  public void Enable(bool enabled){
+   if(enabled)throw new NotSupportedException();
+   Disabled++;Files=new[]{"",""};
+  }
+  public void SetSlideshow(IntPtr items){throw new NotSupportedException();}
+  public IntPtr GetSlideshow(){throw new NotSupportedException();}
+  public void SetSlideshowOptions(uint options,uint ms){throw new NotSupportedException();}
+  public void GetSlideshowOptions(out uint options,out uint ms){throw new NotSupportedException();}
+  public void AdvanceSlideshow(string id,int dir){throw new NotSupportedException();}
+ }
+ partial class Program {
+  static void CheckRestore655(string root){
+   string dir=Fixtures(root,"restore-655",1,3);
+   string photo=Path.Combine(dir,"photo1.bmp"),left=Path.Combine(dir,"photo2.bmp"),right=Path.Combine(dir,"photo3.bmp");
+   string missing=Path.Combine(dir,"gone.bmp");
+   foreach(string old in new[]{missing,"",photo}){
+    var shell=new TestWallpaper(old,old);
+    var file=Path.Combine(dir,"journal-"+Guid.NewGuid().ToString("N"));
+    var desk=new Desktop(shell,file);
+    var layout=desk.Read();
+    var next=new Selection(layout,m=>m.Id=="left"?left:right);
+    Assert(desk.Apply(next,false,layout)&&shell.Files.SequenceEqual(new[]{left,right}),"first apply");
+    var saved=File.ReadAllLines(file);
+    Assert(!saved.Contains(missing)&&saved.Last()==(old==photo?photo:""),"safe baseline");
+    shell.Enable(false);
+    Assert(desk.Apply(next,false,layout)&&shell.Files.SequenceEqual(new[]{left,right}),"solid mid-show");
+    desk.Journal=null;desk.Restore();
+    Assert(shell.Files.All(f=>f==(old==photo?photo:""))&&shell.Disabled==(old==photo?1:2),"restore mode");
+    shell.Files=new[]{left,right};
+    var resume=new Desktop(shell,file);
+    Assert(resume.Recover(true),"resume journal");
+    resume.Journal=null;resume.Restore();
+    Assert(shell.Files.All(f=>f==(old==photo?photo:"")),"restore after resume");
+   }
+   var mixed=new TestWallpaper(photo,missing);
+   var journal=Path.Combine(dir,"mixed.txt");
+   var controller=new Desktop(mixed,journal);
+   var screens=controller.Read();
+   var pair=new Selection(screens,m=>m.Id=="left"?left:right);
+   Assert(controller.Apply(pair,false,screens),"mixed baseline");
+   controller.Journal=null;controller.Restore();
+   Assert(mixed.Files.SequenceEqual(new[]{photo,right})&&mixed.Disabled==0,"keep valid original");
+   var stale=File.ReadAllLines(journal);
+   stale[stale.Length-3]=missing;
+   File.WriteAllLines(Path.Combine(dir,"stale.txt"),stale);
+   mixed.Files=new[]{left,right};
+   controller=new Desktop(mixed,Path.Combine(dir,"stale.txt"));
+   Assert(controller.Recover(true),"old journal with missing original");
+   controller.Journal=null;controller.Restore();
+   Assert(mixed.Disabled==1,"old journal solid fallback");
+   mixed.Files=new[]{photo,photo};
+   var invalid=new Selection(screens,m=>missing);
+   bool rejected=false;
+   try{controller.Apply(invalid,false,screens);}catch(IOException){rejected=true;}
+   Assert(rejected&&!controller.Captured&&mixed.Files.All(f=>f==photo),"missing new file still rejected");
+   // Only the old picture may be missing. Do not ignore a blocked path or a failed journal write.
+   controller=new Desktop(mixed,Path.Combine(dir,"blocked.txt"));
+   mixed.Files=new[]{photo+":stream",photo};
+   rejected=false;
+   try{controller.Apply(pair,false,screens);}catch(IOException){rejected=true;}
+   Assert(rejected&&!controller.Captured&&mixed.Files[0]==photo+":stream","blocked path rejected");
+   mixed.Files=new[]{missing,missing};
+   controller.Journal=Path.Combine(dir,"absent","journal.txt");
+   rejected=false;
+   try{controller.Apply(pair,false,screens);}catch(IOException){rejected=true;}
+   Assert(rejected&&mixed.Files.All(f=>f==missing),"journal errors still block changes");
+   Console.WriteLine("6.5.5: photo, solid, external change, stale original, mixed restore and recovery OK");
+  }
+ }
  sealed partial class WidgetFace {
   // Test-only access. The production build does not include this file.
   internal ClockGroup DigitTimelineForTest{get{return digits.Group;}}
@@ -2401,6 +2493,7 @@ namespace Duo {
     L.Select(2);ThemeSheet(dir,false);ThemeSheet(dir,true);CheckThemeLayouts();
     Console.WriteLine("Themes PASS "+checks);return 0;
    }
+   CheckRestore655(dir);
    CheckStartupCleanup();CheckBadOverrides(dir);
    var p=new Program(dir,true);app.MainWindow=p.window;p.FirstRun();p.Pictures();p.Widgets600();p.Effects520();p.Exercise();
    p.FinishTest();Console.WriteLine("PASS "+checks);return 0;

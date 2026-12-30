@@ -27,7 +27,7 @@ namespace Duo {
   }
   void SetupLanguage(){
    Localize();
-   Txt("AboutVersion").Text="DuoWall 6.5.4   ·   © 2026 DuoWall contributors";
+   Txt("AboutVersion").Text="DuoWall 6.5.5   ·   © 2026 DuoWall contributors";
    Radio("Lang"+language).IsChecked=true;
    for(int i=0;i<3;i++){
     int choice=i;
@@ -64,7 +64,7 @@ namespace Duo {
    Txt("ExportHint").Text=L.T("Экспортируются общие настройки без фотографий, виджетов и привязок папок к экранам.","Export excludes photos, widgets and per-display folders.");
    window.Resources["LocOverrideNotice"]=L.T("Не удалось прочитать часть назначений экранов. Для них выбраны папки по ориентации. Проверьте папки в настройках.","Some display assignments could not be read. Those displays use folders by orientation. Check your folders in Settings.");
    window.Resources["LocRestoreWindowsBackground"]=L.T("Восстановить фон Windows?","Restore Windows background?");
-   window.Resources["LocTheSlideshowWillStopWindowsWillRestoreTh"]=L.T("Показ остановится. Windows вернёт прежние обои или слайд-шоу.","The slideshow will stop. Windows will restore the previous wallpaper or slideshow.");
+   window.Resources["LocTheSlideshowWillStopWindowsWillRestoreTh"]=L.T("Показ остановится. Windows вернёт прежний фон или слайд-шоу.","The slideshow will stop. Windows will restore the previous wallpaper or slideshow.");
    window.Resources["LocToStartAgainClickStartOnTheMainScreen"]=L.T("Чтобы снова включить показ, нажмите «Запустить» на главном экране приложения.","To start again, click Start on the main screen.");
    window.Resources["LocCancel"]=L.T("Отмена","Cancel");
    window.Resources["LocRestore"]=L.T("Восстановить","Restore");
